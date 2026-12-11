@@ -2,7 +2,7 @@
 // 测试 /api/assistant：
 //   · 服务端已配置（status=ready）→ 实际问 2 个问题，打印回答、引用、提供商与模型、耗时
 //   · 未配置 → 验证 GET 返回 not_configured、POST 返回 503 + status=not_configured
-// 提供商由服务端环境变量 AI_PROVIDER 决定（workers-ai 默认 / gemini / anthropic）；--provider 只用于核对服务端实际使用的提供商。
+// 提供商由服务端环境变量 AI_PROVIDER 决定（gemini 默认 / workers-ai / anthropic）；--provider 只用于核对服务端实际使用的提供商。
 // 先启动服务：npm run dev（3500，Vite 中间件）或 wrangler pages dev（3501，Pages Functions）。
 const args = Object.fromEntries(
   process.argv

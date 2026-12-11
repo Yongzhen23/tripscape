@@ -1,4 +1,4 @@
-// AI 提供商适配层：AI_PROVIDER = workers-ai（默认）| gemini | anthropic
+// AI 提供商适配层：AI_PROVIDER = gemini（默认，Google 免费层）| workers-ai | anthropic
 // 每个提供商把同一份 system + user（检索上下文）转成各自的请求，统一返回 { ok, text, truncated, usage }。
 // 只用 Web 标准 API，可在 Cloudflare Pages Functions 与 Node（Vite 中间件）中运行。
 
@@ -12,6 +12,7 @@ export interface ProviderEnv {
   WORKERS_AI_MODEL?: string
   GEMINI_API_KEY?: string
   GEMINI_MODEL?: string
+  GEMINI_FALLBACK_MODELS?: string
   ANTHROPIC_API_KEY?: string
   ANTHROPIC_MODEL?: string
 }
@@ -38,10 +39,16 @@ export interface Provider {
  */
 export const WORKERS_AI_DEFAULT_MODEL = '@cf/google/gemma-4-26b-a4b-it'
 export const WORKERS_AI_CANDIDATES = ['@cf/google/gemma-4-26b-a4b-it', '@cf/openai/gpt-oss-20b']
-export const GEMINI_DEFAULT_MODEL = 'gemini-3.8-flash'
+/**
+ * Gemini 默认模型：gemini-3.5-flash-lite（2026-12-11 实测：免费层直接调用与 /api/assistant 端到端测试均 HTTP 200，
+ * 中文回答正常、带引用编号，约 1–2 秒，几乎不占思考 token）。
+ * 同日实测：gemini-3.8-flash 连续 503（high demand）；gemini-3.7-flash 一次 200、两次 503；gemini-2.5-flash 对新用户 404。
+ * 备用链：gemini-3.7-flash（主模型返回 429/5xx 时自动尝试）。可用 GEMINI_MODEL / GEMINI_FALLBACK_MODELS（逗号分隔）覆盖。
+ */
+export const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite'
+export const GEMINI_FALLBACK_DEFAULT = 'gemini-3.7-flash'
 export const ANTHROPIC_DEFAULT_MODEL = 'claude-haiku-5-5'
 const ANTHROPIC_VERSION = '2026-10-21'
-const GEMINI_API_REVISION = '2026-05-20'
 const TIMEOUT_MS = 30_000
 
 const fail = (message: string): GenerateResult => ({ ok: false, message })
@@ -95,48 +102,70 @@ function workersAI(env: ProviderEnv): Provider {
   }
 }
 
-// ---------------- Gemini（Interactions API） ----------------
+// ---------------- Gemini（Generative Language API · generateContent，免费层） ----------------
+async function geminiOnce(key: string, model: string, { system, user, maxTokens }: GenerateInput): Promise<{ status: number; result: GenerateResult }> {
+  let res: Response
+  try {
+    res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: 'POST',
+      // 密钥只放在请求头 x-goog-api-key，不出现在 URL 与日志中
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: user }] }],
+        // maxOutputTokens 含思考 token；thinkingLevel=low 让 600 tokens 基本都用于回答
+        generationConfig: { maxOutputTokens: maxTokens, temperature: 0.4, thinkingConfig: { thinkingLevel: 'low' } },
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+  } catch {
+    return { status: 0, result: fail('AI 服务暂时无法连接，请稍后再试') }
+  }
+  if (!res.ok) {
+    console.error('Gemini API error', model, res.status, (await res.text().catch(() => '')).slice(0, 300))
+    return {
+      status: res.status,
+      result: fail(res.status === 429 ? 'AI 免费额度已用完或服务繁忙，请稍后再试' : res.status === 401 || res.status === 403 ? 'AI 密钥无效（请站点管理员检查配置）' : 'AI 服务暂时不可用'),
+    }
+  }
+  const d = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] }; finishReason?: string }[]; usageMetadata?: unknown; promptFeedback?: { blockReason?: string } }
+  const c = d.candidates?.[0]
+  if (!c) return { status: 200, result: fail(d.promptFeedback?.blockReason ? '这个问题暂时无法回答，请换个问法' : 'AI 没有返回内容') }
+  const text = (c.content?.parts ?? [])
+    .filter((p) => !p.thought)
+    .map((p) => p.text ?? '')
+    .join('')
+  return { status: 200, result: { ok: true, text, truncated: c.finishReason === 'MAX_TOKENS', usage: d.usageMetadata } }
+}
+
 function gemini(env: ProviderEnv): Provider {
   const model = env.GEMINI_MODEL?.trim() || GEMINI_DEFAULT_MODEL
-  return {
+  const fallbacks = (env.GEMINI_FALLBACK_MODELS ?? GEMINI_FALLBACK_DEFAULT)
+    .split(',')
+    .map((m) => m.trim())
+    .filter((m) => m && m !== model)
+  const p: Provider = {
     id: 'gemini',
     model,
     configured: !!env.GEMINI_API_KEY?.trim(),
     missing: ' GEMINI_API_KEY 密钥',
-    async generate({ system, user, maxTokens }) {
-      let res: Response
-      try {
-        res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY!.trim(), 'Api-Revision': GEMINI_API_REVISION },
-          body: JSON.stringify({
-            model,
-            system_instruction: system,
-            input: user,
-            // max_output_tokens 含思考 token；gemini-3.8-flash 不能关闭思考，最低为 low
-            generation_config: { max_output_tokens: maxTokens, thinking_level: 'low' },
-          }),
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-        })
-      } catch {
-        return fail('AI 服务暂时无法连接，请稍后再试')
+    async generate(input) {
+      const key = env.GEMINI_API_KEY!.trim()
+      let last: GenerateResult = fail('AI 服务暂时不可用')
+      // 主模型高负载（503）或限流（429）时依次尝试备用免费模型
+      for (const m of [model, ...fallbacks]) {
+        const { status, result } = await geminiOnce(key, m, input)
+        if (result.ok) {
+          p.model = m
+          return result
+        }
+        last = result
+        if (![429, 500, 503, 0].includes(status)) break
       }
-      if (!res.ok) {
-        console.error('Gemini API error', res.status, (await res.text().catch(() => '')).slice(0, 400))
-        return fail(res.status === 429 ? 'AI 免费额度已用完或服务繁忙，请稍后再试' : res.status === 401 || res.status === 403 ? 'AI 密钥无效（请站点管理员检查配置）' : 'AI 服务暂时不可用')
-      }
-      const d = (await res.json()) as { steps?: { type: string; content?: { type: string; text?: string }[] }[]; status?: string; usage?: unknown; output_text?: string }
-      const text =
-        d.output_text ??
-        (d.steps ?? [])
-          .filter((s) => s.type === 'model_output')
-          .flatMap((s) => s.content ?? [])
-          .filter((c) => c.type === 'text')
-          .map((c) => c.text ?? '')
-          .join('')
-      return { ok: true, text, truncated: d.status === 'incomplete', usage: d.usage }
+      return last
     },
   }
+  return p
 }
 
 // ---------------- Anthropic（Messages API，raw HTTP） ----------------
@@ -184,10 +213,10 @@ function anthropic(env: ProviderEnv): Provider {
 }
 
 export function resolveProvider(env: ProviderEnv): Provider {
-  const id = (env.AI_PROVIDER || 'workers-ai').trim().toLowerCase()
-  if (id === 'gemini') return gemini(env)
+  const id = (env.AI_PROVIDER || 'gemini').trim().toLowerCase()
+  if (id === 'workers-ai') return workersAI(env)
   if (id === 'anthropic') return anthropic(env)
-  return workersAI(env)
+  return gemini(env)
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

@@ -67,7 +67,7 @@ export function Carousel() {
             <p className="meta">
               第 {i + 1} / {slides.length} 张 · {a.landscapeTypes.join('、')}
             </p>
-            <h3 className="mt-0.5 text-[19px] font-bold">
+            <h3 className="mt-0.5 font-display text-[26px] leading-tight md:text-[30px]">
               {a.name}
               <span className="ml-2 text-[14px] font-normal text-ink-3">{a.location.split('，')[0]}</span>
             </h3>

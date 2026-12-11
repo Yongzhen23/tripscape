@@ -72,7 +72,7 @@ function FavRow({ f }: { f: Favorite }) {
       <div className="size-20 shrink-0 overflow-hidden rounded-[10px] sm:h-24 sm:w-32">{thumb}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="meta">{kind}</p>
-        <h3 className="text-[16px] leading-snug font-bold">
+        <h3 className="t-h3 !text-[18px]">
           <Link to={to} state={from} className="after:absolute after:inset-0 after:content-['']">
             {title}
           </Link>
@@ -119,7 +119,7 @@ export default function Favorites() {
     <div className="container-page">
       {/* P6-B1 收藏视图切换与本机存储说明栏 */}
       <section data-block="P6-B1">
-        <PageHeader title="我的收藏" lead="收藏内容保存在当前设备的浏览器中，不需要注册或登录；换一台设备或清除浏览器数据后不会保留。" />
+        <PageHeader eyebrow="P6 · Saved" title="我的收藏" en="Saved on this device" lead="收藏内容保存在当前设备的浏览器中，不需要注册或登录；换一台设备或清除浏览器数据后不会保留。" />
         {favs.length > 0 && (
           <div className="card flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:p-4">
             <div role="group" aria-label="查看方式" className="inline-flex rounded-[10px] bg-page p-1">
@@ -154,7 +154,7 @@ export default function Favorites() {
             title="还没有收藏内容"
             actions={
               <>
-                <Link to="/find" className="btn btn-accent">
+                <Link to="/find" className="btn btn-primary">
                   帮我找目的地
                 </Link>
                 <Link to="/destinations" className="btn btn-secondary">
@@ -176,13 +176,13 @@ export default function Favorites() {
               ))}
             </ul>
           ) : (
-            <p className="rounded-[12px] border border-line bg-surface px-5 py-6 text-[15px] text-ink-2">这一类还没有收藏。</p>
+            <p className="rounded-[3px] border border-line bg-surface px-5 py-6 text-[15px] text-ink-2">这一类还没有收藏。</p>
           )
         ) : (
           <div className="space-y-8">
             {groups.map((g) => (
               <section key={g.key} aria-labelledby={`grp-${g.key}`}>
-                <h2 id={`grp-${g.key}`} className="mb-3 flex items-center gap-2 text-[17px] font-bold">
+                <h2 id={`grp-${g.key}`} className="mb-3 flex items-center gap-2 t-h3 !text-[18px]">
                   {g.key === 'other' ? <Landmark size={17} aria-hidden="true" className="text-ink-3" /> : <MapPin size={17} aria-hidden="true" className="text-brand" />}
                   {g.label}
                   <span className="text-[13px] font-normal text-ink-3">

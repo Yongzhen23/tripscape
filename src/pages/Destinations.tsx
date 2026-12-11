@@ -67,7 +67,7 @@ export default function Destinations() {
 
   return (
     <div className="container-page">
-      <PageHeader title="浏览目的地" lead={`已收录 ${destinations.length} 个城市目的地。按大洲、国家/地区、旅行主题、适宜月份或花费水平筛选；旅行主题与适宜月份的依据都能在详情页找到。`} />
+      <PageHeader eyebrow="P2 · Destinations" title="浏览目的地" en="Cities of the world" lead={`已收录 ${destinations.length} 个城市目的地。按大洲、国家/地区、旅行主题、适宜月份或花费水平筛选；旅行主题与适宜月份的依据都能在详情页找到。`} />
 
       {/* P2-B1 目的地筛选栏 */}
       <section data-block="P2-B1" aria-label="筛选" className="card p-4 md:p-5">

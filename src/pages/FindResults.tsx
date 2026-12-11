@@ -52,8 +52,8 @@ export default function FindResults() {
   if (!submitted)
     return (
       <div className="container-page">
-        <PageHeader title="推荐结果" />
-        <EmptyState title="还没有提交旅行条件" actions={<Link to="/find" className="btn btn-accent">去填写条件</Link>}>
+        <PageHeader eyebrow="P1.1 · Results" title="推荐结果" en="Suggestions" />
+        <EmptyState title="还没有提交旅行条件" actions={<Link to="/find" className="btn btn-primary">去填写条件</Link>}>
           推荐结果根据“帮我找目的地”页面填写的条件生成。
         </EmptyState>
       </div>
@@ -149,7 +149,7 @@ export default function FindResults() {
                         候选 {idx + 1} ·{' '}
                         {c.level === 'full' ? '命中全部兴趣标签' : c.level === 'partial' ? `部分命中（${c.matched.length}/${submitted.themes.length}）` : '未选兴趣标签'}
                       </p>
-                      <h2 className="mt-0.5 text-[20px] font-bold">
+                      <h2 className="mt-0.5 font-display text-[26px] leading-tight md:text-[30px]">
                         <Link to={`/destinations/${c.item.slug}`} state={from} className="after:absolute after:inset-0 after:content-['']">
                           {c.item.name}
                         </Link>
@@ -180,7 +180,7 @@ export default function FindResults() {
                     </dd>
                   </dl>
                   <div className="rounded-[10px] bg-page px-4 py-2">
-                    <h3 className="pt-1.5 text-[14px] font-bold">推荐依据</h3>
+                    <h3 className="pt-1.5 t-label">推荐依据</h3>
                     <ul className="divide-y divide-line">
                       {c.reasons.length ? c.reasons.map((r, i) => <ReasonRow key={i} r={r} />) : <li className="py-2 text-[14px] text-ink-2">未设置兴趣标签，按已收录目的地列出。</li>}
                     </ul>
@@ -210,9 +210,9 @@ export default function FindResults() {
       </section>
 
       {/* P1.1-B3 独立反馈触发条：与“修改条件”分开 */}
-      <section data-block="P1.1-B3" className="mt-8 flex flex-col gap-3 rounded-[14px] border border-dashed border-line-strong bg-surface/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <section data-block="P1.1-B3" className="mt-8 flex flex-col gap-3 rounded-[3px] border border-dashed border-line-strong bg-surface/60 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-[16px] font-bold">这次的推荐结果对你有帮助吗？</h2>
+          <h2 className="t-h3 !text-[18px]">这次的推荐结果对你有帮助吗？</h2>
           <p className="mt-0.5 text-[14px] text-ink-2">反馈单独记录，不会重置当前结果。要调整条件，请用上方的“修改条件”。</p>
         </div>
         <button type="button" onClick={() => openFeedback('推荐结果')} className="btn btn-secondary shrink-0">

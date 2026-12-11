@@ -53,12 +53,12 @@ export default function Attractions() {
 
   return (
     <div className="container-page">
-      <PageHeader title="浏览景点" lead={`按景观类型浏览已收录的 ${attractions.length} 处景点，再用旅行主题、大洲或国家/地区缩小范围。景观类型说明主要观赏对象，旅行主题是兴趣偏好，两者分开筛选。`} />
+      <PageHeader eyebrow="P3 · Sights" title="浏览景点" en="Sights by landscape" lead={`按景观类型浏览已收录的 ${attractions.length} 处景点，再用旅行主题、大洲或国家/地区缩小范围。景观类型说明主要观赏对象，旅行主题是兴趣偏好，两者分开筛选。`} />
 
       {/* P3-B1 景观类型分类与辅助筛选栏 */}
       <section data-block="P3-B1" aria-label="分类与筛选" className="card overflow-hidden">
         <div className="p-4 md:p-5">
-          <h2 id="f-type" className="text-[14px] font-semibold">
+          <h2 id="f-type" className="t-label">
             景观类型 <span className="font-normal text-ink-3">· 主分类</span>
           </h2>
           <div role="group" aria-labelledby="f-type" className="mt-2.5 flex flex-wrap gap-2">
@@ -94,7 +94,7 @@ export default function Attractions() {
         </div>
         <div className="grid gap-4 border-t border-line bg-page/60 p-4 md:grid-cols-[1fr_240px] md:p-5">
           <div>
-            <h2 id="f-theme" className="text-[14px] font-semibold">
+            <h2 id="f-theme" className="t-label">
               旅行主题 <span className="font-normal text-ink-3">· 辅助筛选</span>
             </h2>
             <div role="group" aria-labelledby="f-theme" className="mt-2.5 flex flex-wrap gap-2">

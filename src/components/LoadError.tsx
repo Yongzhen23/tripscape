@@ -10,7 +10,7 @@ export function LoadErrorState({ onRetry }: { onRetry?: () => void }) {
         <div className="grid size-11 place-items-center rounded-full bg-accent-50 text-accent-700">
           <CloudOff size={22} aria-hidden="true" />
         </div>
-        <h1 className="text-[22px] font-bold">页面内容加载失败</h1>
+        <h1 className="t-h2">页面内容加载失败</h1>
         <p className="text-[15px] text-ink-2">暂时无法获取这部分内容，可能是网络波动或文件更新导致。已收藏和加入对比的内容保存在本机，不会丢失。</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" onClick={onRetry ?? (() => window.location.reload())} className="btn btn-primary">

@@ -1,246 +1,214 @@
 # 此程 Tripscape
 
-> **English summary.** Tripscape (此程) is a neutral, ad-free website for discovering travel destinations and looking up information about them. It is the team project of Group 5 in *Information Architecture Design and Practice* (Department of Information Management, Peking University). The site implements the group's information architecture: an 11-page numbered sitemap, global components G1–G6, a controlled vocabulary (preferred terms vs. variants), variant-aware search, faceted browsing and three key task flows. It is a static Vite + React + TypeScript app (port 3500). All content comes from the group's 60 source items (R0001–R0060), each with a source and license. Modules with no source data are hidden, never filled in with invented data. The UI is in Simplified Chinese.
+> **English summary.** Tripscape (此程) is a neutral, ad-free website for discovering travel destinations — the team project of Group 5 in *Information Architecture Design and Practice* (Department of Information Management, Peking University). It implements the group's information architecture (numbered sitemap P0–P7, global components G1–G6, a controlled vocabulary, variant-aware search, faceted browsing) and extends it in round 3 with open data for **59 cities and 302 sights** (Wikidata, Wikipedia/Wikivoyage, Wikimedia Commons, Open-Meteo, World Bank, OpenStreetMap — every field carries its source, licence and retrieval date; missing data is shown as “未收录”, never invented). Two new immersive pages: **P8 Globe** (`/globe`, a draggable 3D globe with deep-blue oceans and green land, all cities as markers, continent/theme filters, a city panel / mobile bottom sheet, and a camera dive into the city) and **P2.2 City diorama** (`/destinations/:slug/diorama`, a react-three-fiber miniature on a white rounded base with layered cliffs, depth-shaded water with foam, procedural buildings and hand-tuned landmarks for Santorini, Beijing, Rome, Paris, Sydney, Singapore and Tokyo/Kyoto, plus forests, bushes, rocks and boats from CC0 Kenney model kits; scrolling moves the scene from day to dusk to night while glass panels show real data). The visual system is an editorial travel-magazine design: Playfair Display + Noto Serif SC for display, Manrope + Noto Sans SC for text, a shared type scale, and the group's original logo. The AI assistant (`/api/assistant`) defaults to the **Gemini free tier** (`gemini-3.5-flash-lite`, tested HTTP 200 on 2026-12-11); Workers AI and Anthropic remain switchable via `AI_PROVIDER`. Vite + React + TypeScript, port 3500.
 
-此程 Tripscape 是一个中立、无广告的旅行目的地发现与信息查阅网站，收录 5 个城市目的地（北京、罗马、悉尼、巴黎、新加坡）和 15 处景点，共 60 项素材（R0001–R0060），每条资料都注明来源与使用许可。网站不提供商业推广和预订交易，景点的预约购票只链接到官方页面；收藏、对比和推荐条件都保存在浏览器本地，不设登录。
+此程 Tripscape 是一个中立、无广告的旅行目的地发现与信息查阅网站。第三轮把小组原有的 5 个目的地、15 处景点（60 项素材，R0001–R0060）扩展为 **59 个城市目的地、302 处景点**的开放数据，并新增“地球仪”与“城市 3D 沙盘”两个沉浸式页面。每条资料都注明来源、许可与检索日期；没有来源的字段显示“未收录”，不编造。网站不做商业推广、不提供预订交易；收藏、对比与推荐条件只保存在本机浏览器。
 
-![首页（桌面端）](docs/screenshots/home-desktop.webp)
+| 首页 | 地球仪（P8） |
+|---|---|
+| ![首页（桌面）](docs/screenshots/home-desktop.webp) | ![地球仪（桌面）](docs/screenshots/globe-desktop.webp) |
+| **圣托里尼 3D 沙盘（P2.2）** | **北京 3D 沙盘（P2.2）** |
+| ![圣托里尼沙盘](docs/screenshots/diorama-santorini-desktop.webp) | ![北京沙盘](docs/screenshots/diorama-beijing-desktop.webp) |
+| **目的地详情（P2.1）** | **夜晚时段的沙盘** |
+| ![罗马目的地详情](docs/screenshots/destination-desktop.webp) | ![夜晚的沙盘](docs/screenshots/diorama-night-desktop.webp) |
+
+<p>
+<img src="docs/screenshots/globe-mobile.webp" alt="手机端地球仪与底部抽屉" width="200">
+<img src="docs/screenshots/diorama-mobile.webp" alt="手机端 3D 沙盘" width="200">
+<img src="docs/screenshots/destination-mobile.webp" alt="手机端目的地详情" width="200">
+</p>
 
 ## 课程背景
 
-北京大学信息管理系《信息架构设计与实践》**第五小组**课程大作业。网站把小组前三次作业的成果落地为可用的网站：
+北京大学信息管理系《信息架构设计与实践》**第五小组**课程大作业，把小组前三次作业落地为网站：作业 1 的用户调研与功能（两类用户 → “直接搜索”与“帮我找目的地”两条入口；品牌 Logo）、作业 2 的内容清单与标记表（`src/data/vocabulary.ts` 受控词表）、作业 3 的网站地图、页面与区块编号、视觉规范、导航流程与内容映射。
 
-| 作业 | 内容 | 在网站中的体现 |
-|---|---|---|
-| 作业 1 | 用户调研与功能：用户画像、使用情境与过程、功能图 | 两类用户（已有目标 / 尚未确定去处）对应“直接搜索”和“帮我找目的地”两条入口；对比、收藏、反馈等功能 |
-| 作业 2 | 内容清单（C001–C048）、内容元数据总表、标记表（114 个优选术语）与标记体系说明 | `src/data/` 的结构化内容与 R 编号；`src/data/vocabulary.ts` 受控词表；全站标签与搜索变体映射 |
-| 作业 3 | 网站地图、页面与区块编号、页面设计与视觉规范、导航流程、内容映射表 | 11 个编号页面与路由、G1–G6 公共组件、42 个页面区块（`data-block`）、三条任务流程、每个区块读取的素材 |
+> 小组原始课程资料（作业文档、素材原文与原图、线框原型、设计参考图）**不在仓库中**（`docs/materials/`、`docs/dev-notes/ref/` 已在 .gitignore）。仓库里的 `src/data/`、`public/` 已是整理与生成好的结果。
 
-> 小组的原始课程资料（作业文档、素材原文与原图、线框原型等）**没有上传到本仓库**，只在组员本地保存于 `docs/materials/`。仓库中的 `src/data/` 与 `public/images/` 已是整理、生成好的结果，运行和构建网站不需要这些资料。
+## 信息架构映射
 
-## 信息架构如何落地
-
-### 网站地图：11 个编号页面 ↔ 路由
-
-页面层级为两级，与网站地图一致。P2.1、P3.1 各用一个模板按对象生成页面实例；推荐、浏览、搜索、收藏和对比都链接到同一个详情页。
+### 网站地图：编号页面 ↔ 路由
 
 | 编号 | 页面 | 路由 | 组件 |
 |---|---|---|---|
-| P0 | 首页 | `/` | `src/pages/Home.tsx` |
-| P1 | 帮我找目的地 | `/find` | `src/pages/Find.tsx` |
-| P1.1 | 推荐结果 | `/find/results` | `src/pages/FindResults.tsx` |
-| P2 | 浏览目的地 | `/destinations?country=&theme=` | `src/pages/Destinations.tsx` |
-| P2.1 | 目的地详情（5 个实例） | `/destinations/:slug`（beijing、rome、sydney、paris、singapore） | `src/pages/DestinationDetail.tsx` |
-| P3 | 浏览景点 | `/attractions?type=&theme=&country=` | `src/pages/Attractions.tsx` |
-| P3.1 | 景点详情（15 个实例） | `/attractions/:slug`（mutianyu、colosseum、taj-mahal、machu-picchu、sydney-opera-house、palace-museum、qin-mausoleum、jiuzhaigou、huangshan、versailles、angkor-wat、petra、grand-canyon、iguazu-argentina、table-mountain） | `src/pages/AttractionDetail.tsx` |
-| P4 | 搜索结果 | `/search?q=` | `src/pages/Search.tsx` |
-| P5 | 目的地对比 | `/compare` | `src/pages/Compare.tsx` |
-| P6 | 我的收藏 | `/favorites?view=&type=` | `src/pages/Favorites.tsx` |
-| P7 | 关于此程 | `/about`（`#scope` `#sources` `#ia` `#credits`） | `src/pages/About.tsx` |
-| — | 404 | 其他地址 | `src/pages/NotFound.tsx` |
+| P0 | 首页 | `/` | `pages/Home.tsx` |
+| P1 | 帮我找目的地 | `/find` | `pages/Find.tsx` |
+| P1.1 | 推荐结果 | `/find/results` | `pages/FindResults.tsx` |
+| P2 | 浏览目的地 | `/destinations?continent=&theme=&month=…` | `pages/Destinations.tsx` |
+| P2.1 | 目的地详情（59 个实例） | `/destinations/:slug` | `pages/DestinationDetail.tsx` |
+| **P2.2** | **城市 3D 沙盘（新增）** | `/destinations/:slug/diorama` | `pages/Diorama.tsx` + `three/diorama/*` |
+| P3 | 浏览景点 | `/attractions?type=&theme=&country=` | `pages/Attractions.tsx` |
+| P3.1 | 景点详情（302 个实例） | `/attractions/:slug` | `pages/AttractionDetail.tsx` |
+| P4 | 搜索结果 | `/search?q=` | `pages/Search.tsx` |
+| P5 | 目的地对比 | `/compare` | `pages/Compare.tsx` |
+| P6 | 我的收藏 | `/favorites` | `pages/Favorites.tsx` |
+| P7 | 关于此程 | `/about`（`#scope` `#sources` `#ia` `#credits` `#models`） | `pages/About.tsx` |
+| **P8** | **地球仪（新增）** | `/globe?continent=&theme=&city=` | `pages/Globe.tsx` + `three/globe/GlobeScene.tsx` |
 
-筛选条件和检索词都写在网址参数里，从详情页返回时会保留。
+**编号理由。** 地球仪是与 P2“浏览目的地”、P3“浏览景点”并列的**第三种浏览方式**（按地理位置），属于一级页面，所以沿用一级编号序列取下一个空号 **P8**，不改动 P0–P7 原有编号，G1 主导航加入“地球仪”。3D 沙盘展示的是**同一个目的地实例**的另一种呈现，所以作为 P2 家族的二级页面编为 **P2.2**，与 P2.1 双向链接（P2.1 的 hero 与深色段落有“进入 3D 沙盘”，沙盘的玻璃面板链接回 P2.1、P3.1、P1、P5、P6）；地球仪 → 点城市 → 镜头拉近 → 进入 P2.2。
 
-### 导航系统：G1–G6 公共组件
+### 新增与启用的区块
 
-| 编号 | 名称 | 实现 | 说明 |
-|---|---|---|---|
-| G1 | 全局顶部导航栏 | `components/Header.tsx` | 全部页面；Logo 回首页；当前栏目高亮；“我的收藏”有收藏时显示实时计数（为 0 时不显示徽标）；P4 不占主导航；窄屏折叠为全屏菜单 |
-| G2 | 全局搜索框（按钮“直接搜索”） | `components/SearchBox.tsx` | 页头（手机端点放大镜展开）、首页入口卡、P4、404 |
-| G3 | 底部悬浮对比栏 | `components/CompareBar.tsx` | 只在 P1.1、P2、P2.1、P4、P6 显示；P5 用 P5-B1 管理对比对象 |
-| G4 | AI 助手侧边面板（演示版） | `components/AssistantDrawer.tsx` + `lib/assistant.ts` | P1、P2.1、P3.1；无后端、不调用外部模型，按站内素材规则化回答并附来源 |
-| G5 | 反馈弹窗 | `components/FeedbackDialog.tsx` | 由 P1.1-B3、P2.1-B10、P3.1-B8 打开；五级满意度 + 资料纠错 |
-| G6 | 全局页脚 | `components/Footer.tsx` | 全部页面；重申不提供商业推广与预订交易 |
-
-另外两项导航规则（`lib/nav.ts`）：
-
-- **返回与面包屑分开**：详情页的“返回”回到实际进入它的页面（推荐结果、搜索结果、对比、收藏……），并保留筛选、检索词和滚动位置；面包屑表示结构位置（首页 › 浏览目的地 › 北京）。
-- **地理关联双向链接**：景点不挂在城市之下；P2.1-B5“景点与游览体验”与 P3.1-B7“所属目的地”互相链接，只链接已存在的页面。
-
-### 标签系统：标记表优选术语
-
-- 导航、按钮、筛选字段、模块标题一律使用标记表的**优选术语**：帮我找目的地、直接搜索、加入对比、查看对比、收藏、修改条件、提交反馈、清空条件；旅行预算 / 旅行天数 / 出行月份 / 兴趣标签；信息来源 / 更新时间 / 使用许可。
-- 景点名称统一用优选术语（如“故宫博物院”“秦始皇帝陵博物院”“吴哥窟”“伊瓜苏国家公园（阿根廷）”），别称和外文名作为**变体**保存在 `src/data/attractions.ts` 的 `variants`，只用于搜索匹配。
-- **维度分离**：父子关系只在同一维度内建立。“景观类型”（自然景观 › 山岳景观…；人文景观 › 古代建筑 › 宫殿建筑…）与“旅行主题”（自然风光、历史文化、美食、城市漫步、户外体验、休闲度假）分开存储、分开筛选，界面上也用不同样式（景观类型为描边标签，旅行主题为薄荷底标签）。同样区分：“出行月份”（用户填写）≠“适宜月份”（目的地资料），“旅行预算”（用户填写）≠“参考费用”（网站资料）。
-- **范围不同的词不作变体**：如“长城”与“慕田峪长城”、“吴哥考古公园”与“吴哥窟”、“伊瓜苏瀑布”与“伊瓜苏国家公园（阿根廷）”。这些词记录在 `vocabulary.ts › notVariantNotes`，搜索时给出说明。
-
-### 搜索系统
-
-`src/lib/search.ts`，结果页 P4：
-
-1. **变体 → 优选术语**：检索词命中标记表变体时转换为优选术语，并在 P4-B1 提示，例如输入“紫禁城”提示“已匹配为 故宫博物院”，输入“Colosseum”匹配“罗马斗兽场”。
-2. **分组结果**：按“目的地”（P4-B2）和“景点”（P4-B3）两组列出，每条结果注明命中依据（变体映射、名称、国家/地区、景观类型、特色美食、正文提及）。名称命中排在正文提及之前。
-3. **无结果态**：两组都为空时，在 P4-B3 内显示无结果状态，给出改词建议（全部为站内已收录的术语）以及“帮我找目的地”和浏览列表入口，不跳转新页面。可以用 `/search?q=冰岛` 查看。
-
-![搜索变体映射：“紫禁城”匹配为“故宫博物院”](docs/screenshots/search-variant.webp)
-
-### 组织与筛选
-
-| 浏览页 | 主维度 | 辅助维度 |
+| 区块 | 内容 | 数据来源 |
 |---|---|---|
-| P2 浏览目的地 | 国家/地区 | 旅行主题 |
-| P3 浏览景点 | **景观类型**（四个主类：自然景观、古代建筑、遗址遗迹、现代建筑，及各自子类，按标记表层级） | 旅行主题、国家/地区 |
+| P2.1-B1 | 全出血 hero：大号中文标题 + 英文大写副标、导语、进入 3D 沙盘 / 收藏 / 加入对比 / AI 助手；三栏细线导读（景点 / 美食或适宜月份 / 交通与住宿 / 费用，仅显示有数据的栏）；封面署名 | 小组素材、Wikipedia、Commons |
+| P2.1-B2 | 锚点目录融合为 hero 右侧 **01/02/03 编号索引**（手机端为吸顶横向目录），只列有内容的模块 | — |
+| P2.1-B3 | 概况、补充简介、旅行指南摘要；事实栏（国家、人口、坐标、官网、旅行主题依据）；气候小图（月均温折线 + 降水柱，两个刻度分开）与适宜月份数表 | 小组素材、Wikipedia / Wikivoyage、Wikidata、Open-Meteo |
+| P2.1-B5 | 精选景点横向照片轮播（左右按钮 + 触摸滑动） | Wikidata、Commons |
+| P2.1-B6 | 美食与地方文化（小组素材，可单独收藏） | 小组素材 |
+| P2.1-B7 | 旅行费用与预算：参考费用（估算，公式与口径）、住宿分档（Wikivoyage 原文价格中位数）、餐饮分档、原文每日花费；“经济/舒适/高端”总预算未找到可再发布的开放数据 → 未收录 | World Bank、Wikivoyage |
+| P2.1-B8 | 交通与住宿：小组市内交通素材优先，抵达方式、机场与火车站、市内交通、住宿说明与 OSM 住宿点（不含价格）、购物 | 小组素材、Wikivoyage、Wikidata、OSM |
+| P2.1-B11 | 深色段落：进入 3D 沙盘（沙盘静态图） | — |
+| P2.1-B10 | 信息来源与更新（逐项来源、许可、检索日期） | 全部 |
+| P2.1-B4 / B9 | 视觉素材 / 实用信息与安全：无来源 → 整块隐藏 | — |
+| P2.2-B1…B4 | 白天：城市名、景点（真实照片）、气候参考卡、位置迷你地图、底部玻璃按钮（景点 N 处 / 住宿点 N 个 / 目的地详情 / 收藏 / 加入对比）；黄昏：参考费用与住宿分档、抵达与交通；夜晚：下一步链接、住宿点列表、模型说明 | 同 P2.1 |
+| P8-B1 / B2 | 地球仪 + 大洲/主题筛选 + 城市面板（手机为底部抽屉）；按大洲列出的城市列表（也是 WebGL 不可用时的兜底） | 同 P2.1 |
 
-每组筛选显示命中数量，可以重置；三种维度分开存放，不混在同一个标签列表里。
+公共组件 G1–G6 保持：G1 顶部导航（加入“地球仪”；3D 沙盘页为磨砂玻璃样式）、G2 搜索、G3 对比栏、G4 AI 助手、G5 反馈弹窗、G6 页脚。
 
-### 三个关键任务流程
+## 3D 沙盘与地球仪
 
-| 任务 | 页面路径 | 实现要点 |
+**技术。** three.js + @react-three/fiber + @react-three/drei，路由级懒加载（`React.lazy`），three 相关代码单独成块，只在 P8 / P2.2 加载。DPR 上限 1.75（手机 1.5）；手机端减少建筑与植被数量、缩小阴影贴图；`prefers-reduced-motion` 或 WebGL 不可用时显示沙盘静态图（`public/dioramas/<slug>.webp`）+ 普通面板，可手动“仍要加载 3D”。
+
+**地球仪。** 贴图由 `npm run maps`（`scripts/build-maps.mjs`）从 Natural Earth 公有领域矢量渲染：深蓝海洋 + 绿色陆地 + 细国界；城市为米白圆点，选中为强调橙并有扩散环。拖拽旋转、滚轮/双指缩放、自动慢转（交互后暂停，12 秒无操作且未选城市时恢复）；点城市镜头转到该城市并打开面板；“进入 3D 沙盘”时镜头拉近 + 淡出，沙盘页从高空俯冲进入。
+
+**沙盘。** 白色圆角底座 + 地形高度场（噪声丘陵、高原城市后方山地、雪线）+ 四周按高度分层的岩层侧壁 + 半透明水体。水面按“地形深度”纹理着色（浅水 → 深水渐变）、岸边泡沫、轻微波动。建筑实例化绘制，世界坐标窗格、夜间窗灯。重点城市手工调校：
+
+| 城市 | 地标（基本几何体程序化建模） | 植被（Kenney 模型） |
 |---|---|---|
-| 指定地点查询 | P0 → G2 → P4 → P2.1 / P3.1 | 变体映射、分组结果；从详情页“返回”回到原 P4 并保留关键词；官方入口卡（P3.1-B6）标明站外链接 |
-| 条件发现目的地 | P0 → P1 → P1.1 → P2.1 | P1-B2 条件存于 sessionStorage，“修改条件”返回时保留；`lib/recommend.ts` 只用有数据的字段匹配，每条推荐依据附素材原文；资料缺失写明“暂未参与筛选”，不当作不符合条件 |
-| 候选目的地对比 | P1.1 / P2 / P2.1 / P4 / P6 → G3 → P5 → P2.1 | 加入对比只更新 G3，不立即跳转；P5 最多 3 个同层级目的地，用相同字段并排对比，缺少的数据显示“未收录”；少于 2 项时显示“对比项不足” |
+| 圣托里尼 | 新月形火山口分层悬崖、悬崖边层叠白房、蓝顶教堂与钟楼、风车、卡美尼火山岛 | 稀疏橄榄、柏树、灌木；帆船与划艇 |
+| 北京 | 故宫（护城河、红墙、黄瓦重檐、中轴三大殿与须弥座）、景山万春亭、天坛祈年殿 | 槐/柳（圆冠阔叶）、松柏；灰瓦胡同、东侧高楼 |
+| 罗马 | 斗兽场（外环一侧坍塌、拱券）、圣彼得大教堂与广场柱廊、台伯河与桥 | 伞松、柏树 |
+| 巴黎 | 埃菲尔铁塔（夜间亮灯）、凯旋门与星形广场、战神广场、塞纳河桥 | 行道树（浅绿圆冠） |
+| 悉尼 | 歌剧院帆形屋顶、海港大桥钢拱、中央商务区高楼 | 桉树（蓝绿）、棕榈 |
+| 新加坡 | 滨海湾金沙三塔与空中花园、滨海湾花园擎天树与温室 | 棕榈、雨林阔叶 |
+| 东京 / 京都 | 寺院五重塔（示意） | 樱花（粉色叶片）、松树 |
 
-![目的地对比（P5）](docs/screenshots/compare.webp)
+其余城市为程序化通用沙盘：按 `src/data/generated/geo.json` 中的**气候带**（Open-Meteo 月均值推导：干旱 / 热带 / 寒冷 / 温和）、**海滨/内陆**（到 Natural Earth 1:10m 海岸线 ≤ 15 公里）、**高原**（网格高程 ≥ 1500 米）、人口（高楼比例）与大洲（墙面/屋顶色）生成，并按气候带挑选树种（干旱：棕榈与橄榄；热带：棕榈与雨林；寒冷：松树与积雪松；温和：阔叶、柏树、松树）。沙盘页注明“程序化示意模型，不按真实地形与建筑比例”。
 
-### 区块编号 data-block 对照
+**滚动与缩放不冲突的方案。** 普通滚轮 / 触控板滚动 = 页面滚动 = 推进时段（白天 → 黄昏 → 夜晚：天空渐变、太阳角度与色温、环境光、窗灯与路灯；镜头随之缓慢环绕、降低）；canvas 不拦截普通滚轮。拖拽 = 旋转（OrbitControls，俯仰限制约 26°–76°）；触屏上 canvas 设为 `touch-action: pan-y`：竖直滑动留给页面滚动，水平拖动旋转。缩放 = 触控板捏合（浏览器发送 ctrl+wheel）/ 触屏双指捏合 / 右侧 + − 按钮 / 键盘 + −，范围 0.55–1.45 倍；另有“复位视角”和白天/黄昏/夜晚跳转。
 
-组件上都用 `data-block="…"` 标出区块编号。页面上不显示编号，可以在浏览器开发者工具里搜索 `data-block` 对照检查。
+### 3D 模型署名（全部 CC0，下载于 2026-12-11）
 
-| 区块 | 实现 |
-|---|---|
-| P0-B1 定位简介与四大入口 | `Home.tsx`（帮我找目的地 / 浏览目的地 / 浏览景点 / 直接搜索） |
-| P0-B2 可暂停图片轮播 | `components/Carousel.tsx`（暂停/播放、上一张/下一张、方向键、悬停或聚焦时暂停、图下署名；prefers-reduced-motion 时默认不自动播放） |
-| P0-B3 / B4 精选目的地 / 代表景点 | `Home.tsx` + `components/Cards.tsx`（`DestinationCard` / `AttractionCard`） |
-| P1-B1 / B2 / B3 | `Find.tsx`：三步说明 / 条件表单 / AI 助手入口卡（2:1 布局） |
-| P1.1-B1 / B2 / B3 | `FindResults.tsx`：条件回显 +“修改条件” / 候选卡与推荐依据（含推荐无结果状态） / 独立反馈条 |
-| P2-B1 / B2 | `Destinations.tsx`：国家/地区 + 旅行主题筛选 / 卡片列表 |
-| P2.1-B1 | `DestinationDetail.tsx`：返回来源 + 面包屑 + 名称/主题 + 收藏/加入对比/AI 助手 |
-| P2.1-B2 | `components/Toc.tsx`：只列出有内容的模块；桌面端左侧吸顶，手机端顶部横向吸顶 |
-| P2.1-B3 / B5 / B6 / B8 / B10 | 基础信息 / 关联景点 / 美食（可单独收藏，锚点 `#food-R00xx`）/ 交通与住宿 / 信息来源（`components/SourceTable.tsx`） |
-| P2.1-B4 / B7 / B9 | 视觉素材 / 旅行费用与预算 / 旅行实用信息与安全：素材里没有内容，整块不渲染、不进目录 |
-| P3-B1 / B2 | `Attractions.tsx`：景观类型主分类 + 旅行主题、国家/地区辅助筛选 / 卡片列表 |
-| P3.1-B1 … B8 | `AttractionDetail.tsx`：标题操作区 / 大图 + 署名 / 概况 / 参观指南 / 参考费用 / 官方入口卡 / 地址与所属目的地 / 信息来源与反馈 |
-| P4-B1 / B2 / B3 | `Search.tsx`：检索词回显、结果数、二次搜索、变体映射提示 / 目的地组 / 景点组与无结果状态 |
-| P5-B1 / B2 | `Compare.tsx`：管理对比对象 + 费用口径（人数 × 天数）/ 并排对比表（手机端按字段分组） |
-| P6-B1 / B2 | `Favorites.tsx`：本机保存说明 + 两种视图 / 收藏列表（美食直达 P2.1-B6；含空收藏状态） |
-| P7-B1 / B2 / B3 | `About.tsx`：定位与非商业声明 / 收录范围 / 来源核实、更新时间、图片许可；另附网站地图与图片署名清单 |
+模型经 `npm run models`（`scripts/build-models.mjs`）处理：展平节点、把材质色与 colormap 贴图烘焙为顶点色、叶片单独成部件以便按树种着色、统一尺寸、weld + quantize + meshopt 压缩，合并为一个 `public/models/tripscape-kit.glb`（约 220 KB）。原始 GLB 与许可文件在 `scripts/models/src/`。
 
-页面状态都在原页面内处理：
+| 模型包 | 作者 | 许可 | 来源 | 使用的模型 |
+|---|---|---|---|---|
+| Nature Kit 2.1 | Kenney（kenney.nl） | CC0 1.0 | https://kenney.nl/assets/nature-kit | tree_default、tree_oak、tree_detailed、tree_fat（樱花着色）、tree_plateau（伞松）、tree_cone（柏树）、tree_thin、tree_tall（桉树/杨树）、tree_small（橄榄）、tree_simple、tree_pineTallA_detailed、tree_pineRoundC、tree_pineDefaultA、tree_palmTall、tree_palmDetailedShort、tree_palmBend、plant_bush、plant_bushLarge、plant_bushDetailed、grass、grass_large、flower_redA、flower_yellowA、flower_purpleA、lily_large、rock_largeA、rock_largeC、rock_tallB、rock_smallA、rock_smallFlatA、stone_largeB、stone_tallA |
+| Pirate Kit | Kenney | CC0 1.0 | https://kenney.nl/assets/pirate-kit | ship-small、boat-row-small、rocks-a、rocks-sand-b、palm-detailed-straight |
+| Holiday Kit | Kenney | CC0 1.0 | https://kenney.nl/assets/holiday-kit | tree-snow-a、lantern、bench、rocks-medium |
 
-| 状态 | 位置 | 如何查看 |
-|---|---|---|
-| 无搜索结果 | P4-B3 | `/search?q=冰岛` |
-| 空收藏 | P6-B2 | 清空收藏后打开 `/favorites` |
-| 对比项不足 | P5-B2 | 对比栏少于 2 项时打开 `/compare` |
-| 推荐无结果 | P1.1-B2 | 只选兴趣标签“户外体验”后提交 |
-| 加载失败 | 各页面主体区（`components/LoadError.tsx`） | 任意地址后加 `?state=load-error` |
-| 图片加载失败 | 图片原位置（`components/Photo.tsx`） | — |
+地标建筑、地形、底座与水体为本站代码程序化生成，未使用外部模型。同一清单显示在网站“关于此程 › 3D 模型、地图与字体”（`/about#models`）。
 
-| 目的地详情（P2.1） | 景点详情（P3.1） |
-|---|---|
-| ![目的地详情：罗马](docs/screenshots/destination-detail.webp) | ![景点详情：故宫博物院](docs/screenshots/attraction-detail.webp) |
+## 视觉与排版系统
 
-<img src="docs/screenshots/mobile-destination.webp" alt="手机端（390px）目的地详情：北京" width="300">
+- **字体（全部自托管，@fontsource 按 unicode-range 分片，只下载页面用到的字形）**：展示衬线 = Playfair Display（拉丁、数字）+ Noto Serif SC 思源宋体（中文）；正文与界面 = Manrope（拉丁）+ Noto Sans SC 思源黑体（中文）。两组各自中英配对，字重、字距统一：标题 600、正文 400/500、英文标签 Manrope 700 大写 + 0.16em 字距。
+- **双语**：页面标题为“中文衬线主标 + 英文 Playfair 斜体副标”（如“浏览目的地 *Cities of the world*”、“圣托里尼 *Santorini*”），区块小标题前为英文大写标签（P2 · DESTINATIONS）。
+- **字号阶梯（`src/index.css` 令牌）**：`--t-display` 56–128px / `--t-h1` 38–68px / `--t-h2` 28–44px / `--t-h3` 20–24px / `--t-lead` 17–19px / `--t-body` 16px / `--t-small` 14px / `--t-meta` 13px / `--t-label` 12px；对应 `.t-display .t-h1 .t-h2 .t-h3 .t-lead .t-body .t-small .t-meta .t-label .t-en`。标题墨色 `#16201c`、正文 `#3f4742`、元信息 `#66706a`。
+- **导航层级**：原版 Logo（图标 + 字标）> 导航项（15px 中灰，悬停细线）> 当前栏目（加粗墨色 + 2px 品牌绿底线）> 右侧紧凑搜索框（墨色按钮）；手机端全屏抽屉：编号 + 宋体大字 + 英文标签，当前项品牌绿 + 橙点。
+- **配色**：纸白 `#f4f1ea` 与墨色为主，品牌色 #0F6A52 / #F28524 只用于链接、关键 CTA、地图标记与选中态；圆角 2–6px，几乎不用阴影，以细线、留白与排版分区。
+- **Logo**：小组作业 1 原版 Logo，取自《第五小组-作业1.docx》“名称、logo 与设计说明”一节图表 1（docx 内 `word/media/image2.png`）：深绿圆角底 + 浅绿世界地图圆盘 + 行李箱 + 点状路线 + 橙色目的地圆点，字标“此程 Tripscape”（i 的点为橙色）。按原图裁切，仅把白底转为透明后压缩为 webp（`public/brand/`），未重绘、未改色。作业 3《页面设计与视觉规范说明》与线框原型对该 Logo 的描述一致（“深绿底色 + 浅绿世界地图 + 橙色目的地圆点”）。
 
-## 技术栈
+## 数据来源与许可
 
-- Vite + React + TypeScript
-- React Router（BrowserRouter，页面按路由分包加载）
-- Tailwind CSS v4（品牌色：主色 #0F6A52，强调色 #F28524）
-- lucide-react 图标；Inter 字体随项目本地打包
-- 静态站点 + 一个服务端接口 `/api/assistant`（Cloudflare Pages Functions；本地由 Vite 中间件提供同一套逻辑）；收藏、对比栏、推荐条件和反馈存在 localStorage / sessionStorage
-
-## 安装与运行
-
-需要 Node.js 20 及以上，端口固定为 **3500**。
-
-```bash
-npm install
-npm run dev       # 开发服务器 http://localhost:3500
-npm run build     # 类型检查 + 生产构建，输出到 dist/
-npm run preview   # 预览 dist/，http://localhost:3500
-```
-
-`public/_redirects`（`/* /index.html 200`）供静态托管时让前端路由生效。
-
-### 内容生成脚本（需要本地课程资料）
-
-下面两个脚本从 `docs/materials/` 读取原始资料，而这些资料**不在仓库中**。只有组员在本地放好资料后才能运行；生成结果已提交在仓库里，日常开发和构建不需要运行它们。
-
-| 脚本 | 输入 | 输出（已在仓库中） |
-|---|---|---|
-| `npm run images`（`scripts/build-images.mjs`） | `docs/materials/素材/图片/*.jpg`、`17_网站地图.png` | `public/images/*.webp` |
-| `node scripts/gen-sources.mjs` | `docs/materials/11_素材交接清单.csv`、`05_内容映射表.txt` | `src/data/sources.ts` |
-
-缺少资料时，脚本会提示原因并退出，不会覆盖已有结果。
-
-## 第三轮：开放数据扩展与 AI 助手（阶段 A）
-
-### 数据爬虫（scripts/data/）
-
-```bash
-npm run data:fetch            # = data:fetch:core + data:fetch:practical（有缓存，可增量重跑）
-npm run data:fetch:core       # Wikidata / Wikipedia / Wikivoyage 摘要 / Commons 图片 / Open-Meteo / World Bank
-npm run data:fetch:practical  # 补充 1：Wikivoyage 章节解析、Wikidata 机场车站、OSM 住宿点
-npm run data:build            # 离线转换 → src/data/generated/*.json、public/images/gen/*.webp、docs/DATA_REPORT.md
-```
-
-- 种子列表 `scripts/data/seeds.json`（城市与景点，可只写 enwiki 标题，脚本解析 QID 并写回）。新增城市：加一条种子 → `data:fetch` → `data:build`，路由 `/destinations/:slug`、`/attractions/:slug` 自动生成，P2/P3 列表分批加载。
-- 缓存在 `scripts/data/.cache/`（不入库）。所有请求：单次 45 秒超时（含读取响应体，SPARQL 90 秒）、指数退避重试、`Retry-After` 最多等 60 秒、按主机限速（Wikimedia ≥ 1 秒、Overpass 2 秒）、并发 ≤ 2、带联系方式的 User-Agent。日志时间为运行机器本地时间并标注时区。上一轮卡在缩略图下载，原因是读取响应体不在超时保护内、且 `Retry-After` 没有上限；已修复。
-- Overpass 公共实例不稳定：按 `OVERPASS_ENDPOINTS` 依次换镜像，失败或返回错误备注的响应不缓存，重跑即可补齐。
-- 图片：Commons 缩略图压成 webp（1280 / 640 宽）本地托管于 `public/images/gen/`，只用 CC0 / CC BY / CC BY-SA / 公有领域许可。
-- 数量、字段覆盖率、推导规则、来源与检索日期：见 [docs/DATA_REPORT.md](docs/DATA_REPORT.md)（脚本生成）。
+数据于 **2026-12-11** 检索（运行机器本地日期，Asia/Shanghai）。数量与字段覆盖率见 [docs/DATA_REPORT.md](docs/DATA_REPORT.md)。
 
 | 来源 | 用途 | 许可 |
 |---|---|---|
-| Wikidata | 坐标、国家、人口、官网、别名、类型（→ 景观类型）、世界遗产、机场（P931 + IATA）、火车站 | CC0 1.0 |
-| 维基百科（中文优先） | 简介摘要（英文来源标“英文来源”，不翻译） | CC BY-SA 4.0 |
-| 维基导游 Wikivoyage（中文优先、英文补充） | 旅行指南摘要；抵达 / 市内交通 / 住宿 / 饮食 / 购物章节与 listing 原文价格 | CC BY-SA 4.0 |
-| Wikimedia Commons | 图片（逐张署名） | 各图许可 |
-| Open-Meteo（ERA5） | 月均温与降水 → 适宜月份（规则推导） | CC BY 4.0 |
-| World Bank（PA.NUS.PPP ÷ PA.NUS.FCRF；原 PA.NUS.PPPC.RF 已归档） | 价格水平比 → 参考费用估算；官方汇率 → 原文价格换算人民币 | CC BY 4.0 |
-| OpenStreetMap（Overpass API） | 城市中心住宿点（无价格） | ODbL 1.0，© OpenStreetMap contributors |
+| Wikidata | 坐标、国家、人口、官网、别名、类型（→ 景观类型）、世界遗产、机场（IATA）、火车站 | CC0 1.0 |
+| 维基百科（中文优先，英文保留原文不翻译） | 城市与景点简介摘要 | CC BY-SA 4.0（署名、链接原文） |
+| 维基导游 Wikivoyage | 旅行指南摘要；抵达 / 市内交通 / 住宿 / 饮食 / 购物章节与原文价格 | CC BY-SA 4.0 |
+| Wikimedia Commons | 城市与景点照片（逐张记录作者与许可，只用 CC0 / CC BY / CC BY-SA / 公有领域） | 各图许可 |
+| Open-Meteo Historical Weather API（ERA5） | 2015–2024 月均气温与降水 → 适宜月份（规则：月均温 10–26°C 且月降水 ≤ 120 毫米）；气候带 | CC BY 4.0 |
+| World Bank Open Data（PA.NUS.PPP ÷ PA.NUS.FCRF；PA.NUS.FCRF） | 价格水平比 → 参考费用估算（公式写在页面上）；官方汇率 → 原文价格换算人民币 | CC BY 4.0 |
+| OpenStreetMap（Overpass API） | 城市中心 2.5 公里内住宿点名称、类型、星级（无价格） | ODbL 1.0，© OpenStreetMap contributors |
+| Natural Earth | 地球仪贴图、迷你地图底图、海滨判断 | 公有领域 |
+| Kenney 模型包 | 3D 沙盘植被、礁石、船（见上表） | CC0 1.0 |
+| 小组素材 R0001–R0060 | 5 个目的地与 15 处景点的整理内容（显示时优先） | 各素材许可，见 P7 |
 
-新区块：**P2.1-B7 旅行费用与预算**（参考费用估算 + Wikivoyage 住宿/餐饮价格分档 + 原文提到的每日花费）、**P2.1-B8 交通与住宿信息**（小组素材优先；抵达方式、机场与火车站、市内交通、住宿说明与 OSM 住宿点、购物）。P5 对比表新增“住宿价格分档（N 晚）”，“交通与住宿”行加入机场、抵达方式、OSM 住宿点数。P1.1 推荐依据新增“住宿分档”：显示每人每天预算可覆盖到哪一档、各档价格与 Wikivoyage 来源。“经济 / 舒适 / 高端”每人每天总预算没有找到可再发布的开放数据，显示“未收录”。
+第三轮新增城市：在 `scripts/data/seeds.json` 加入圣托里尼（enwiki “Santorini” → Wikidata Q129296）。
 
-景观类型扩展词条（对标记表的扩展）：城堡建筑、剧院与演出场馆、摩天楼与塔、桥梁、宗教建筑、博物馆与美术馆（主类“文博场馆”）、纪念地标 / 广场与街区 / 市场 / 公园与园林 / 动物园与水族馆（主类“城市空间”）。
+## 爬虫与生成脚本
 
-### AI 助手（G4，`/api/assistant`）
+```bash
+npm run data:fetch            # Wikidata / Wikipedia / Wikivoyage / Commons / Open-Meteo / World Bank + 实用信息（OSM 等），有缓存可增量重跑
+npm run data:build            # 生成 src/data/generated/*.json、public/images/gen/*.webp、docs/DATA_REPORT.md，并执行 data:split
+npm run data:split            # 拆分核心数据 / 按城市的实用信息 / 首页索引 / 地理分类（geo.json）
+npm run maps                  # Natural Earth → 地球仪贴图与迷你地图（需先把 ne_50m_land / admin_0_countries / lakes、ne_10m_coastline 的 GeoJSON 放到 scripts/data/.cache/ne/）
+npm run models                # Kenney CC0 模型 → public/models/tripscape-kit.glb
+```
 
-核心逻辑在 `src/server/`（`assistant-core.ts` 限流 / 校验 / 引用，`providers.ts` 提供商适配，`retrieval.ts` BM25 检索），由 `functions/api/assistant.ts`（Cloudflare Pages Functions）与 `server/vite-plugin.ts`（本地 3500）共用。
+- 礼貌抓取：按主机限速（Wikimedia ≥ 1 秒）、并发 ≤ 2、超时与指数退避、带联系方式的 User-Agent；缓存在 `scripts/data/.cache/`（不入库）。
+- 新增城市：在 `seeds.json` 加一条（可只写 enwiki 标题）→ `data:fetch` → `data:build` → `maps`，路由与沙盘自动生成。
 
-| `AI_PROVIDER` | 需要 | 默认模型（可覆盖） | 免费额度 |
-|---|---|---|---|
-| `workers-ai`（默认） | Pages 的 AI 绑定（`wrangler.toml` 中 `[ai] binding = "AI"`）；本地 Node 开发可改用 `WORKERS_AI_ACCOUNT_ID` + `WORKERS_AI_API_TOKEN`（REST） | `@cf/google/gemma-4-26b-a4b-it`（`WORKERS_AI_MODEL`；候选 `@cf/openai/gpt-oss-20b`）——**暂定，未实测**，见 [AI_MODEL_TEST.md](docs/dev-notes/AI_MODEL_TEST.md) | 每天 10,000 neurons |
-| `gemini` | `GEMINI_API_KEY` | `gemini-3.8-flash`（`GEMINI_MODEL`），Interactions API，`thinking_level: low` | 文档未写明该模型是否在免费层，见 Google AI Studio 定价页 |
-| `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5`（`ANTHROPIC_MODEL`），effort low、关闭 thinking | 按量付费 |
+## 性能与分包
 
-- 共同约束：检索上下文 ≈ 4k tokens（当前页面对象优先）、`max_tokens` 600、问题 ≤ 500 字、每 IP 每小时 20 个问题（超出返回 429 与中文提示；Cloudflare 用 `CF-Connecting-IP`）。限流默认用实例内存 Map，多实例下不严格；绑定 KV `RATE_LIMIT` 后跨实例生效。
-- 密钥只从环境变量读取：本地写在 `.dev.vars` 或 `.env.local`（均已 .gitignore），部署时写在 Pages 项目的环境变量 / Secrets。
-- 未配置（无密钥 / 无绑定）：接口返回 `status: "not_configured"`（POST 为 503），前端面板显示“AI 未配置……以下为离线演示回答”，继续使用离线规则化回答。
-- 测试：`npm run test:assistant`（默认请求 http://localhost:3500；`-- --url http://127.0.0.1:3501 --provider workers-ai` 测 wrangler pages dev）。已配置时实际问 2 个问题并打印回答与引用；未配置时验证返回“未配置”。
-- 本仓库不执行任何部署。
+- 页头、页脚、首页只依赖 `home.json`（约 7 KB），**不加载城市/景点数据**；首屏入口 JS 约 67 KB（gzip 25 KB）。
+- 城市/景点核心数据（`cities.core.json`、`attractions.core.json`，实用信息只保留对比与推荐用的摘要）单独成 `data` 块，由用到它的页面分包按需加载。
+- 每城完整实用信息放在 `public/data/practical/<slug>.json`，P2.1 与 P2.2 打开时才请求。
+- three / @react-three/* 单独成 `three` 块，只在 P8 / P2.2 懒加载；AI 助手抽屉与对比栏在需要时才加载。
+- 字体按 unicode-range 分片。`npm run build` 无大块警告（阈值 1400 KB，three 块约 1.3 MB / gzip 360 KB，只在 3D 页面加载）。
+
+## AI 助手（G4，`/api/assistant`）
+
+核心逻辑在 `src/server/`（`assistant-core.ts` 限流/校验/引用，`providers.ts` 提供商适配，`retrieval.ts` BM25 检索，当前页面对象优先），由 `functions/api/assistant.ts`（Cloudflare Pages Functions）与 `server/vite-plugin.ts`（本地 3500）共用。
+
+| `AI_PROVIDER` | 需要 | 默认模型（可覆盖） |
+|---|---|---|
+| **`gemini`（默认）** | Secret `GEMINI_API_KEY`（Google AI Studio 免费层） | `gemini-3.5-flash-lite`（`GEMINI_MODEL`）；主模型返回 429/5xx 时依次尝试 `GEMINI_FALLBACK_MODELS`（默认 `gemini-3.7-flash`）。Generative Language API `models/{model}:generateContent`，密钥只放在 `x-goog-api-key` 请求头，`thinkingLevel: low` |
+| `workers-ai` | Pages 的 AI 绑定（`wrangler.toml` 中 `[ai] binding = "AI"`）；本地可用 `WORKERS_AI_ACCOUNT_ID` + `WORKERS_AI_API_TOKEN` | `@cf/google/gemma-4-26b-a4b-it`（`WORKERS_AI_MODEL`，未实测，见 docs/dev-notes/AI_MODEL_TEST.md） |
+| `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5`（`ANTHROPIC_MODEL`） |
+
+- **模型选择与实测（2026-12-11）**：用 `GET /v1beta/models` 列出可用模型后，对中文旅行问题实测：`gemini-3.8-flash` 连续返回 503（high demand）；`gemini-3.7-flash` 一次 200、两次 503；`gemini-2.5-flash` 对新用户返回 404；**`gemini-3.5-flash-lite` 直接调用与 `/api/assistant` 端到端测试均 HTTP 200**（约 1.5 秒，中文回答、带引用编号），因此作为默认。示例（`npm run test:assistant`）：问“北京适合几月去？参考费用大概多少？” → “北京适宜出游的月份为4月、5月、9月和10月（此结论是依据气候数据按规则推导得出的）[1]。北京的参考费用约为每人每天 300–600 元人民币（此费用是按公开公式得出的估算值……）[1]”，引用 `/destinations/beijing`。
+- 共同约束：检索上下文 ≈ 4k tokens、`max_tokens` 600、问题 ≤ 500 字、每 IP 每小时 20 个问题（超出返回 429 与中文提示；Cloudflare 用 `CF-Connecting-IP`；默认实例内存限流，绑定 KV `RATE_LIMIT` 后跨实例生效）。
+- 未配置（无密钥 / 无绑定）：接口返回 `status: "not_configured"`（POST 为 503），前端显示“AI 未配置……以下为离线演示回答”，继续使用离线规则化回答。
+- 本地：在 shell 环境变量或 `.dev.vars` / `.env.local`（均已 .gitignore）里设置 `GEMINI_API_KEY`，`npm run dev` 后 `npm run test:assistant`（`-- --url … --provider gemini` 可核对提供商）。切换：`AI_PROVIDER=workers-ai` 或 `AI_PROVIDER=anthropic`。
+
+### Cloudflare Pages 部署说明（本仓库不执行部署）
+
+1. 构建命令 `npm run build`，输出目录 `dist`，Functions 目录 `functions/`（`/api/assistant`）。`public/_redirects` 让前端路由生效。
+2. 环境变量：`AI_PROVIDER=gemini`（`wrangler.toml` 的 `[vars]` 已设置）；可选 `GEMINI_MODEL`、`GEMINI_FALLBACK_MODELS`。
+3. **`GEMINI_API_KEY` 作为 Secret**：控制台 Settings → Variables and Secrets 添加加密变量，或 `wrangler pages secret put GEMINI_API_KEY`。不要写进 `wrangler.toml` 或提交到仓库。
+4. 可选：绑定 KV 命名空间 `RATE_LIMIT` 做跨实例限流；改用 Workers AI 时保留 `[ai]` 绑定并设 `AI_PROVIDER=workers-ai`。
+
+## 安装与运行
+
+需要 Node.js 20+，端口固定 **3500**。
+
+```bash
+npm install
+npm run dev       # http://localhost:3500
+npm run build     # 类型检查 + 生产构建 → dist/
+npm run preview   # 预览 dist/（3500）
+```
 
 ## 目录结构
 
 ```
 src/
-  pages/         11 个编号页面 + 404
-  components/    公共组件（G1–G6）、卡片、轮播、目录、来源表、图片等
-  data/          内容数据：destinations / attractions / photos / vocabulary（手工整理，保留 R 编号），sources（脚本生成）
-  lib/           搜索、推荐、AI 助手规则、导航辅助、本机存储
+  pages/           编号页面（P0–P8、P2.2）+ 404
+  components/      G1–G6、卡片、Logo、城市要点（CityFacts：适宜月份条、气候小图）、来源表等
+  three/
+    globe/         地球仪场景（GlobeScene）
+    diorama/       沙盘：config（城市配置/地形）、parts（底座、地形、水体、建筑）、landmarks（重点城市地标）、
+                   flora（按城市/气候挑选植被并规划）、kit（加载 CC0 模型并实例化）、state（时段/缩放）
+  data/            小组内容、生成数据（generated/）、受控词表、署名清单（credits.ts）
+  lib/             搜索、推荐、导航、本机存储、geo（投影/WebGL/偏好）、practical（按需加载实用信息）
+  server/          AI 助手核心（检索、提供商、限流）
+functions/api/     Cloudflare Pages Functions
 public/
-  images/        已压缩的景观照片（webp，1600 宽 + 800 宽）与网站地图
-scripts/         build-images.mjs、gen-sources.mjs（需要本地课程资料）
-docs/
-  CONTENT_NOTES.md   内容整理说明：字段来源、缺失数据与处理方式
-  screenshots/       README 截图
-  dev-notes/         开发记录（第一轮开发要求、第二轮修改要求）
+  brand/           小组原版 Logo（裁切自作业 1 docx）
+  data/practical/  每城完整实用信息（按需请求）
+  dioramas/        沙盘静态图（降级与 P2.1 入口）
+  images/          小组照片与爬取图片（webp）
+  maps/            地球仪贴图、迷你地图、地球仪静态图
+  models/          tripscape-kit.glb（CC0 模型，meshopt 压缩）
+scripts/           data/（爬虫与拆分）、build-maps.mjs、build-models.mjs、models/src/（CC0 原始模型与许可）、test-assistant.mjs
+docs/              DATA_REPORT.md、CONTENT_NOTES.md、screenshots/、dev-notes/
 ```
 
-## 内容来源与真实性
+## 内容真实性原则
 
-> 本节描述小组整理的 60 项素材（group-authored）。第三轮新增的开放数据（适宜月份、参考费用估算、交通与住宿等）见上文“第三轮”与 DATA_REPORT；合并时小组内容优先显示。
-
-- 小组内容来自整理的 60 项素材（R0001–R0060）。详情页的“信息来源与更新”逐项列出素材编号、提供机构、来源链接、更新时间和使用许可。
-- **不编造素材里没有的数据**。按小组原则，没有内容的模块直接隐藏：
-  - 目的地的适宜月份、参考费用、视觉素材、住宿、实用信息与安全素材里都没有，P2.1-B4 / B7 / B9 不显示；对比表中显示“未收录”；推荐时旅行预算、天数和出行月份暂不参与筛选，并在推荐依据里说明。
-  - 景点的开放时间、票价、地址与地图定位没有具体内容，页面写“以官方页面为准”并链接官方入口。
-  - 所有素材都没有标注来源更新日期，页面显示“来源未标注”，不用小组的查阅日期代替。
-  - 巴黎、新加坡没有图片素材，使用品牌色排版封面；北京、罗马、悉尼的封面借用关联景点照片，并在图下说明。
-- 字段来源和每一项判断的完整记录见 [docs/CONTENT_NOTES.md](docs/CONTENT_NOTES.md)。
-
-### 图片许可
-
-15 张景观照片来自 **Wikimedia Commons**，分别使用 CC BY 2.0 / 2.5 / 4.0 与 CC BY-SA 2.0 / 2.5 / 3.0 / 4.0 许可。每张图下方都按“作品名 · 作者 · Wikimedia Commons · 许可（链接）”标注，完整署名清单见网站“关于此程 › 图片署名”（`/about#credits`）。图片经过缩放和格式转换（webp），没有其他修改。网站没有使用生成图片或来源不明的图片。README 中的截图为本网站界面截图。
+- 不编造素材与开放数据里没有的事实：缺失字段显示“未收录”，无内容的模块整块隐藏（P2.1-B4 / B9）。
+- “估算”“依据气候数据推导”字样不省略；适宜月份来自 2015–2024 年月均值，**不是实时天气**；参考费用是按公开公式的估算，不是报价；OSM 住宿点不显示价格。
+- 英文来源保留原文并标“英文来源”，不用模型翻译冒充原文。
+- 每张图片逐张署名（作者、许可、Commons 文件页）；模型、地图、字体署名见 P7 `#models`。

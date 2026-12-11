@@ -4,7 +4,13 @@ import { destinations } from '../data/destinations'
 import { attractions } from '../data/attractions'
 import { sources } from '../data/sources'
 import { monthNames } from '../data/vocabulary'
-import type { Attraction, Destination } from '../data/types'
+import type { Attraction, Destination, Practical } from '../data/types'
+
+/** 服务端注入完整实用信息（前端核心数据里的 practical 是精简版）；未注入时使用精简版 */
+let practicalLookup: ((slug: string) => Practical | null) | null = null
+export function setPracticalLookup(fn: (slug: string) => Practical | null) {
+  practicalLookup = fn
+}
 
 export interface DocSource {
   name: string
@@ -49,7 +55,7 @@ function destinationDoc(d: Destination): Doc {
       `参考费用（估算）：每人每天约 ${d.cost.dailyLow}–${d.cost.dailyHigh} 元人民币，花费水平${d.cost.level}；口径：含${d.cost.includes}，不含${d.cost.excludes}；公式：${d.cost.formula}；${d.cost.assumption}。`,
     )
   else parts.push('参考费用：未收录。')
-  const p = d.practical
+  const p = practicalLookup?.(d.slug) ?? d.practical
   if (p) {
     const tierText = (sec: NonNullable<typeof p.sleep>, unit: string) => {
       const t = sec.tiers.filter((x) => x.medianCNY).map((x) => `${x.label}档约 ${x.medianCNY} 元`)

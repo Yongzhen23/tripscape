@@ -15812,6 +15812,268 @@
     }
   },
   {
+    "qid": "Q421232",
+    "slug": "akrotiri",
+    "group": null,
+    "selection": "按知名度自动收录（Wikidata 维基站点链接数 32）",
+    "name": "阿克罗蒂里",
+    "nameLang": "zh",
+    "nameEn": "Akrotiri",
+    "aliases": {
+      "zh": [
+        "阿克罗蒂里"
+      ],
+      "en": [
+        "Akrotiri"
+      ]
+    },
+    "description": null,
+    "wikidataTypes": [
+      "Q15661340",
+      "Q839954"
+    ],
+    "landscapeTypes": [
+      "古城遗址",
+      "考古遗址"
+    ],
+    "landscapeGeneric": false,
+    "themes": [
+      {
+        "theme": "历史文化",
+        "why": "景观类型为古城遗址、考古遗址"
+      }
+    ],
+    "worldHeritage": false,
+    "country": {
+      "qid": "Q41",
+      "name": "希腊",
+      "nameEn": "Greece",
+      "iso3": "GRC",
+      "wikidataContinents": [
+        "欧洲"
+      ]
+    },
+    "coord": {
+      "lat": 36.35136,
+      "lon": 25.40356
+    },
+    "city": "santorini",
+    "cityDistanceKm": 8,
+    "website": null,
+    "sitelinks": 2,
+    "summary": {
+      "text": "阿克罗蒂里 是希腊圣托里尼岛 南部一处考古遗址。 1967年，考古学家 Spyridon Marinatos 发现了一座具有强烈米诺斯影响的基克拉泽斯文明之城市。 这座城市在其全盛时期遭遇米诺斯火山爆发而被掩埋，因此保存了3500多年，直到20世纪和21世纪才被发掘出来。被保存之建筑和壁画充分体现爱琴海文明在青铜时代之社会、经济和文化。",
+      "lang": "zh",
+      "title": "阿克罗蒂里 (考古遗址)",
+      "source": "维基百科 Wikipedia（中文）·《阿克罗蒂里 (考古遗址)》",
+      "url": "https://zh.wikipedia.org/wiki/%E9%98%BF%E5%85%8B%E7%BD%97%E8%92%82%E9%87%8C_(%E8%80%83%E5%8F%A4%E9%81%97%E5%9D%80)",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "revisionTimestamp": "2026-09-30T16:05:30Z",
+      "retrievedAt": "2026-12-11"
+    },
+    "image": {
+      "src": "/images/gen/Q421232.webp",
+      "thumb": "/images/gen/Q421232-640.webp",
+      "width": 640,
+      "height": 432,
+      "alt": "阿克罗蒂里",
+      "work": "Akrotiri minoan town.jpg",
+      "author": "unknown minoan artist",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Akrotiri_minoan_town.jpg",
+      "source": "Wikimedia Commons",
+      "retrievedAt": "2026-12-11"
+    },
+    "sources": {
+      "facts": {
+        "name": "Wikidata",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "url": "https://www.wikidata.org/wiki/Q421232",
+        "retrievedAt": "2026-12-11"
+      }
+    }
+  },
+  {
+    "qid": "Q2071883",
+    "slug": "santorini-caldera",
+    "group": null,
+    "selection": "按知名度自动收录（Wikidata 维基站点链接数 31）",
+    "name": "圣托里尼火山口",
+    "nameLang": "zh",
+    "nameEn": "Santorini caldera",
+    "aliases": {
+      "zh": [
+        "圣托里尼火山口"
+      ],
+      "en": [
+        "Santorini caldera"
+      ]
+    },
+    "description": null,
+    "wikidataTypes": [
+      "Q8502",
+      "Q159954"
+    ],
+    "landscapeTypes": [
+      "山岳景观"
+    ],
+    "landscapeGeneric": false,
+    "themes": [
+      {
+        "theme": "自然风光",
+        "why": "景观类型为山岳景观"
+      },
+      {
+        "theme": "户外体验",
+        "why": "山岳、峡谷、森林或国家公园类景点"
+      }
+    ],
+    "worldHeritage": false,
+    "country": {
+      "qid": "Q41",
+      "name": "希腊",
+      "nameEn": "Greece",
+      "iso3": "GRC",
+      "wikidataContinents": [
+        "欧洲"
+      ]
+    },
+    "coord": {
+      "lat": 36.40361,
+      "lon": 25.39639
+    },
+    "city": "santorini",
+    "cityDistanceKm": 3,
+    "website": null,
+    "sitelinks": 2,
+    "summary": {
+      "text": "圣托里尼火山口，是希腊的一个大型的、基本上被水淹没的火山口，位于爱琴海南部，希腊克里特岛北部120公里的海面。水面以上可见的是环状的圣托里尼群岛，包括最大的岛屿圣托里尼岛（锡拉岛），周边有锡拉夏岛、阿斯普罗尼西岛，中心是卡美尼岛。这处火山口被国际火山学与地球内部化学协会（IAVCEI）列为十年火山。",
+      "lang": "zh",
+      "title": "圣托里尼火山口",
+      "source": "维基百科 Wikipedia（中文）·《圣托里尼火山口》",
+      "url": "https://zh.wikipedia.org/wiki/%E5%9C%A3%E6%89%98%E9%87%8C%E5%B0%BC%E7%81%AB%E5%B1%B1%E5%8F%A3",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "revisionTimestamp": "2026-09-12T12:05:45Z",
+      "retrievedAt": "2026-12-11"
+    },
+    "image": {
+      "src": "/images/gen/Q2071883.webp",
+      "thumb": "/images/gen/Q2071883-640.webp",
+      "width": 1024,
+      "height": 768,
+      "alt": "圣托里尼火山口",
+      "work": "010607-0930-17 - Nea Kameni - Krater.jpg",
+      "author": "Rolfsteinar",
+      "license": "CC BY 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:010607-0930-17_-_Nea_Kameni_-_Krater.jpg",
+      "source": "Wikimedia Commons",
+      "retrievedAt": "2026-12-11"
+    },
+    "sources": {
+      "facts": {
+        "name": "Wikidata",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "url": "https://www.wikidata.org/wiki/Q2071883",
+        "retrievedAt": "2026-12-11"
+      }
+    }
+  },
+  {
+    "qid": "Q1547142",
+    "slug": "nea-kameni",
+    "group": null,
+    "selection": "按知名度自动收录（Wikidata 维基站点链接数 25）",
+    "name": "卡美尼岛",
+    "nameLang": "zh",
+    "nameEn": "Nea Kameni",
+    "aliases": {
+      "zh": [
+        "卡美尼岛",
+        "卡美尼島"
+      ],
+      "en": [
+        "Nea Kameni"
+      ]
+    },
+    "description": null,
+    "wikidataTypes": [
+      "Q23442",
+      "Q8072"
+    ],
+    "landscapeTypes": [
+      "山岳景观"
+    ],
+    "landscapeGeneric": false,
+    "themes": [
+      {
+        "theme": "自然风光",
+        "why": "景观类型为山岳景观"
+      },
+      {
+        "theme": "户外体验",
+        "why": "山岳、峡谷、森林或国家公园类景点"
+      }
+    ],
+    "worldHeritage": false,
+    "country": {
+      "qid": "Q41",
+      "name": "希腊",
+      "nameEn": "Greece",
+      "iso3": "GRC",
+      "wikidataContinents": [
+        "欧洲"
+      ]
+    },
+    "coord": {
+      "lat": 36.4,
+      "lon": 25.4
+    },
+    "city": "santorini",
+    "cityDistanceKm": 3,
+    "website": null,
+    "sitelinks": 2,
+    "summary": {
+      "text": "卡美尼岛是希腊的火山岛，位于爱琴海南部，由南爱琴大区负责管辖，属于圣托里尼的一部分，长2公里、宽2公里，面积3.338平方公里，最高点海拔高度127米，岛上无人居住。",
+      "lang": "zh",
+      "title": "卡美尼島",
+      "source": "维基百科 Wikipedia（中文）·《卡美尼島》",
+      "url": "https://zh.wikipedia.org/wiki/%E5%8D%A1%E7%BE%8E%E5%B0%BC%E5%B3%B6",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "revisionTimestamp": "2026-10-16T06:08:58Z",
+      "retrievedAt": "2026-12-11"
+    },
+    "image": {
+      "src": "/images/gen/Q1547142.webp",
+      "thumb": "/images/gen/Q1547142-640.webp",
+      "width": 1280,
+      "height": 477,
+      "alt": "卡美尼岛",
+      "work": "Nea Kameni.jpg",
+      "author": "Bernard Gagnon",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Nea_Kameni.jpg",
+      "source": "Wikimedia Commons",
+      "retrievedAt": "2026-12-11"
+    },
+    "sources": {
+      "facts": {
+        "name": "Wikidata",
+        "license": "CC0 1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "url": "https://www.wikidata.org/wiki/Q1547142",
+        "retrievedAt": "2026-12-11"
+      }
+    }
+  },
+  {
     "qid": "Q215003",
     "slug": "belem-tower",
     "group": null,

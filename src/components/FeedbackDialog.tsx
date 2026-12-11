@@ -57,7 +57,7 @@ export function FeedbackDialog() {
         {sent ? (
           <div className="py-4">
             <CheckCircle2 size={36} className="text-brand" aria-hidden="true" />
-            <h2 id="fb-title" className="mt-3 text-[19px] font-bold">
+            <h2 id="fb-title" className="mt-3 font-display text-[26px] leading-tight md:text-[30px]">
               谢谢你的反馈
             </h2>
             <p className="mt-2 text-[15px] text-ink-2">反馈已保存在当前设备的浏览器中。它不会改变当前页面的内容或推荐结果；如需调整条件，请使用“修改条件”。</p>
@@ -67,7 +67,7 @@ export function FeedbackDialog() {
           </div>
         ) : (
           <form onSubmit={submit} noValidate>
-            <h2 id="fb-title" className="pr-10 text-[19px] font-bold">
+            <h2 id="fb-title" className="pr-10 font-display text-[26px] leading-tight md:text-[30px]">
               提交反馈
             </h2>
             <p className="mt-1 text-[14px] text-ink-2">

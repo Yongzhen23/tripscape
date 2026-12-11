@@ -1,9 +1,15 @@
 // G4 AI 助手服务端核心逻辑（Cloudflare Pages Functions 与本地 Vite 中间件共用）。
 // 只用 Web 标准 API（fetch / Request / Response），不依赖 Node 或 Workers 专有接口。
-// 提供商可插拔：环境变量 AI_PROVIDER = workers-ai（默认）| gemini | anthropic，见 ./providers.ts。
+// 提供商可插拔：环境变量 AI_PROVIDER = gemini（默认）| workers-ai | anthropic，见 ./providers.ts。
 // 同一套检索上下文（≈4k tokens）、max_tokens 600、每 IP 每小时 20 次限流、问题 ≤ 500 字、
 // 未配置时返回 status: "not_configured"（前端改用离线演示回答）。
-import { buildContext, type Doc, type PageRef } from './retrieval'
+import { buildContext, setPracticalLookup, type Doc, type PageRef } from './retrieval'
+import fullCities from '../data/generated/cities.json'
+import type { Practical } from '../data/types'
+
+// 服务端使用完整实用信息（抵达方式原文、住宿点名称等），前端只加载精简版
+const practicalBySlug = new Map((fullCities as unknown as { slug: string; practical: Practical | null }[]).map((c) => [c.slug, c.practical]))
+setPracticalLookup((slug) => practicalBySlug.get(slug) ?? null)
 import { resolveProvider, type ProviderEnv } from './providers'
 
 export interface AssistantEnv extends ProviderEnv {

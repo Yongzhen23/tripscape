@@ -190,13 +190,13 @@ export default function Compare() {
 
   return (
     <div className="container-page">
-      <PageHeader title="目的地对比" lead={`并排比较 2–${COMPARE_MAX} 个城市目的地，各列使用相同字段；缺数据的字段标为“未收录”；参考费用为估算，按“人数 × 天数”换算。景点不参加对比。`} />
+      <PageHeader eyebrow="P5 · Compare" title="目的地对比" en="Side by side" lead={`并排比较 2–${COMPARE_MAX} 个城市目的地，各列使用相同字段；缺数据的字段标为“未收录”；参考费用为估算，按“人数 × 天数”换算。景点不参加对比。`} />
 
       {/* P5-B1 对比对象管理与费用统一口径栏 */}
       <section data-block="P5-B1" aria-label="管理对比对象" className="card p-4 md:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h2 className="text-[14px] font-semibold">
+            <h2 className="t-label">
               对比对象 <span className="font-normal text-ink-3 tabular-nums">{items.length}/{COMPARE_MAX}</span>
             </h2>
             <ul className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -291,7 +291,7 @@ export default function Compare() {
         ) : (
           <>
             {/* 桌面：并排表格 */}
-            <div className="hidden overflow-x-auto rounded-[14px] border border-line bg-surface md:block">
+            <div className="hidden overflow-x-auto rounded-[3px] border border-line bg-surface md:block">
               <table className="w-full table-fixed border-collapse text-left text-[14px] leading-relaxed">
                 <caption className="sr-only">目的地对比表</caption>
                 <colgroup>
@@ -308,7 +308,7 @@ export default function Compare() {
                         <DestinationCover d={d} className="aspect-[16/9] rounded-[10px]" sizes="400px" />
                         <div className="mt-3 flex items-start justify-between gap-2">
                           <div>
-                            <span className="block text-[18px] font-bold">{d.name}</span>
+                            <span className="block t-h3 !text-[18px]">{d.name}</span>
                             <span className="meta font-normal">
                               {d.country} · {d.continent}
                             </span>
@@ -376,7 +376,7 @@ export default function Compare() {
                   <li key={d.slug} className="card overflow-hidden">
                     <DestinationCover d={d} className="aspect-[4/3]" sizes="200px" />
                     <div className="p-2.5">
-                      <p className="text-[15px] font-bold">{d.name}</p>
+                      <p className="t-h3 !text-[18px]">{d.name}</p>
                       <div className="mt-2 flex flex-col gap-1.5">
                         <Link to={`/destinations/${d.slug}`} state={from} className="btn btn-primary btn-sm !px-2 !text-[13px]">
                           查看详情
@@ -391,7 +391,7 @@ export default function Compare() {
               </ul>
               {rows.map((row) => (
                 <section key={row.key} className="card overflow-hidden">
-                  <h3 className="bg-mint/70 px-4 py-2 text-[13px] font-semibold text-brand-900">{row.label}</h3>
+                  <h3 className="bg-paper-2 px-4 py-2 t-label text-brand-900">{row.label}</h3>
                   <dl className="divide-y divide-line">
                     {items.map((d) => (
                       <div key={d.slug} className="px-4 py-3">

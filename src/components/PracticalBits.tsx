@@ -35,9 +35,9 @@ export function Missing({ children = '未收录' }: { children?: React.ReactNode
 
 function SubHead({ icon, title, extra }: { icon: React.ReactNode; title: string; extra?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="grid size-8 place-items-center rounded-md bg-mint text-brand">{icon}</span>
-      <h3 className="text-[16px] font-bold">{title}</h3>
+    <div className="flex items-center gap-2 border-t border-line-strong pt-4">
+      <span className="text-ink-3">{icon}</span>
+      <h3 className="text-[17px] font-medium">{title}</h3>
       {extra}
     </div>
   )

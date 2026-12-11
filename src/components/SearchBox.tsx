@@ -41,7 +41,7 @@ export function SearchBox({
       <label htmlFor={id} className="sr-only">
         搜索国家、城市或景点
       </label>
-      <div className={`flex items-stretch rounded-[10px] border border-line-strong bg-surface focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 ${lg ? 'h-[52px]' : 'h-11'}`}>
+      <div className={`flex items-stretch rounded-[3px] border border-line-strong bg-surface focus-within:border-ink focus-within:ring-2 focus-within:ring-brand/15 ${lg ? 'h-[52px]' : 'h-11'}`}>
         <Search size={lg ? 20 : 17} aria-hidden="true" className="ml-3 self-center text-ink-3" />
         <input
           id={id}
@@ -57,7 +57,7 @@ export function SearchBox({
           className={`min-w-0 flex-1 bg-transparent px-2.5 text-ink outline-none placeholder:text-ink-3 ${lg ? 'text-base' : 'text-[15px]'}`}
           enterKeyHint="search"
         />
-        <button type="submit" className={`m-1 rounded-[7px] bg-brand px-3.5 font-semibold text-white transition-colors hover:bg-brand-700 ${lg ? 'text-[15px]' : 'text-sm'}`}>
+        <button type="submit" className={`m-1 rounded-[2px] bg-ink px-4 font-semibold text-white transition-colors hover:bg-brand ${lg ? 'text-[15px]' : 'text-[13px]'}`}>
           直接搜索
         </button>
       </div>

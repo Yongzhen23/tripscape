@@ -18,6 +18,8 @@ const Search = page(() => import('./pages/Search'))
 const Compare = page(() => import('./pages/Compare'))
 const Favorites = page(() => import('./pages/Favorites'))
 const About = page(() => import('./pages/About'))
+const Globe = page(() => import('./pages/Globe'))
+const Diorama = page(() => import('./pages/Diorama'))
 const NotFound = page(() => import('./pages/NotFound'))
 
 // 页面编号 ↔ 路由（README 有完整对照表）
@@ -30,12 +32,14 @@ export default function App() {
         <Route path="find/results" element={<FindResults />} /> {/* P1.1 推荐结果 */}
         <Route path="destinations" element={<Destinations />} /> {/* P2 浏览目的地 */}
         <Route path="destinations/:slug" element={<DestinationDetail />} /> {/* P2.1 目的地详情 */}
+        <Route path="destinations/:slug/diorama" element={<Diorama />} /> {/* P2.2 城市 3D 沙盘（P2.1 的沉浸式视图） */}
         <Route path="attractions" element={<Attractions />} /> {/* P3 浏览景点 */}
         <Route path="attractions/:slug" element={<AttractionDetail />} /> {/* P3.1 景点详情 */}
         <Route path="search" element={<Search />} /> {/* P4 搜索结果 */}
         <Route path="compare" element={<Compare />} /> {/* P5 目的地对比 */}
         <Route path="favorites" element={<Favorites />} /> {/* P6 我的收藏 */}
         <Route path="about" element={<About />} /> {/* P7 关于此程 */}
+        <Route path="globe" element={<Globe />} /> {/* P8 地球仪（按地图浏览） */}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

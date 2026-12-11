@@ -33,7 +33,7 @@ export function FilterRow({
   const visible = fold ? options.filter((o, i) => i < FOLD_AT || o.value === value) : options
   return (
     <>
-      <h2 id={`f-${id}`} className="pt-1.5 text-[14px] font-semibold">
+      <h2 id={`f-${id}`} className="pt-1.5 t-label">
         {title}
         {hint && <span className="ml-1 block text-[12px] font-normal text-ink-3 md:inline">{hint}</span>}
       </h2>

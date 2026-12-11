@@ -307,6 +307,8 @@ export interface LodgingItem {
   lon: number | null
 }
 export interface Practical {
+  /** true：核心数据里的精简版（长文本与条目列表已去掉），完整版见 /data/practical/<slug>.json */
+  lite?: boolean
   voyagePages: VoyagePage[]
   getIn: TransportSection | null
   getAround: TransportSection | null

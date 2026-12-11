@@ -47,3 +47,15 @@
 3. `npm run dev`，然后 `npm run test:assistant`；改 `WORKERS_AI_MODEL` 后重启再跑一遍。
 
 比较要点：回答是否全程简体中文、是否只依据资料（问签证/门票时应答“未收录”）、是否标注 [n] 引用、600 token 内是否完整、耗时。选定后修改 `src/server/providers.ts` 的 `WORKERS_AI_DEFAULT_MODEL` 并在本文件追加记录。
+
+## 2026-12-11 · Gemini 免费层（第三轮默认提供商）
+
+- 用 `GET https://generativelanguage.googleapis.com/v1beta/models`（密钥放 `x-goog-api-key` 头）列出可用模型，包含 gemini-3.8-flash、gemini-3.7-flash、gemini-3.5-flash、gemini-3.5-flash-lite、gemini-flash-latest 等。
+- 同一中文问题（“北京几月去比较合适？”，maxOutputTokens 600，thinkingLevel low）实测：
+  - gemini-3.8-flash：503（This model is currently experiencing high demand），连续多次；
+  - gemini-2.5-flash：404（no longer available to new users）；
+  - gemini-3.7-flash：200 一次、503 两次；
+  - gemini-3.5-flash：200，但思考 token 约 410，600 上限下有截断风险；
+  - **gemini-3.5-flash-lite：200**，约 0.7–1.5 秒，几乎不占思考 token，中文回答正常。
+- 结论：默认 `GEMINI_MODEL=gemini-3.5-flash-lite`，备用 `GEMINI_FALLBACK_MODELS=gemini-3.7-flash`（主模型 429/5xx 时自动尝试）。
+- `npm run test:assistant -- --provider gemini`：两个问题均 HTTP 200、中文、返回结构化引用（北京 → /destinations/beijing；欧洲十月历史古迹 → 巴黎、维也纳、布拉格）。

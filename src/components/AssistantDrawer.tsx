@@ -19,6 +19,8 @@ interface Msg {
 const MODEL_LABEL: Record<string, string> = {
   'claude-haiku-5-5': 'Claude Haiku 5.5',
   'gemini-3.8-flash': 'Gemini 3.8 Flash',
+  'gemini-3.7-flash': 'Gemini 3.7 Flash（免费层）',
+  'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite（免费层）',
   '@cf/google/gemma-4-26b-a4b-it': 'Gemma 4 26B（Cloudflare Workers AI）',
   '@cf/openai/gpt-oss-20b': 'gpt-oss-20b（Cloudflare Workers AI）',
 }
@@ -100,7 +102,7 @@ export function AssistantDrawer() {
       >
         <header className="border-b border-line px-5 pt-4 pb-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="assistant-title" className="flex items-center gap-2 text-[17px] font-bold">
+            <h2 id="assistant-title" className="flex items-center gap-2 t-h3 !text-[18px]">
               <Sparkles size={18} aria-hidden="true" className="text-brand" />
               AI 助手
               {api.status !== 'ready' && <span className="rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-brand-900">离线演示</span>}

@@ -17,7 +17,7 @@ import NotFound from './NotFound'
 function Block({ id, block, title, children, className = '' }: { id?: string; block: string; title: string; children: React.ReactNode; className?: string }) {
   return (
     <section id={id} data-block={block} aria-labelledby={`${block}-h`} tabIndex={id ? -1 : undefined} className={`scroll-mt-24 outline-none ${className}`}>
-      <h2 id={`${block}-h`} className="mb-3 text-[19px] font-bold">
+      <h2 id={`${block}-h`} className="mb-3 font-display text-[26px] leading-tight md:text-[30px]">
         {title}
       </h2>
       {children}
@@ -54,8 +54,10 @@ export default function AttractionDetail() {
               <MapPin size={14} aria-hidden="true" />
               {a.location.split('，')[0]}
             </p>
-            <h1 className="enter-2 mt-1 text-[32px] leading-tight font-bold md:text-[40px]">{a.name}</h1>
-            {a.nameEn && a.nameEn !== a.name && <p className="mt-1 text-[15px] text-ink-3">{a.nameEn}</p>}
+            <h1 className="enter-2 mt-2 t-h1">
+              {a.name}
+              {a.nameEn && a.nameEn !== a.name && <span className="t-en mt-2 block text-[0.42em]">{a.nameEn}</span>}
+            </h1>
             <div className="enter-3 mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
               {a.landscapeTypes.length > 0 && (
                 <span className="flex items-center gap-2">
@@ -85,7 +87,7 @@ export default function AttractionDetail() {
       {/* P3.1-B2 景观图片展示区：图下标注作者与使用许可 */}
       {photo && (
       <figure data-block="P3.1-B2">
-        <Photo photo={photo} eager className="aspect-[4/3] rounded-[14px] sm:aspect-[16/9] lg:aspect-[21/9]" sizes="(min-width: 1304px) 1240px, 100vw" />
+        <Photo photo={photo} eager className="aspect-[4/3] rounded-[3px] sm:aspect-[16/9] lg:aspect-[21/9]" sizes="(min-width: 1304px) 1240px, 100vw" />
         <figcaption className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <Credit photo={photo} />
           <span className="meta">
@@ -121,7 +123,7 @@ export default function AttractionDetail() {
 
           {/* P3.1-B4 参观指南模块（开放时间、预约要求、游览建议）；只写有来源的内容 */}
           <Block id="guide" block="P3.1-B4" title="参观指南">
-            <dl className="divide-y divide-line rounded-[12px] border border-line bg-surface">
+            <dl className="divide-y divide-line rounded-[3px] border border-line bg-surface">
               <div className="grid gap-1 px-5 py-4 sm:grid-cols-[96px_1fr]">
                 <dt className="flex items-center gap-1.5 text-[14px] font-semibold">
                   <CalendarClock size={15} aria-hidden="true" className="text-ink-3" />
@@ -176,7 +178,7 @@ export default function AttractionDetail() {
 
           {/* P3.1-B5 参考费用模块：不转录易失效的非官方报价 */}
           <Block block="P3.1-B5" title="参考费用">
-            <div className="flex gap-3 rounded-[12px] border border-line bg-surface p-5">
+            <div className="flex gap-3 rounded-[3px] border border-line bg-surface p-5">
               <Ticket size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-3" />
               <div className="text-[15px] text-ink-2">
                 <p>
@@ -196,9 +198,9 @@ export default function AttractionDetail() {
         <aside className="space-y-6 lg:pt-1">
           {/* P3.1-B6 官方入口卡片区：暖橙轻强调、外链图标、非交易声明 */}
           {officialUrl && (
-            <section id="official" data-block="P3.1-B6" aria-labelledby="official-h" tabIndex={-1} className="scroll-mt-24 rounded-[14px] border border-accent/50 bg-accent-50 p-5 outline-none md:p-6">
+            <section id="official" data-block="P3.1-B6" aria-labelledby="official-h" tabIndex={-1} className="scroll-mt-24 rounded-[3px] border border-accent/50 bg-accent-50 p-5 outline-none md:p-6">
               <p className="text-[13px] font-semibold text-accent-700">官方入口 · 站外链接</p>
-              <h2 id="official-h" className="mt-1 text-[18px] font-bold">
+              <h2 id="official-h" className="mt-1 t-h3 !text-[18px]">
                 {official ? official.title : `${a.name}官方网站`}
               </h2>
               <p className="mt-2 text-[14px] break-all text-ink-2">
@@ -211,7 +213,7 @@ export default function AttractionDetail() {
                   <>Wikidata 登记的官方网站：{officialUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}</>
                 )}
               </p>
-              <a href={officialUrl} target="_blank" rel="noreferrer" className="btn btn-accent mt-4 w-full">
+              <a href={officialUrl} target="_blank" rel="noreferrer" className="btn btn-primary mt-4 w-full">
                 前往官方页面
                 <ExternalLink size={16} aria-hidden="true" />
               </a>
@@ -220,8 +222,8 @@ export default function AttractionDetail() {
           )}
 
           {/* P3.1-B7 地址与定位及所属目的地关联区（P3.1 ⇄ P2.1 双向链接） */}
-          <section data-block="P3.1-B7" aria-labelledby="loc-h" className="rounded-[14px] border border-line bg-surface p-5 md:p-6">
-            <h2 id="loc-h" className="text-[16px] font-bold">
+          <section data-block="P3.1-B7" aria-labelledby="loc-h" className="rounded-[3px] border border-line bg-surface p-5 md:p-6">
+            <h2 id="loc-h" className="t-h3 !text-[18px]">
               地址与所属目的地
             </h2>
             <dl className="mt-3 space-y-3 text-[14px]">
@@ -277,7 +279,7 @@ export default function AttractionDetail() {
 
       {/* P3.1-B8 信息来源、更新与反馈模块 */}
       <section data-block="P3.1-B8" aria-labelledby="src-h" className="mt-14">
-        <h2 id="src-h" className="mb-4 text-[20px] font-bold">
+        <h2 id="src-h" className="mb-4 font-display text-[26px] leading-tight md:text-[30px]">
           信息来源与更新
         </h2>
         <SourceTable page={`${a.name}（景点详情）`} ids={a.sourceIds} />

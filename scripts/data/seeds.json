@@ -194,6 +194,12 @@
       "qid": "Q1524"
     },
     {
+      "enwiki": "Santorini",
+      "continent": "欧洲",
+      "radiusKm": 12,
+      "qid": "Q129296"
+    },
+    {
       "enwiki": "Lisbon",
       "continent": "欧洲",
       "radiusKm": 15,

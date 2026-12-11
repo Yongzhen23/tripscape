@@ -50,6 +50,7 @@ export function assistantApi(): Plugin {
         WORKERS_AI_MODEL: get('WORKERS_AI_MODEL'),
         GEMINI_API_KEY: get('GEMINI_API_KEY'),
         GEMINI_MODEL: get('GEMINI_MODEL'),
+        GEMINI_FALLBACK_MODELS: get('GEMINI_FALLBACK_MODELS'),
         ANTHROPIC_API_KEY: get('ANTHROPIC_API_KEY'),
         ANTHROPIC_MODEL: get('ANTHROPIC_MODEL'),
       }

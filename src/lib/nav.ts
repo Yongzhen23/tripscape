@@ -1,8 +1,10 @@
 // 返回来源（04 导航流程：详情页“返回”回到实际进入它的页面，面包屑表示结构位置，两者分别呈现）
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useEffect } from 'react'
-import { destinationBySlug } from '../data/destinations'
-import { attractionBySlug } from '../data/attractions'
+
+// 不直接引用数据模块（避免首页、页头为了一个返回标签加载全部数据）：
+// 详情页调用 useDocumentTitle(名称) 时登记“路径 → 页面名称”，供下一页的“返回 xx”使用。
+const titles = new Map<string, string>()
 
 export interface FromState {
   from: { path: string; label: string }
@@ -18,10 +20,12 @@ export function labelForPath(pathname: string): string {
   if (pathname === '/compare') return '目的地对比'
   if (pathname === '/favorites') return '我的收藏'
   if (pathname === '/about') return '关于此程'
-  const d = pathname.match(/^\/destinations\/([^/]+)/)
-  if (d) return destinationBySlug[d[1]]?.name ?? '目的地详情'
-  const a = pathname.match(/^\/attractions\/([^/]+)/)
-  if (a) return attractionBySlug[a[1]]?.name ?? '景点详情'
+  if (pathname === '/globe') return '地球仪'
+  const known = titles.get(pathname)
+  if (known) return known
+  if (/^\/destinations\/[^/]+\/diorama/.test(pathname)) return '3D 沙盘'
+  if (pathname.startsWith('/destinations/')) return '目的地详情'
+  if (pathname.startsWith('/attractions/')) return '景点详情'
   return '上一页'
 }
 
@@ -44,7 +48,9 @@ export function useBack(fallback: { path: string; label: string }) {
   return { label: target.label, path: target.path, go, hasSource: Boolean(from) }
 }
 
-export function useDocumentTitle(title: string) {
+export function useDocumentTitle(title: string, label?: string) {
+  const { pathname } = useLocation()
+  if (title) titles.set(pathname, label ?? title)
   useEffect(() => {
     document.title = title ? `${title} · 此程 Tripscape` : '此程 Tripscape：中立的旅行目的地与景点查阅'
   }, [title])

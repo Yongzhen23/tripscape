@@ -23,7 +23,8 @@ export default function Search() {
     <div className="container-page">
       {/* P4-B1 搜索词回显与变体匹配提示区 */}
       <section data-block="P4-B1" className="pt-8 pb-6 md:pt-12">
-        <h1 className="text-[26px] leading-snug font-bold md:text-[30px]">{q ? <>搜索“{q}”</> : '直接搜索'}</h1>
+        <p className="t-label mb-4">P4 · Search</p>
+        <h1 className="t-h1">{q ? <>搜索“{q}”</> : '直接搜索'}</h1>
         {q && (
           <p className="mt-2 text-[15px] text-ink-2" aria-live="polite">
             共 <strong className="text-ink tabular-nums">{r.total}</strong> 条结果：目的地 {r.destinations.length} 个，景点 {r.attractions.length} 个
@@ -31,7 +32,7 @@ export default function Search() {
         )}
         <SearchBox initial={q} size="lg" className="mt-5 max-w-[620px]" />
         {r.mappings.length > 0 && (
-          <div role="status" className="mt-4 flex max-w-[760px] gap-3 rounded-[12px] border border-brand/25 bg-mint px-4 py-3">
+          <div role="status" className="mt-4 flex max-w-[760px] gap-3 rounded-[3px] border border-brand/25 bg-mint px-4 py-3">
             <ArrowRightLeft size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-brand" />
             <div className="text-[14.5px]">
               {r.mappings.map((m) => (
@@ -44,7 +45,7 @@ export default function Search() {
           </div>
         )}
         {r.notes.length > 0 && (
-          <div className="mt-3 flex max-w-[760px] gap-3 rounded-[12px] border border-line-strong bg-surface px-4 py-3">
+          <div className="mt-3 flex max-w-[760px] gap-3 rounded-[3px] border border-line-strong bg-surface px-4 py-3">
             <Info size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-3" />
             <div className="space-y-1 text-[14px] text-ink-2">
               {r.notes.map((n) => (
@@ -76,7 +77,7 @@ export default function Search() {
             title={`没有找到与“${q}”相关的目的地或景点`}
             actions={
               <>
-                <Link to="/find" className="btn btn-accent">
+                <Link to="/find" className="btn btn-primary">
                   改用帮我找目的地
                 </Link>
                 <Link to="/destinations" className="btn btn-secondary">
@@ -105,7 +106,7 @@ export default function Search() {
           {/* P4-B2 目的地搜索结果分组区：分组为空时不出现标题 */}
           {r.destinations.length > 0 && (
             <section data-block="P4-B2" aria-labelledby="g-dest">
-              <h2 id="g-dest" className="mb-4 flex items-baseline gap-2 text-[19px] font-bold">
+              <h2 id="g-dest" className="mb-4 flex items-baseline gap-2 font-display text-[26px] leading-tight md:text-[30px]">
                 目的地 <span className="text-[14px] font-normal text-ink-3 tabular-nums">{r.destinations.length}</span>
               </h2>
               <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -120,7 +121,7 @@ export default function Search() {
           {/* P4-B3 景点搜索结果分组区 */}
           {r.attractions.length > 0 && (
             <section data-block="P4-B3" aria-labelledby="g-attr">
-              <h2 id="g-attr" className="mb-4 flex items-baseline gap-2 text-[19px] font-bold">
+              <h2 id="g-attr" className="mb-4 flex items-baseline gap-2 font-display text-[26px] leading-tight md:text-[30px]">
                 景点 <span className="text-[14px] font-normal text-ink-3 tabular-nums">{r.attractions.length}</span>
               </h2>
               <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

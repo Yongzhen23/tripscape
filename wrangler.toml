@@ -3,12 +3,15 @@ name = "tripscape"
 pages_build_output_dir = "./dist"
 compatibility_date = "2026-12-01"
 
-# Workers AI 绑定：AI_PROVIDER=workers-ai（默认）时使用；本地 wrangler pages dev 会走远程推理（消耗免费额度）
+# Workers AI 绑定：仅当 AI_PROVIDER=workers-ai 时使用；本地 wrangler pages dev 会走远程推理（消耗免费额度）
 [ai]
 binding = "AI"
 
 [vars]
-AI_PROVIDER = "workers-ai"
+AI_PROVIDER = "gemini"
+# GEMINI_MODEL = "gemini-3.5-flash-lite"     # 默认值，可覆盖
+# GEMINI_FALLBACK_MODELS = "gemini-3.7-flash"
+# GEMINI_API_KEY 必须作为 Secret 配置（wrangler pages secret put GEMINI_API_KEY 或控制台），不要写在这里
 # WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 
 # 可选：KV 限流

@@ -37,13 +37,13 @@ export default function Find() {
     <div className="container-page">
       {/* P1-B1 页面引导与步骤说明区 */}
       <section data-block="P1-B1">
-        <PageHeader title="帮我找目的地" lead="还没确定去哪里？填写旅行条件，网站从已收录的目的地中筛选候选，并说明每个候选的推荐依据。" />
+        <PageHeader eyebrow="P1 · Find" title="帮我找目的地" en="Where to next" lead="还没确定去哪里？填写旅行条件，网站从已收录的目的地中筛选候选，并说明每个候选的推荐依据。" />
         <ol className="grid gap-3 md:grid-cols-3">
           {steps.map((s) => (
-            <li key={s.n} className="flex gap-3 rounded-[14px] border border-line bg-surface/60 p-4">
+            <li key={s.n} className="flex gap-3 rounded-[3px] border border-line bg-surface/60 p-4">
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-[13px] font-bold text-white tabular-nums">{s.n}</span>
               <div>
-                <h2 className="text-[15px] font-bold">{s.title}</h2>
+                <h2 className="t-h3 !text-[18px]">{s.title}</h2>
                 <p className="mt-0.5 text-[14px] text-ink-2">{s.text}</p>
               </div>
             </li>
@@ -54,7 +54,7 @@ export default function Find() {
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* P1-B2 旅行条件表单区（主） */}
         <section data-block="P1-B2" aria-labelledby="form-title" className="card p-5 md:p-8 lg:col-span-2">
-          <h2 id="form-title" className="text-[20px] font-bold">
+          <h2 id="form-title" className="font-display text-[26px] leading-tight md:text-[30px]">
             旅行条件
           </h2>
           <form onSubmit={submit} noValidate className="mt-6 space-y-6">
@@ -138,7 +138,7 @@ export default function Find() {
             </p>
 
             <div className="flex flex-wrap gap-3 border-t border-line pt-6">
-              <button type="submit" className="btn btn-accent min-w-[160px]">
+              <button type="submit" className="btn btn-primary min-w-[160px]">
                 帮我找目的地
               </button>
               <button type="button" onClick={() => findStore.set((s) => ({ ...s, draft: emptyConditions }))} className="btn btn-secondary">
@@ -150,10 +150,10 @@ export default function Find() {
 
         {/* P1-B3 AI 助手辅助入口卡片（辅） */}
         <aside data-block="P1-B3" aria-labelledby="ai-entry" className="card flex flex-col gap-3 self-start p-5 md:p-6">
-          <span className="grid size-10 place-items-center rounded-lg bg-mint text-brand">
+          <span className="grid size-10 place-items-center rounded-[2px] bg-mint text-brand">
             <Sparkles size={20} aria-hidden="true" />
           </span>
-          <h2 id="ai-entry" className="text-[17px] font-bold">
+          <h2 id="ai-entry" className="t-h3 !text-[18px]">
             想用一句话描述需求？
           </h2>
           <p className="text-[14.5px] text-ink-2">偏好还比较模糊时，可以打开 AI 助手提问，例如“推荐依据是怎么得出的”“想看自然风光可以去哪”。</p>
