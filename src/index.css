@@ -1,0 +1,359 @@
+@import 'tailwindcss';
+
+/* 此程 Tripscape 设计系统：小组视觉规范（02 页面设计与视觉规范说明 2.1–2.3） */
+@theme {
+  --color-brand: #0f6a52; /* 森林深青绿：导航高亮、主要按钮、标题重点 */
+  --color-brand-700: #0b5442;
+  --color-brand-900: #083d30;
+  --color-mint: #e6f5ee; /* 薄荷浅绿：标签底色、表头、轻高亮 */
+  --color-mint-200: #a8e1c4;
+  --color-accent: #f28524; /* 目的地暖橙：关键 CTA、官方入口卡片、收藏角标（克制使用） */
+  --color-accent-50: #fef3e8;
+  --color-accent-700: #a5500c; /* 橙色上的文字/图标需要对比度时用 */
+  --color-page: #f6faf8;
+  --color-surface: #ffffff;
+  --color-ink: #162a24;
+  --color-ink-2: #435b53;
+  --color-ink-3: #6c827a;
+  --color-line: rgb(22 42 36 / 0.12);
+  --color-line-strong: rgb(22 42 36 / 0.22);
+
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Microsoft YaHei', 'Source Han Sans SC', 'Noto Sans SC', system-ui, sans-serif;
+
+  --breakpoint-nav: 73.75rem; /* 1180px；用 rem 才能与内置断点正确排序 */
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 88px;
+  }
+  body {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  ::selection {
+    background: var(--color-mint-200);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: calc(1240px + 2 * 32px);
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 32px;
+    }
+  }
+
+  /* 按钮：一套主按钮 + 一套次按钮 + 强调 CTA（帮我找目的地、查看对比） */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-out-soft),
+      border-color 150ms var(--ease-out-soft),
+      color 150ms var(--ease-out-soft),
+      transform 150ms var(--ease-out-soft);
+  }
+  .btn:active {
+    transform: translateY(1px) scale(0.985);
+    transition-duration: 90ms;
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+    border-radius: var(--radius-sm);
+  }
+  .btn-primary {
+    background: var(--color-brand);
+    color: #fff;
+  }
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .btn-secondary {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-color: var(--color-line-strong);
+  }
+  .btn-quiet {
+    background: transparent;
+    color: var(--color-ink-2);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+    .btn-primary:hover {
+      background: var(--color-brand-700);
+    }
+    .btn-accent:hover {
+      background: #e0761a;
+    }
+    .btn-secondary:hover {
+      border-color: var(--color-ink-3);
+      background: #fbfdfc;
+    }
+    .btn-quiet:hover {
+      background: var(--color-mint);
+      color: var(--color-ink);
+    }
+  }
+  .btn[aria-pressed='true'].btn-secondary {
+    background: var(--color-mint);
+    border-color: var(--color-brand);
+    color: var(--color-brand-900);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* 卡片：白底 + 1px 细线；带链接的卡片悬停上移 2px、边框加深 */
+  .card {
+    position: relative;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    transition:
+      transform 180ms var(--ease-out-soft),
+      border-color 180ms var(--ease-out-soft),
+      box-shadow 180ms var(--ease-out-soft);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-line-strong);
+      box-shadow: 0 10px 24px -12px rgb(22 42 36 / 0.18);
+    }
+    .card-link:hover .zoom-img {
+      transform: scale(1.03);
+    }
+  }
+  .zoom-img {
+    transition: transform 600ms var(--ease-out-soft);
+  }
+
+  /* 文字链接：细线底 + 悬停加深 */
+  .link {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-decoration-color: rgb(15 106 82 / 0.3);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 150ms var(--ease-out-soft);
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* 标签：旅行主题（薄荷底）与景观类型（描边）用不同样式，避免两个维度混淆 */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .tag-theme {
+    background: var(--color-mint);
+    color: var(--color-brand-900);
+  }
+  .tag-landscape {
+    background: var(--color-surface);
+    color: var(--color-ink-2);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+
+  /* 筛选选项（chip）：可切换，带选中态图标，不只靠颜色区分 */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+      background-color 150ms var(--ease-out-soft),
+      border-color 150ms var(--ease-out-soft);
+  }
+  .chip:hover {
+    border-color: var(--color-ink-3);
+  }
+  .chip[aria-pressed='true'],
+  .chip[data-on='true'] {
+    background: var(--color-brand);
+    border-color: var(--color-brand);
+    color: #fff;
+  }
+  .chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .chip .chip-count {
+    font-size: 12px;
+    color: var(--color-ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip[aria-pressed='true'] .chip-count,
+  .chip[data-on='true'] .chip-count {
+    color: rgb(255 255 255 / 0.8);
+  }
+
+  .field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin-bottom: 6px;
+  }
+  .field {
+    width: 100%;
+    height: 46px;
+    padding: 0 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-surface);
+    font-size: 16px;
+    color: var(--color-ink);
+    font-family: inherit;
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 0;
+    border-color: var(--color-brand);
+  }
+  textarea.field {
+    height: auto;
+    padding: 10px 12px;
+    line-height: 1.6;
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-brand);
+  }
+  .meta {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--color-ink-3);
+  }
+  .prose-cn p + p {
+    margin-top: 0.8em;
+  }
+}
+
+/* 首屏入场：只在加载时播放一次 */
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.enter {
+  animation: enter-up 700ms var(--ease-enter) both;
+}
+.enter-2 {
+  animation: enter-up 700ms var(--ease-enter) 120ms both;
+}
+.enter-3 {
+  animation: enter-up 700ms var(--ease-enter) 240ms both;
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes slide-fade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
