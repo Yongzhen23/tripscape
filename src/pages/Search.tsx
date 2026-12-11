@@ -4,6 +4,8 @@ import { search, searchSuggestions } from '../lib/search'
 import { AttractionCard, DestinationCard } from '../components/Cards'
 import { SearchBox } from '../components/SearchBox'
 import { EmptyState } from '../components/ui'
+import { destinations } from '../data/destinations'
+import { attractions } from '../data/attractions'
 import { useDocumentTitle } from '../lib/nav'
 
 function Reasons({ reasons }: { reasons: string[] }) {
@@ -86,7 +88,7 @@ export default function Search() {
               </>
             }
           >
-            <p>可以检查错别字，或换成更短的国家、城市、景点名称。本站目前收录 5 个目的地和 15 处景点，试试：</p>
+            <p>可以检查错别字，或换成更短的国家、城市、景点名称。本站目前收录 {destinations.length} 个目的地和 {attractions.length} 处景点，试试：</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {searchSuggestions.map((s) => (
                 <li key={s}>

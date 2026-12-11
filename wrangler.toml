@@ -1,0 +1,17 @@
+# Cloudflare Pages 配置（仅供以后部署与本地 wrangler pages dev 测试；本仓库不执行任何部署）
+name = "tripscape"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+
+# Workers AI 绑定：AI_PROVIDER=workers-ai（默认）时使用；本地 wrangler pages dev 会走远程推理（消耗免费额度）
+[ai]
+binding = "AI"
+
+[vars]
+AI_PROVIDER = "workers-ai"
+# WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+
+# 可选：KV 限流
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "<your-kv-id>"

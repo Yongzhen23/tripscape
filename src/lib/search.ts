@@ -1,4 +1,5 @@
-// P4 搜索：先按标记表把变体转为优选术语（G2 映射说明：“紫禁城”映射为“故宫博物院”），再分目的地、景点两组检索
+// P4 搜索：先按标记表变体与 Wikidata 别名把检索词转为优选术语（G2 映射说明：“紫禁城”映射为“故宫博物院”），再分目的地、景点两组检索。
+// 覆盖全部城市目的地与景点的中英文名称、别名、国家/地区、景观类型与正文。
 import { attractions, attractionBySlug } from '../data/attractions'
 import { destinations } from '../data/destinations'
 import { landscapePath, notVariantNotes } from '../data/vocabulary'
@@ -36,10 +37,11 @@ export function search(raw: string): SearchResult {
 
   // 1. 变体 → 优选术语（完全相同，或检索词包含变体）
   const mappings: VariantMapping[] = []
+  const containable = (nv: string) => (/[\u3400-\u9fff]/.test(nv) ? nv.length >= 2 : nv.length >= 4)
   for (const a of attractions) {
     for (const v of a.variants) {
       const nv = norm(v)
-      if (q === nv || (nv.length >= 2 && q.includes(nv) && !q.includes(norm(a.name)))) {
+      if (q === nv || (containable(nv) && q.includes(nv) && !q.includes(norm(a.name)))) {
         mappings.push({ input: v, preferred: a.name, slug: a.slug })
         break
       }
@@ -60,7 +62,8 @@ export function search(raw: string): SearchResult {
     if (norm(a.country) === q) reasons.push('国家/地区')
     else if (q.length >= 2 && norm(a.location).includes(q)) reasons.push('地理归属')
     if (q.length >= 2 && a.landscapeTypes.some((t) => t.includes(query) || landscapePath(t).includes(query))) reasons.push('景观类型')
-    if (!reasons.length && q.length >= 2 && a.overview.join('').toLowerCase().includes(q)) reasons.push('概况正文提及')
+    if (!reasons.length && a.nameEn && norm(a.nameEn).includes(q) && q.length >= 3) reasons.push('外文名称')
+    if (!reasons.length && q.length >= 2 && ((a.overview ?? []).join('') + (a.wiki?.text ?? '')).toLowerCase().includes(q)) reasons.push('概况正文提及')
     if (reasons.length) attrHits.push({ item: a, reasons })
   }
   // 不作变体的相关词：确保目标景点出现在结果里（例如“伊瓜苏瀑布”）
@@ -75,16 +78,22 @@ export function search(raw: string): SearchResult {
   for (const d of destinations) {
     const reasons: string[] = []
     const name = norm(d.name)
-    if (name.includes(q) || q.includes(name) || norm(d.latin) === q) reasons.push('名称')
+    if (name.includes(q) || q.includes(name) || norm(d.latin) === q || (q.length >= 3 && norm(d.latin).startsWith(q))) reasons.push('名称')
+    else if (d.aliases.some((al) => norm(al) === q || (containable(norm(al)) && q.includes(norm(al))))) reasons.push('别名')
     if (norm(d.country) === q && d.country !== d.name) reasons.push('国家/地区')
-    if (q.length >= 2 && (norm(d.food.name).includes(q) || q.includes(norm(d.food.name)))) reasons.push(`特色美食：${d.food.name}`)
-    if (!reasons.length && q.length >= 2 && (d.overview.join('') + d.transport.paragraphs.join('') + d.food.paragraphs.join('')).toLowerCase().includes(q))
-      reasons.push('素材正文提及')
+    else if (norm(d.continent) === q) reasons.push('大洲')
+    if (d.food && q.length >= 2 && (norm(d.food.name).includes(q) || q.includes(norm(d.food.name)))) reasons.push(`特色美食：${d.food.name}`)
+    if (
+      !reasons.length &&
+      q.length >= 2 &&
+      ((d.overview ?? []).join('') + (d.transport?.paragraphs.join('') ?? '') + (d.food?.paragraphs.join('') ?? '') + (d.wiki?.text ?? '')).toLowerCase().includes(q)
+    )
+      reasons.push('正文提及')
     if (reasons.length) destHits.push({ item: d, reasons })
   }
 
   // 排序：变体映射/名称命中在前，正文提及在后
-  const rank = (r: string[]) => (r.includes('变体映射') || r.includes('名称') ? 0 : r.some((x) => x.includes('正文')) ? 2 : 1)
+  const rank = (r: string[]) => (r.includes('变体映射') || r.includes('名称') || r.includes('别名') ? 0 : r.some((x) => x.includes('正文')) ? 2 : 1)
   attrHits.sort((a, b) => rank(a.reasons) - rank(b.reasons))
   destHits.sort((a, b) => rank(a.reasons) - rank(b.reasons))
 

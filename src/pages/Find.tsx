@@ -8,7 +8,7 @@ import { useDocumentTitle } from '../lib/nav'
 
 const steps = [
   { n: 1, title: '填写旅行条件', text: '旅行预算、旅行天数、出行月份和兴趣标签，都可以只填一部分。' },
-  { n: 2, title: '查看候选目的地', text: '每个候选都列出推荐依据：命中了哪些条件，依据来自哪条素材。' },
+  { n: 2, title: '查看候选目的地', text: '每个候选都逐条列出推荐依据：哪些条件命中、哪些未命中，以及数据来自哪里。' },
   { n: 3, title: '查看详情或加入对比', text: '进入目的地详情核实信息，或把两三个候选加入对比。' },
 ]
 
@@ -134,7 +134,7 @@ export default function Find() {
 
             <p className="flex gap-2 rounded-[10px] bg-mint/60 px-3.5 py-3 text-[13.5px] leading-relaxed text-ink-2">
               <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-brand" />
-              目前已收录的素材里还没有目的地的参考费用和适宜月份，旅行预算、旅行天数和出行月份会在结果中回显，暂不参与筛选；兴趣标签按素材内容匹配。
+              旅行预算与旅行天数会和目的地的参考费用（估算，每人每天 × 天数）比较；出行月份会和适宜月份（依据气候数据推导）比较；兴趣标签与目的地的旅行主题匹配。
             </p>
 
             <div className="flex flex-wrap gap-3 border-t border-line pt-6">
@@ -157,7 +157,7 @@ export default function Find() {
             想用一句话描述需求？
           </h2>
           <p className="text-[14.5px] text-ink-2">偏好还比较模糊时，可以打开 AI 助手提问，例如“推荐依据是怎么得出的”“想看自然风光可以去哪”。</p>
-          <p className="meta">条件表单仍是推荐的主要方式；助手为演示版，只根据站内素材回答，并附来源链接。</p>
+          <p className="meta">条件表单仍是推荐的主要方式；助手只根据站内资料回答，并附来源链接。</p>
           <button type="button" onClick={() => openAssistant({ kind: 'find', conditions: draft })} className="btn btn-secondary mt-1 self-start">
             <Sparkles size={16} aria-hidden="true" />
             打开 AI 助手

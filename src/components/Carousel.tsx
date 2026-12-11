@@ -27,7 +27,7 @@ export function Carousel() {
   }, [i, playing, hovering, go])
 
   const a = slides[i]
-  const p = photos[a.photoId]
+  const p = photos[a.photoId!]
   return (
     <section
       data-block="P0-B2"
@@ -46,12 +46,12 @@ export function Carousel() {
         <Link to={`/attractions/${a.slug}`} state={from} className="card-link block" aria-label={`${a.name}，查看景点详情`} tabIndex={-1}>
           <div className="relative aspect-[4/3] overflow-hidden bg-mint sm:aspect-[16/8] lg:aspect-[21/9]">
             {slides.map((s, k) => {
-              const ph = photos[s.photoId]
+              const ph = photos[s.photoId!]
               return (
                 <img
                   key={s.slug}
                   src={ph.src}
-                  srcSet={`${ph.thumb} 800w, ${ph.src} 1600w`}
+                  srcSet={`${ph.thumb} ${ph.thumbWidth ?? 800}w, ${ph.src} ${ph.srcWidth ?? 1600}w`}
                   sizes="(min-width: 1304px) 1240px, 100vw"
                   alt={k === i ? ph.alt : ''}
                   aria-hidden={k !== i}

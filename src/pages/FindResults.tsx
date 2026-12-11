@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CircleCheck, CircleDashed, CircleMinus, MessageSquareText, Pencil, SearchX } from 'lucide-react'
 import { findStore, openFeedback } from '../lib/store'
-import { recommend, type Reason } from '../lib/recommend'
+import { evidenceText, recommend, type Reason } from '../lib/recommend'
 import { sources } from '../data/sources'
 import { DestinationCover } from '../components/DestinationCover'
 import { CompareButton, FavoriteButton } from '../components/Actions'
@@ -25,7 +26,15 @@ function ReasonRow({ r }: { r: Reason }) {
         <span className="text-ink-2">：{r.detail}</span>
         {r.evidence && (
           <span className="mt-0.5 block text-[13px] text-ink-3">
-            依据 {r.evidence.sourceId}「{r.evidence.quote}」 · {sources[r.evidence.sourceId].org}
+            依据 {r.evidence.sourceId && sources[r.evidence.sourceId] ? `${r.evidence.sourceId}${evidenceText(r.evidence)} · ${sources[r.evidence.sourceId].org}` : `${evidenceText(r.evidence)} · Wikidata 景点类型`}
+          </span>
+        )}
+        {r.source && (
+          <span className="mt-0.5 block text-[13px] text-ink-3">
+            数据来源：
+            <a href={r.source.url} target="_blank" rel="noreferrer" className="link">
+              {r.source.name}
+            </a>
           </span>
         )}
       </div>
@@ -38,6 +47,7 @@ export default function FindResults() {
   useDocumentTitle('推荐结果')
   const { submitted } = findStore.use()
   const from = useFromState()
+  const [visible, setVisible] = useState(10)
 
   if (!submitted)
     return (
@@ -66,11 +76,11 @@ export default function FindResults() {
           lead={
             noMatch
               ? '没有目的地命中所选兴趣标签。'
-              : !submitted.themes.length
-                ? `未选兴趣标签，列出全部 ${candidates.length} 个已收录目的地。`
+              : !submitted.themes.length && !submitted.month && !submitted.budget
+                ? `未设置筛选条件，列出全部 ${candidates.length} 个已收录目的地。`
                 : full
-                  ? `${candidates.length} 个候选目的地，其中 ${full} 个命中全部兴趣标签。`
-                  : `没有目的地命中全部兴趣标签，下面是部分命中的 ${candidates.length} 个候选。`
+                  ? `${candidates.length} 个候选目的地，其中 ${full} 个符合全部已填条件（资料不足的条件不计入）。`
+                  : `没有目的地符合全部已填条件，下面是部分符合的 ${candidates.length} 个候选。`
           }
         />
         <div className="card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:px-5">
@@ -97,7 +107,9 @@ export default function FindResults() {
           </Link>
         </div>
         {(submitted.budget || submitted.days || submitted.month) && (
-          <p className="meta mt-2.5">参考费用与适宜月份尚未收录：旅行预算、旅行天数和出行月份暂未参与筛选。资料缺失不等于不符合条件。</p>
+          <p className="meta mt-2.5">
+            参考费用为估算值（World Bank 价格水平 × 公开公式），适宜月份依据 Open-Meteo 气候数据按规则推导；推导方法见各目的地详情页。缺少资料的条件标为“资料不足”，资料缺失不等于不符合条件。
+          </p>
         )}
       </section>
 
@@ -106,7 +118,7 @@ export default function FindResults() {
         {noMatch ? (
           <EmptyState
             icon={<SearchX size={22} aria-hidden="true" />}
-            title={`已收录的目的地中没有与“${submitted.themes.join('、')}”对应的素材`}
+            title={`已收录的目的地中没有与“${submitted.themes.join('、')}”对应的资料`}
             actions={
               <>
                 <Link to="/find" className="btn btn-secondary">
@@ -123,11 +135,11 @@ export default function FindResults() {
               </>
             }
           >
-            目的地的旅行主题按素材正文标引。可以换一个兴趣标签；如果更关心具体景观，景点库里有按景观类型分类的 15 处景点。
+            目的地的旅行主题来自小组素材摘句或依据收录景点类型推导。可以换一个兴趣标签；如果更关心具体景观，可以到景点库按景观类型浏览。
           </EmptyState>
         ) : (
           <ol className="space-y-4">
-            {candidates.map((c, idx) => (
+            {candidates.slice(0, visible).map((c, idx) => (
               <li key={c.item.slug} className="card card-link grid overflow-hidden md:grid-cols-[300px_1fr]">
                 <DestinationCover d={c.item} className="aspect-[16/10] md:aspect-auto md:h-full" sizes="(min-width: 768px) 300px, 100vw" />
                 <div className="flex flex-col gap-3 p-5 md:p-6">
@@ -150,12 +162,22 @@ export default function FindResults() {
                   </div>
                   <p className="text-[15px] text-ink-2">{c.item.summary}</p>
                   <dl className="grid gap-1 text-[14px] sm:grid-cols-[auto_1fr] sm:gap-x-4">
-                    <dt className="font-semibold">特色体验</dt>
-                    <dd className="text-ink-2">
-                      {c.item.food.name}（{c.item.food.kind}）{c.item.attractions.length ? `；关联景点 ${c.item.attractions.length} 处` : ''}
-                    </dd>
+                    {(c.item.food || c.item.attractions.length > 0) && (
+                      <>
+                        <dt className="font-semibold">特色体验</dt>
+                        <dd className="text-ink-2">
+                          {[c.item.food && `${c.item.food.name}（${c.item.food.kind}）`, c.item.attractions.length && `关联景点 ${c.item.attractions.length} 处`].filter(Boolean).join('；')}
+                        </dd>
+                      </>
+                    )}
                     <dt className="font-semibold">参考费用</dt>
-                    <dd className="text-ink-3">尚未收录</dd>
+                    <dd className={c.item.cost ? 'text-ink-2' : 'text-ink-3'}>
+                      {c.item.cost
+                        ? c.tripCost
+                          ? `每人 ${c.tripCost.days} 天约 ${c.tripCost.low.toLocaleString('zh-CN')}–${c.tripCost.high.toLocaleString('zh-CN')} 元（估算）`
+                          : `每人每天约 ${c.item.cost.dailyLow}–${c.item.cost.dailyHigh} 元（估算）`
+                        : '尚未收录'}
+                    </dd>
                   </dl>
                   <div className="rounded-[10px] bg-page px-4 py-2">
                     <h3 className="pt-1.5 text-[14px] font-bold">推荐依据</h3>
@@ -174,6 +196,16 @@ export default function FindResults() {
               </li>
             ))}
           </ol>
+        )}
+        {!noMatch && candidates.length > visible && (
+          <div className="mt-6 flex flex-col items-center gap-2">
+            <button type="button" onClick={() => setVisible((v) => v + 10)} className="btn btn-secondary">
+              加载更多
+            </button>
+            <p className="meta">
+              已显示 {visible} / {candidates.length} 个
+            </p>
+          </div>
         )}
       </section>
 

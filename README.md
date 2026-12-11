@@ -139,7 +139,7 @@
 - React Router（BrowserRouter，页面按路由分包加载）
 - Tailwind CSS v4（品牌色：主色 #0F6A52，强调色 #F28524）
 - lucide-react 图标；Inter 字体随项目本地打包
-- 纯静态站点，无后端；收藏、对比栏、推荐条件和反馈存在 localStorage / sessionStorage
+- 静态站点 + 一个服务端接口 `/api/assistant`（Cloudflare Pages Functions；本地由 Vite 中间件提供同一套逻辑）；收藏、对比栏、推荐条件和反馈存在 localStorage / sessionStorage
 
 ## 安装与运行
 
@@ -165,6 +165,53 @@ npm run preview   # 预览 dist/，http://localhost:3500
 
 缺少资料时，脚本会提示原因并退出，不会覆盖已有结果。
 
+## 第三轮：开放数据扩展与 AI 助手（阶段 A）
+
+### 数据爬虫（scripts/data/）
+
+```bash
+npm run data:fetch            # = data:fetch:core + data:fetch:practical（有缓存，可增量重跑）
+npm run data:fetch:core       # Wikidata / Wikipedia / Wikivoyage 摘要 / Commons 图片 / Open-Meteo / World Bank
+npm run data:fetch:practical  # 补充 1：Wikivoyage 章节解析、Wikidata 机场车站、OSM 住宿点
+npm run data:build            # 离线转换 → src/data/generated/*.json、public/images/gen/*.webp、docs/DATA_REPORT.md
+```
+
+- 种子列表 `scripts/data/seeds.json`（城市与景点，可只写 enwiki 标题，脚本解析 QID 并写回）。新增城市：加一条种子 → `data:fetch` → `data:build`，路由 `/destinations/:slug`、`/attractions/:slug` 自动生成，P2/P3 列表分批加载。
+- 缓存在 `scripts/data/.cache/`（不入库）。所有请求：单次 45 秒超时（含读取响应体，SPARQL 90 秒）、指数退避重试、`Retry-After` 最多等 60 秒、按主机限速（Wikimedia ≥ 1 秒、Overpass 2 秒）、并发 ≤ 2、带联系方式的 User-Agent。日志时间为运行机器本地时间并标注时区。上一轮卡在缩略图下载，原因是读取响应体不在超时保护内、且 `Retry-After` 没有上限；已修复。
+- Overpass 公共实例不稳定：按 `OVERPASS_ENDPOINTS` 依次换镜像，失败或返回错误备注的响应不缓存，重跑即可补齐。
+- 图片：Commons 缩略图压成 webp（1280 / 640 宽）本地托管于 `public/images/gen/`，只用 CC0 / CC BY / CC BY-SA / 公有领域许可。
+- 数量、字段覆盖率、推导规则、来源与检索日期：见 [docs/DATA_REPORT.md](docs/DATA_REPORT.md)（脚本生成）。
+
+| 来源 | 用途 | 许可 |
+|---|---|---|
+| Wikidata | 坐标、国家、人口、官网、别名、类型（→ 景观类型）、世界遗产、机场（P931 + IATA）、火车站 | CC0 1.0 |
+| 维基百科（中文优先） | 简介摘要（英文来源标“英文来源”，不翻译） | CC BY-SA 4.0 |
+| 维基导游 Wikivoyage（中文优先、英文补充） | 旅行指南摘要；抵达 / 市内交通 / 住宿 / 饮食 / 购物章节与 listing 原文价格 | CC BY-SA 4.0 |
+| Wikimedia Commons | 图片（逐张署名） | 各图许可 |
+| Open-Meteo（ERA5） | 月均温与降水 → 适宜月份（规则推导） | CC BY 4.0 |
+| World Bank（PA.NUS.PPP ÷ PA.NUS.FCRF；原 PA.NUS.PPPC.RF 已归档） | 价格水平比 → 参考费用估算；官方汇率 → 原文价格换算人民币 | CC BY 4.0 |
+| OpenStreetMap（Overpass API） | 城市中心住宿点（无价格） | ODbL 1.0，© OpenStreetMap contributors |
+
+新区块：**P2.1-B7 旅行费用与预算**（参考费用估算 + Wikivoyage 住宿/餐饮价格分档 + 原文提到的每日花费）、**P2.1-B8 交通与住宿信息**（小组素材优先；抵达方式、机场与火车站、市内交通、住宿说明与 OSM 住宿点、购物）。P5 对比表新增“住宿价格分档（N 晚）”，“交通与住宿”行加入机场、抵达方式、OSM 住宿点数。P1.1 推荐依据新增“住宿分档”：显示每人每天预算可覆盖到哪一档、各档价格与 Wikivoyage 来源。“经济 / 舒适 / 高端”每人每天总预算没有找到可再发布的开放数据，显示“未收录”。
+
+景观类型扩展词条（对标记表的扩展）：城堡建筑、剧院与演出场馆、摩天楼与塔、桥梁、宗教建筑、博物馆与美术馆（主类“文博场馆”）、纪念地标 / 广场与街区 / 市场 / 公园与园林 / 动物园与水族馆（主类“城市空间”）。
+
+### AI 助手（G4，`/api/assistant`）
+
+核心逻辑在 `src/server/`（`assistant-core.ts` 限流 / 校验 / 引用，`providers.ts` 提供商适配，`retrieval.ts` BM25 检索），由 `functions/api/assistant.ts`（Cloudflare Pages Functions）与 `server/vite-plugin.ts`（本地 3500）共用。
+
+| `AI_PROVIDER` | 需要 | 默认模型（可覆盖） | 免费额度 |
+|---|---|---|---|
+| `workers-ai`（默认） | Pages 的 AI 绑定（`wrangler.toml` 中 `[ai] binding = "AI"`）；本地 Node 开发可改用 `WORKERS_AI_ACCOUNT_ID` + `WORKERS_AI_API_TOKEN`（REST） | `@cf/google/gemma-4-26b-a4b-it`（`WORKERS_AI_MODEL`；候选 `@cf/openai/gpt-oss-20b`）——**暂定，未实测**，见 [AI_MODEL_TEST.md](docs/dev-notes/AI_MODEL_TEST.md) | 每天 10,000 neurons |
+| `gemini` | `GEMINI_API_KEY` | `gemini-3.8-flash`（`GEMINI_MODEL`），Interactions API，`thinking_level: low` | 文档未写明该模型是否在免费层，见 Google AI Studio 定价页 |
+| `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5`（`ANTHROPIC_MODEL`），effort low、关闭 thinking | 按量付费 |
+
+- 共同约束：检索上下文 ≈ 4k tokens（当前页面对象优先）、`max_tokens` 600、问题 ≤ 500 字、每 IP 每小时 20 个问题（超出返回 429 与中文提示；Cloudflare 用 `CF-Connecting-IP`）。限流默认用实例内存 Map，多实例下不严格；绑定 KV `RATE_LIMIT` 后跨实例生效。
+- 密钥只从环境变量读取：本地写在 `.dev.vars` 或 `.env.local`（均已 .gitignore），部署时写在 Pages 项目的环境变量 / Secrets。
+- 未配置（无密钥 / 无绑定）：接口返回 `status: "not_configured"`（POST 为 503），前端面板显示“AI 未配置……以下为离线演示回答”，继续使用离线规则化回答。
+- 测试：`npm run test:assistant`（默认请求 http://localhost:3500；`-- --url http://127.0.0.1:3501 --provider workers-ai` 测 wrangler pages dev）。已配置时实际问 2 个问题并打印回答与引用；未配置时验证返回“未配置”。
+- 本仓库不执行任何部署。
+
 ## 目录结构
 
 ```
@@ -184,7 +231,9 @@ docs/
 
 ## 内容来源与真实性
 
-- 全部内容来自小组整理的 60 项素材（R0001–R0060）。详情页的“信息来源与更新”逐项列出素材编号、提供机构、来源链接、更新时间和使用许可。
+> 本节描述小组整理的 60 项素材（group-authored）。第三轮新增的开放数据（适宜月份、参考费用估算、交通与住宿等）见上文“第三轮”与 DATA_REPORT；合并时小组内容优先显示。
+
+- 小组内容来自整理的 60 项素材（R0001–R0060）。详情页的“信息来源与更新”逐项列出素材编号、提供机构、来源链接、更新时间和使用许可。
 - **不编造素材里没有的数据**。按小组原则，没有内容的模块直接隐藏：
   - 目的地的适宜月份、参考费用、视觉素材、住宿、实用信息与安全素材里都没有，P2.1-B4 / B7 / B9 不显示；对比表中显示“未收录”；推荐时旅行预算、天数和出行月份暂不参与筛选，并在推荐依据里说明。
   - 景点的开放时间、票价、地址与地图定位没有具体内容，页面写“以官方页面为准”并链接官方入口。

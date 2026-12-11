@@ -1,375 +1,75 @@
-// P3.1 景点详情的 15 个实例（P3.1-01 至 P3.1-15）
-// 名称 = 标记表优选术语；变体 = 标记表“变体”列；景观类型 = 01 网站地图表格 6；
-// 旅行主题 = 09 元数据“主题”前半部分（R0016 起已登记），R0001–R0015 元数据待补充的，按概况正文判断（见 docs/CONTENT_NOTES.md）。
-// overview 为素材正文原文（R0001/R0004/…/R0043）；guide.tips 摘自同一正文；guide.booking 依据官方入口素材描述（R0003/…/R0045）。
-// 开放时间、门票价格等具体数字素材未收录，页面写“以官方页面为准”并链接官方入口。
-import type { Attraction } from './types'
+// P3.1 景点实例：小组整理的 15 处景点（group/attractions.ts，group-authored）+ 爬取景点（generated/attractions.json）。
+// 景点不是城市的下级：destination 只是“所属目的地”的双向链接（P2.1-B5 ↔ P3.1-B7）。
+// 合并原则：小组内容优先（名称、变体、景观类型、旅行主题、概况、照片、官方入口），爬取内容作为补充字段。
+import { groupAttractions } from './group/attractions'
+import { genAttractions, genCities, type GenAttraction } from './generated'
+import { registered } from './registry'
+import { firstSentence } from './destinations'
+import type { Attraction, GroupAttraction, TravelTheme } from './types'
 
-export const attractions: Attraction[] = [
-  {
-    code: 'P3.1-01',
-    slug: 'mutianyu',
-    name: '慕田峪长城',
-    variants: ['Mutianyu Great Wall'],
-    landscapeTypes: ['古代防御建筑'],
-    themes: ['历史文化'],
-    country: '中国',
-    location: '中国北京市怀柔区',
-    destination: 'beijing',
-    overviewId: 'R0001',
-    overview: [
-      '慕田峪长城位于中国北京市怀柔区，是了解长城景观的一处游览地点。城墙沿山势延伸，与周围山林共同形成鲜明的景观。游客可以从整体上感受长城建筑与自然地形的结合，也可以通过步行游览和摄影观察不同视角下的长城风貌。具体开放范围、到达方式及游览安排，应以景区最新公告为准。',
-    ],
-    summary: '城墙沿山势延伸，与周围山林共同形成鲜明的景观。',
-    photoId: 'R0002',
-    officialId: 'R0003',
-    guide: {
-      booking: '景区官方页面（Notice to Visitors）列有预约方式、票务须知和参观入口，出发前按官方说明办理。',
-      tips: [
-        '可以从整体上感受长城建筑与自然地形的结合，也可以通过步行游览和摄影观察不同视角下的长城风貌。',
-        '具体开放范围、到达方式及游览安排，应以景区最新公告为准。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-02',
-    slug: 'colosseum',
-    name: '罗马斗兽场',
-    variants: ['罗马竞技场', '古罗马斗兽场', 'Colosseum', 'Colosseo'],
-    landscapeTypes: ['遗址遗迹'],
-    themes: ['历史文化'],
-    country: '意大利',
-    location: '意大利罗马',
-    destination: 'rome',
-    overviewId: 'R0004',
-    overview: [
-      '罗马斗兽场位于意大利罗马，又称弗拉维圆形竞技场，建于公元1世纪。它曾用于角斗等公共娱乐活动，如今是认识古罗马历史与建筑的重要遗址。宏大的建筑体量与保存下来的结构，使游客能够感受古代公共活动场所的规模，并了解这座建筑在不同时期的变化。',
-    ],
-    summary: '又称弗拉维圆形竞技场，建于公元1世纪，是认识古罗马历史与建筑的重要遗址。',
-    photoId: 'R0005',
-    officialId: 'R0006',
-    guide: {
-      booking: '罗马斗兽场考古公园的官方页面（Opening Times and Tickets）列有开放安排、预约规则及官方购票入口。',
-      tips: ['宏大的建筑体量与保存下来的结构，使游客能够感受古代公共活动场所的规模，并了解这座建筑在不同时期的变化。'],
-    },
-  },
-  {
-    code: 'P3.1-03',
-    slug: 'taj-mahal',
-    name: '泰姬陵',
-    variants: ['Taj Mahal'],
-    landscapeTypes: ['陵墓建筑'],
-    themes: ['历史文化'],
-    country: '印度',
-    location: '印度阿格拉',
-    destination: null,
-    overviewId: 'R0007',
-    overview: [
-      '泰姬陵位于印度阿格拉，是莫卧儿皇帝沙贾汗为纪念妻子而建造的陵墓建筑群。白色大理石建筑、对称布局与园林共同构成其鲜明的整体形象。它既是一处具有纪念意义的历史遗产，也展现了莫卧儿时期的建筑与装饰艺术，为游客了解印度文化遗产提供了一个窗口。',
-    ],
-    summary: '莫卧儿皇帝沙贾汗为纪念妻子而建造的陵墓建筑群，白色大理石建筑、对称布局与园林构成整体形象。',
-    photoId: 'R0008',
-    officialId: 'R0009',
-    guide: {
-      booking: '官方页面（Visiting Hours）可查询日间开放安排、门票类别与入口。',
-      tips: ['白色大理石建筑、对称布局与园林共同构成其鲜明的整体形象，参观时可留意莫卧儿时期的建筑与装饰艺术。'],
-    },
-  },
-  {
-    code: 'P3.1-04',
-    slug: 'machu-picchu',
-    name: '马丘比丘',
-    variants: ['马丘比丘古城', 'Machu Picchu'],
-    landscapeTypes: ['古城遗址'],
-    themes: ['历史文化', '自然风光'],
-    country: '秘鲁',
-    location: '秘鲁安第斯山地',
-    destination: null,
-    overviewId: 'R0010',
-    overview: [
-      '马丘比丘位于秘鲁安第斯山地，是印加文明留下的重要遗址。石构建筑、梯田与周围山地环境相互结合，体现了人类建造活动对自然地形的利用。这里同时具有文化与自然价值，游客可以通过整体景观了解印加遗址的空间布局，以及遗址与周边环境之间的联系。',
-    ],
-    summary: '印加文明留下的重要遗址，石构建筑、梯田与周围山地环境相互结合。',
-    photoId: 'R0011',
-    officialId: 'R0012',
-    guide: {
-      booking: '秘鲁文化部的官方说明页（Online tickets – Machupicchu）通向国家文化场馆票务平台，在线购票前请阅读其说明。',
-      tips: ['可以通过整体景观了解印加遗址的空间布局，以及遗址与周边环境之间的联系。'],
-    },
-  },
-  {
-    code: 'P3.1-05',
-    slug: 'sydney-opera-house',
-    name: '悉尼歌剧院',
-    variants: ['Sydney Opera House'],
-    landscapeTypes: ['现代建筑'],
-    themes: ['历史文化'],
-    country: '澳大利亚',
-    location: '澳大利亚悉尼港',
-    destination: 'sydney',
-    overviewId: 'R0013',
-    overview: [
-      '悉尼歌剧院位于澳大利亚悉尼港，是兼具建筑观赏价值与表演艺术功能的文化地标。富有辨识度的屋顶造型和滨水位置，使它成为悉尼城市景观的重要组成部分。游客可以欣赏建筑外观及港湾环境，也可以根据兴趣进一步了解参观活动与演出安排。',
-    ],
-    summary: '兼具建筑观赏价值与表演艺术功能的文化地标，屋顶造型和滨水位置极具辨识度。',
-    photoId: 'R0014',
-    officialId: 'R0015',
-    guide: {
-      booking: '官方到访指南（Visit）提供到访、导览、交通和无障碍服务信息，参观活动与演出安排以官方页面为准。',
-      tips: ['可以欣赏建筑外观及港湾环境，也可以根据兴趣进一步了解参观活动与演出安排。'],
-    },
-  },
-  {
-    code: 'P3.1-06',
-    slug: 'palace-museum',
-    name: '故宫博物院',
-    variants: ['北京故宫', '紫禁城', 'Forbidden City'],
-    landscapeTypes: ['宫殿建筑'],
-    themes: ['历史文化'],
-    country: '中国',
-    location: '中国北京',
-    destination: 'beijing',
-    overviewId: 'R0016',
-    overview: [
-      '北京故宫是明清两代的皇宫。宫殿、院落和城墙共同构成规模宏大的建筑群。参观时，可以沿中轴线观察不同殿宇和广场如何依次展开，再留意东西两侧院落的格局。这里兼具古建筑游览和博物馆参观两种体验，建筑本身也适合用来认识古代宫廷生活与礼仪。',
-    ],
-    summary: '明清两代的皇宫，宫殿、院落和城墙共同构成规模宏大的建筑群。',
-    photoId: 'R0017',
-    officialId: 'R0018',
-    guide: {
-      booking: '故宫博物院官方导览页列有参观公告、出入口与官方预约指引，参观前请按官方指引预约。',
-      tips: [
-        '可以沿中轴线观察不同殿宇和广场如何依次展开，再留意东西两侧院落的格局。',
-        '这里兼具古建筑游览和博物馆参观两种体验。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-07',
-    slug: 'qin-mausoleum',
-    name: '秦始皇帝陵博物院',
-    variants: ['兵马俑', '秦始皇兵马俑', 'Terracotta Army'],
-    landscapeTypes: ['考古遗址'],
-    themes: ['历史文化'],
-    country: '中国',
-    location: '中国陕西西安临潼',
-    destination: null,
-    overviewId: 'R0019',
-    overview: [
-      '秦始皇陵位于陕西西安临潼。兵马俑是陵墓周边考古遗存的一部分，陶制士兵和战马呈阵列分布。浏览展厅时，可以先从整体队列寻找不同兵种的位置，再观察俑像上服饰、发式和姿态的差异。兵马俑坑与陵墓本体范围不同，查阅导览时可以分开了解。',
-    ],
-    summary: '兵马俑是秦始皇陵周边考古遗存的一部分，陶制士兵和战马呈阵列分布。',
-    photoId: 'R0020',
-    officialId: 'R0021',
-    guide: {
-      booking: '博物院官方票务须知说明入园证件、参观园区、官方预约渠道、检票及退票事项，馆区包括兵马俑园区和丽山园。',
-      tips: [
-        '浏览展厅时，可以先从整体队列寻找不同兵种的位置，再观察俑像上服饰、发式和姿态的差异。',
-        '兵马俑坑与陵墓本体范围不同，查阅导览时可以分开了解。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-08',
-    slug: 'jiuzhaigou',
-    name: '九寨沟',
-    variants: ['九寨沟风景名胜区', 'Jiuzhaigou'],
-    landscapeTypes: ['湖泊景观', '瀑布景观'],
-    themes: ['自然风光'],
-    country: '中国',
-    location: '中国四川北部',
-    destination: null,
-    overviewId: 'R0022',
-    overview: [
-      '九寨沟位于四川北部的山地，湖泊、瀑布和林地分布在沟谷之中。湖水色彩和层层跌落的水景是这里最鲜明的特征，山间植被也是景观的一部分。选择游览内容时，可以按湖泊观赏、水景摄影和山地生态来区分兴趣，具体能到访哪些区域应查看景区公告。',
-    ],
-    summary: '湖泊、瀑布和林地分布在沟谷之中，湖水色彩和层层跌落的水景最为鲜明。',
-    photoId: 'R0023',
-    officialId: 'R0024',
-    guide: {
-      booking: '九寨沟管理局官方页面说明如何从景区官方微信公众号找到门票预订。',
-      tips: [
-        '可以按湖泊观赏、水景摄影和山地生态来区分兴趣。',
-        '具体能到访哪些区域应查看景区公告。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-09',
-    slug: 'huangshan',
-    name: '黄山风景区',
-    variants: ['黄山', 'Huangshan'],
-    landscapeTypes: ['山岳景观'],
-    themes: ['自然风光', '户外体验'],
-    country: '中国',
-    location: '中国安徽南部',
-    destination: null,
-    overviewId: 'R0025',
-    overview: [
-      '黄山位于安徽南部，裸露的花岗岩峰壁和长在岩石边缘的松树构成了鲜明的山景。雾和云在峰间流动时，山脊往往只露出一部分。它适合对徒步、山地摄影和中国山水审美有兴趣的游客。浏览风景图片时，可以对照晴天和云雾中的不同视野，再按自己的体力选择游览内容。',
-    ],
-    summary: '裸露的花岗岩峰壁和长在岩石边缘的松树构成鲜明的山景。',
-    photoId: 'R0026',
-    officialId: 'R0027',
-    guide: {
-      booking: '黄山旅游官方平台的景区详情页可查询景区门票、预约要求及交通票务；动态页如无法打开，可从同平台搜索景区名称。',
-      tips: [
-        '适合对徒步、山地摄影和中国山水审美有兴趣的游客。',
-        '可以对照晴天和云雾中的不同视野，再按自己的体力选择游览内容。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-10',
-    slug: 'versailles',
-    name: '凡尔赛宫',
-    variants: ['凡尔赛宫及其园林', 'Palace of Versailles', 'Château de Versailles'],
-    landscapeTypes: ['宫殿园林'],
-    themes: ['历史文化'],
-    country: '法国',
-    location: '法国',
-    destination: null,
-    overviewId: 'R0028',
-    overview: [
-      '凡尔赛宫曾是法国王室的居所。这里的游览可以分成两部分：在室内了解王室生活与宫廷装饰，在室外从露台眺望花园与长轴线。规整的花坛、林荫道和水景把不同空间连接起来。对建筑感兴趣的游客可以重点看宫殿，对园林感兴趣的游客可以把更多时间留给室外。',
-    ],
-    summary: '曾是法国王室的居所，宫殿与规整的花坛、林荫道和水景共同构成景观。',
-    photoId: 'R0029',
-    officialId: 'R0030',
-    guide: {
-      booking: '凡尔赛宫官方页面（Plan your visit）提供到达方式、园区地图、参观规则及通向官方售票系统的入口。',
-      tips: [
-        '游览可以分成两部分：在室内了解王室生活与宫廷装饰，在室外从露台眺望花园与长轴线。',
-        '对建筑感兴趣的游客可以重点看宫殿，对园林感兴趣的游客可以把更多时间留给室外。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-11',
-    slug: 'angkor-wat',
-    name: '吴哥窟',
-    variants: ['吴哥寺', '小吴哥', 'Angkor Wat'],
-    landscapeTypes: ['寺庙建筑'],
-    themes: ['历史文化'],
-    country: '柬埔寨',
-    location: '柬埔寨吴哥考古公园',
-    destination: null,
-    overviewId: 'R0031',
-    overview: [
-      '吴哥寺是柬埔寨吴哥考古公园中最有代表性的庙宇之一。进入建筑群时，可以沿通道观察塔群、围合空间和石刻细部。吴哥寺与吴哥城的巴戎寺是不同景点，规划行程时可分别安排。若主要想看高棉古典建筑，可以先选一两个遗址仔细游览，再决定是否扩展到周边区域。',
-    ],
-    summary: '吴哥考古公园中最有代表性的庙宇之一，可沿通道观察塔群、围合空间和石刻细部。',
-    photoId: 'R0032',
-    officialId: 'R0033',
-    guide: {
-      booking: 'Angkor Enterprise 官方页面列出吴哥遗址通票类别及购买入口。',
-      tips: [
-        '吴哥寺与吴哥城的巴戎寺是不同景点，规划行程时可分别安排。',
-        '若主要想看高棉古典建筑，可以先选一两个遗址仔细游览，再决定是否扩展到周边区域。',
-      ],
-      feeNote: '官方售卖的是吴哥遗址参观通票，覆盖吴哥寺及其他吴哥遗址，并非吴哥寺单独门票。',
-    },
-  },
-  {
-    code: 'P3.1-12',
-    slug: 'petra',
-    name: '佩特拉古城',
-    variants: ['佩特拉', 'Petra'],
-    landscapeTypes: ['古城遗址'],
-    themes: ['历史文化'],
-    country: '约旦',
-    location: '约旦南部',
-    destination: null,
-    overviewId: 'R0034',
-    overview: [
-      '佩特拉位于约旦南部，是纳巴泰人的古代商贸城市。狭长的岩壁通道通往开阔处，游客可以在那里看到嵌入砂岩的卡兹尼神殿立面。佩特拉还有其他墓葬和建筑遗存。对岩石地貌感兴趣的人可以留意峡谷和崖壁，对历史建筑感兴趣的人则可以从立面雕刻观察不同艺术风格的交汇。',
-    ],
-    summary: '纳巴泰人的古代商贸城市，狭长的岩壁通道通往嵌入砂岩的卡兹尼神殿立面。',
-    photoId: 'R0035',
-    officialId: 'R0036',
-    guide: {
-      booking: '约旦旅游局官方页面介绍从游客中心出发的游览路线，并说明在游客中心购票或预约导游的方式；该页为到访指南，并非直接下单页面。',
-      tips: [
-        '对岩石地貌感兴趣的人可以留意峡谷和崖壁。',
-        '对历史建筑感兴趣的人可以从立面雕刻观察不同艺术风格的交汇。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-13',
-    slug: 'grand-canyon',
-    name: '大峡谷国家公园',
-    variants: ['美国大峡谷', '科罗拉多大峡谷', 'Grand Canyon National Park'],
-    landscapeTypes: ['峡谷景观'],
-    themes: ['自然风光', '户外体验'],
-    country: '美国',
-    location: '美国亚利桑那州',
-    destination: null,
-    overviewId: 'R0037',
-    overview: [
-      '美国大峡谷国家公园位于亚利桑那州。科罗拉多河穿过峡谷，悬崖两侧的岩层呈现出不同颜色和纹理。游客可以从峡谷边缘的观景点观察地貌，有经验的徒步者也可以进一步了解下峡谷的路线。边缘观景与峡谷徒步的准备差别很大，出发前可分别查阅公园资料。',
-    ],
-    summary: '科罗拉多河穿过峡谷，悬崖两侧的岩层呈现出不同颜色和纹理。',
-    photoId: 'R0038',
-    officialId: 'R0039',
-    guide: {
-      booking: '美国国家公园管理局官方页面提供公园分区、到访安排、通票与许可信息及最新开放提醒。',
-      tips: [
-        '可以从峡谷边缘的观景点观察地貌，有经验的徒步者也可以进一步了解下峡谷的路线。',
-        '边缘观景与峡谷徒步的准备差别很大，出发前可分别查阅公园资料。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-14',
-    slug: 'iguazu-argentina',
-    name: '伊瓜苏国家公园（阿根廷）',
-    variants: ['阿根廷伊瓜苏国家公园', 'Parque Nacional Iguazú'],
-    landscapeTypes: ['瀑布景观', '森林景观'],
-    themes: ['自然风光'],
-    country: '阿根廷',
-    location: '阿根廷米西奥内斯省，阿根廷与巴西交界处的阿根廷一侧',
-    destination: null,
-    overviewId: 'R0040',
-    overview: [
-      '伊瓜苏瀑布位于阿根廷和巴西交界，阿根廷一侧属于伊瓜苏国家公园。瀑布并非单一水帘，多股水流在河道断崖处落下，与周围森林共同形成完整景观。从不同步道观察，可以比较瀑布的距离、角度和水势。两国一侧的公园入口各自独立，行前可先确认自己准备访问哪一侧。',
-    ],
-    summary: '多股水流在河道断崖处落下，与周围森林共同形成完整景观。',
-    photoId: 'R0041',
-    officialId: 'R0042',
-    guide: {
-      booking: '阿根廷国家公园管理部门的官方页面（Horarios / Cómo llegar，西班牙语）可查询阿根廷侧公园开放时间和抵达方式。',
-      tips: [
-        '从不同步道观察，可以比较瀑布的距离、角度和水势。',
-        '两国一侧的公园入口各自独立，行前可先确认自己准备访问哪一侧。',
-      ],
-    },
-  },
-  {
-    code: 'P3.1-15',
-    slug: 'table-mountain',
-    name: '开普敦桌山',
-    variants: ['桌山', 'Table Mountain'],
-    landscapeTypes: ['山岳景观'],
-    themes: ['自然风光', '户外体验'],
-    country: '南非',
-    location: '南非开普敦',
-    destination: null,
-    overviewId: 'R0043',
-    overview: [
-      '桌山的平顶轮廓让它成为辨认开普敦城市景观的参照物。在山上，游客可以俯瞰城区、海岸与周边山地。一般可选择乘缆车或通过步道登山，两种方式对体能和时间的要求不同。天气会影响能见度和乘缆车体验，安排行程时可预留可以调整的时间。',
-    ],
-    summary: '平顶轮廓是辨认开普敦城市景观的参照物，山上可俯瞰城区、海岸与周边山地。',
-    photoId: 'R0044',
-    officialId: 'R0045',
-    guide: {
-      booking: '桌山缆车运营方的官方指南说明如何抵达缆车下站、停车与到站后的乘车步骤；该指南只适用于缆车到访，不代表整个国家公园统一预约。',
-      tips: [
-        '一般可选择乘缆车或通过步道登山，两种方式对体能和时间的要求不同。',
-        '天气会影响能见度和乘缆车体验，安排行程时可预留可以调整的时间。',
-      ],
-    },
-  },
-]
+void registered
 
-export const attractionBySlug = Object.fromEntries(attractions.map((a) => [a.slug, a]))
+function locationOf(a: GenAttraction): string {
+  const country = a.country?.name ?? ''
+  const city = a.city ? genCities.find((c) => c.slug === a.city) : null
+  if (!city) return country
+  if (a.cityDistanceKm != null && a.cityDistanceKm > 30) return `${country}（距${city.name}约 ${a.cityDistanceKm} 公里）`
+  return city.name === country ? country : `${country}${city.name}`
+}
+
+function merge(g: GroupAttraction | undefined, x: GenAttraction | undefined, code: string): Attraction {
+  const name = g?.name ?? x!.name
+  const aliases = x ? [...x.aliases.zh, ...x.aliases.en] : []
+  const variants = [...new Set([...(g?.variants ?? []), ...aliases])].filter((v) => v !== name)
+  const themes: TravelTheme[] = g?.themes ?? x!.themes.map((t) => t.theme)
+  const sourceIds: Attraction['sourceIds'] = []
+  if (g) sourceIds.push({ id: g.overviewId, role: '景点概况（小组整理）' }, { id: g.photoId, role: '景观图片' }, { id: g.officialId, role: '官方入口' })
+  if (x) {
+    if (x.summary) sourceIds.push({ id: `${x.qid}-wiki`, role: '简介摘要' })
+    if (!g && x.image) sourceIds.push({ id: `${x.qid}-img`, role: '景观图片' })
+    sourceIds.push({ id: `${x.qid}-wd`, role: x.landscapeTypes.length ? '坐标、国家/地区、景观类型（由 Wikidata 类型映射）' : '坐标、国家/地区' })
+  }
+  return {
+    code,
+    slug: g?.slug ?? x!.slug,
+    name,
+    variants,
+    landscapeTypes: g?.landscapeTypes ?? x!.landscapeTypes,
+    themes,
+    themeNotes: g ? undefined : x!.themes,
+    country: g?.country ?? x?.country?.name ?? '',
+    location: g?.location ?? locationOf(x!),
+    destination: g?.destination ?? x?.city ?? null,
+    summary: g?.summary ?? (x?.summary ? firstSentence(x.summary.text) : x?.description ?? ''),
+    photoId: g?.photoId ?? (x?.image ? x.qid : null),
+    groupAuthored: !!g,
+    overviewId: g?.overviewId,
+    overview: g?.overview,
+    officialId: g?.officialId,
+    guide: g?.guide,
+    qid: x?.qid,
+    nameEn: x?.nameEn ?? null,
+    coord: x?.coord ?? null,
+    cityDistanceKm: x?.cityDistanceKm ?? null,
+    worldHeritage: x?.worldHeritage ?? false,
+    website: x?.website ?? null,
+    wiki: x?.summary ?? null,
+    sourceIds,
+  }
+}
+
+function build(): Attraction[] {
+  const out: Attraction[] = []
+  const used = new Set<string>()
+  for (const g of groupAttractions) {
+    const x = genAttractions.find((a) => a.group === g.slug)
+    if (x) used.add(x.qid)
+    out.push(merge(g, x, g.code))
+  }
+  const rest = genAttractions.filter((a) => !used.has(a.qid)).sort((a, b) => b.sitelinks - a.sitelinks)
+  for (const x of rest) out.push(merge(undefined, x, `P3.1-${String(out.length + 1).padStart(2, '0')}`))
+  return out
+}
+
+export const attractions: Attraction[] = build()
+export const attractionBySlug: Record<string, Attraction> = Object.fromEntries(attractions.map((a) => [a.slug, a]))

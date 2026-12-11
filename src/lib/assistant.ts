@@ -1,11 +1,11 @@
-// G4 AI 助手（演示版）：没有后端，不调用外部模型。
-// 以当前页面对象的素材正文为上下文，按问题类型做规则化摘要与问答，每条回答附来源链接（04 映射表 G4）。
+// G4 AI 助手的离线回答：服务端 AI 未配置或不可用时使用。不调用外部模型，
+// 以当前页面对象的站内资料为上下文，按问题类型做规则化摘要与问答，每条回答附来源链接（04 映射表 G4）。
 import { attractionBySlug, attractions } from '../data/attractions'
 import { destinationBySlug, destinations } from '../data/destinations'
 import { sources } from '../data/sources'
-import { landscapePath } from '../data/vocabulary'
+import { landscapePath, monthNames } from '../data/vocabulary'
 import type { Attraction, Destination } from '../data/types'
-import { recommend } from './recommend'
+import { evidenceText, recommend } from './recommend'
 import type { FindConditions } from './store'
 
 export type AssistantContext =
@@ -23,7 +23,9 @@ export interface Answer {
   links: AnswerLink[]
 }
 
-const src = (id: string): AnswerLink => ({ label: `${id} · ${sources[id].org}`, href: sources[id].url })
+const src = (id: string): AnswerLink => ({ label: `${sources[id].org}（${id}）`, href: sources[id].url })
+const srcs = (ids: (string | undefined | null)[]) => ids.filter((x): x is string => !!x && !!sources[x]).map(src)
+const months = (m: number[]) => m.map((x) => monthNames[x - 1]).join('、')
 
 export function contextTitle(ctx: AssistantContext): string {
   if (ctx.kind === 'find') return '帮我找目的地'
@@ -32,20 +34,21 @@ export function contextTitle(ctx: AssistantContext): string {
 }
 
 export function presetQuestions(ctx: AssistantContext): string[] {
-  if (ctx.kind === 'find') return ['按我填的兴趣标签推荐', '推荐依据是怎么得出的', '为什么旅行预算没有参与筛选', '想看自然风光可以去哪']
-  if (ctx.kind === 'destination') return ['概括这个目的地', '适合什么旅行主题', '市内交通怎么安排', '有什么特色美食', '有哪些关联景点', '信息来源在哪里']
-  return ['概括这个景点', '属于哪种景观类型', '开放时间和预约怎么查', '官方入口在哪', '它属于哪个目的地']
+  if (ctx.kind === 'find') return ['推荐依据是怎么得出的', '参考费用是怎么估算的', '想看自然风光可以去哪', '适宜月份怎么判断']
+  if (ctx.kind === 'destination') return ['概括这个目的地', '几月去比较合适', '大概要花多少钱', '有哪些关联景点', '适合什么旅行主题', '信息来源在哪里']
+  return ['概括这个景点', '属于哪种景观类型', '开放时间和预约怎么查', '它属于哪个目的地', '信息来源在哪里']
 }
 
-type Intent = 'summary' | 'themes' | 'transport' | 'food' | 'attractions' | 'official' | 'sources' | 'landscape' | 'destination' | 'recommend' | 'basis' | 'budget' | 'nature' | 'missing'
+type Intent = 'summary' | 'themes' | 'transport' | 'food' | 'attractions' | 'official' | 'sources' | 'landscape' | 'destination' | 'recommend' | 'basis' | 'budget' | 'months' | 'nature' | 'missing'
 
 function detect(q: string): Intent | null {
   const rules: [Intent, RegExp][] = [
-    ['budget', /预算|花费|费用|多少钱|价格|票价|门票价/],
-    ['missing', /签证|入境|海关|安全|天气|气候|季节|几月|月份|汇率|货币|住宿|酒店|语言/],
+    ['budget', /预算|花费|费用|多少钱|价格|票价|门票价|花多少|贵不贵/],
+    ['months', /天气|气候|季节|几月|月份|什么时候去|何时去|气温|下雨|降水/],
+    ['missing', /签证|入境|海关|安全|汇率|货币|住宿|酒店|语言/],
     ['official', /官方|入口|预约|购票|买票|开放|几点|营业/],
     ['nature', /自然|风光|山|瀑布|湖|峡谷|户外|徒步/],
-    ['basis', /依据|理由|怎么算|为什么推荐|怎么得出/],
+    ['basis', /依据|理由|怎么算|为什么推荐|怎么得出|怎么判断/],
     ['recommend', /推荐|去哪|适合我|候选/],
     ['landscape', /景观类型|什么类型|哪种景观|分类/],
     ['themes', /主题|适合什么|适合哪/],
@@ -60,112 +63,135 @@ function detect(q: string): Intent | null {
   return null
 }
 
+function destSummary(d: Destination): string[] {
+  if (d.overview) return d.overview
+  if (d.wiki) return [d.wiki.text + (d.wiki.lang === 'en' ? '（英文来源原文）' : '')]
+  return [d.summary || '站内暂未收录这个目的地的简介。']
+}
+
 function destAnswer(d: Destination, intent: Intent | null): Answer {
+  const detail = `/destinations/${d.slug}`
   switch (intent) {
     case 'themes':
+      if (!d.themes.length) return { paragraphs: [`站内资料还不足以为${d.name}标引旅行主题。`], links: [{ label: '目的地详情', to: detail }] }
       return {
-        paragraphs: [
-          `站内为${d.name}标引的旅行主题有：${d.themes.map((t) => t.theme).join('、')}。依据如下：`,
-          ...d.themes.map((t) => `· ${t.theme}：“${t.quote}”（${t.sourceId}）`),
-        ],
-        links: Array.from(new Set(d.themes.map((t) => t.sourceId))).map(src),
+        paragraphs: [`站内为${d.name}标引的旅行主题有：${d.themes.map((t) => t.theme).join('、')}。依据如下：`, ...d.themes.map((t) => `· ${t.theme}：${evidenceText(t)}${t.sourceId ? `（${t.sourceId}）` : ''}`)],
+        links: srcs([...new Set(d.themes.map((t) => t.sourceId))]),
       }
     case 'transport':
-      return { paragraphs: [`${d.transport.title}（${d.transport.id}）：`, ...d.transport.paragraphs], links: [{ label: '查看交通与住宿信息', to: `/destinations/${d.slug}#transport` }, src(d.transport.id)] }
+      if (!d.transport) return missingAnswer(d.name, `${detail}#sources`, '交通指南')
+      return { paragraphs: [`${d.transport.title}（${d.transport.id}）：`, ...d.transport.paragraphs], links: [{ label: '查看交通与住宿信息', to: `${detail}#transport` }, src(d.transport.id)] }
     case 'food':
+      if (!d.food) return missingAnswer(d.name, `${detail}#sources`, '美食资料')
+      return { paragraphs: [`${d.food.name}（${d.food.kind}，${d.food.id}）：`, ...d.food.paragraphs], links: [{ label: '查看美食与地方文化', to: `${detail}#food-${d.food.id}` }, src(d.food.id)] }
+    case 'months': {
+      const sm = d.suitableMonths
+      if (!sm) return missingAnswer(d.name, `${detail}#sources`, '适宜月份')
       return {
-        paragraphs: [`${d.food.name}（${d.food.kind}，${d.food.id}）：`, ...d.food.paragraphs],
-        links: [{ label: '查看美食与地方文化', to: `/destinations/${d.slug}#food-${d.food.id}` }, src(d.food.id)],
+        paragraphs: [
+          sm.months.length ? `${d.name}的适宜月份：${months(sm.months)}。` : `按本站规则，${d.name}全年没有满足条件的月份。`,
+          ...(sm.rule ? [`这是依据气候数据推导的：${sm.rule}。气候均值不代表某一年的实际天气。`] : []),
+        ],
+        links: [{ label: '查看月均温与降水', to: `${detail}#basics` }, ...srcs([d.qid && `${d.qid}-climate`])],
+      }
+    }
+    case 'budget':
+      if (!d.cost) return missingAnswer(d.name, `${detail}#sources`, '参考费用')
+      return {
+        paragraphs: [
+          `${d.name}的参考费用（估算）：每人每天约 ${d.cost.dailyLow}–${d.cost.dailyHigh} 元，花费水平${d.cost.level}。`,
+          `口径：含${d.cost.includes}，不含${d.cost.excludes}。计算方法：${d.cost.formula}。${d.cost.assumption}。`,
+        ],
+        links: [{ label: '查看旅行费用与预算', to: `${detail}#budget` }, ...srcs([d.qid && `${d.qid}-cost`])],
       }
     case 'attractions':
     case 'nature': {
-      const list = d.attractions.map((s) => attractionBySlug[s])
-      if (!list.length)
-        return {
-          paragraphs: [`本站目前还没有收录位于${d.name}的景点，所以详情页不显示“景点与游览体验”模块。`, `概况素材提到的地点可以作为参考：${d.summary}`],
-          links: [{ label: '浏览全部 15 个景点', to: '/attractions' }, src(d.overviewId)],
-        }
+      const list = d.attractions.map((s) => attractionBySlug[s]).filter(Boolean)
+      if (!list.length) return { paragraphs: [`本站目前还没有收录位于${d.name}的景点。`], links: [{ label: '浏览全部景点', to: '/attractions' }] }
       return {
-        paragraphs: [`${d.name}已关联 ${list.length} 个景点：`, ...list.map((a) => `· ${a.name}（${a.landscapeTypes.join('、')}）：${a.summary}`)],
+        paragraphs: [`${d.name}已关联 ${list.length} 处景点：`, ...list.map((a) => `· ${a.name}${a.landscapeTypes.length ? `（${a.landscapeTypes.join('、')}）` : ''}${a.summary ? `：${a.summary}` : ''}`)],
         links: list.map((a) => ({ label: a.name, to: `/attractions/${a.slug}` })),
       }
     }
     case 'sources':
       return {
-        paragraphs: [
-          `${d.name}页面使用了 3 项素材：${d.overviewId} 目的地概况、${d.transport.id} 交通指南、${d.food.id} ${d.food.kind}。`,
-          '素材来源均未标注更新日期，因此页面的“更新时间”显示为“来源未标注”；查阅日期为 2026-11-19，不代替更新时间。',
-        ],
-        links: [{ label: '查看信息来源与更新', to: `/destinations/${d.slug}#sources` }, src(d.overviewId), src(d.transport.id), src(d.food.id)],
+        paragraphs: [`${d.name}页面使用了 ${d.sourceIds.length} 项资料：`, ...d.sourceIds.map((x) => `· ${x.role}：${sources[x.id]?.org ?? x.id}`)],
+        links: [{ label: '查看信息来源与更新', to: `${detail}#sources` }, ...srcs(d.sourceIds.map((x) => x.id)).slice(0, 4)],
       }
-    case 'budget':
     case 'missing':
-      return missingAnswer(d.name, `/destinations/${d.slug}#sources`)
+      return missingAnswer(d.name, `${detail}#sources`)
     case 'official':
       return {
         paragraphs: [`${d.name}是城市目的地，没有统一的官方购票入口。景点的预约和购票请在对应景点详情页的“官方入口”查看。`],
-        links: d.attractions.length ? d.attractions.map((s) => ({ label: `${attractionBySlug[s].name} 官方入口`, to: `/attractions/${s}#official` })) : [{ label: '浏览景点', to: '/attractions' }],
+        links: d.attractions.length ? d.attractions.slice(0, 5).map((s) => ({ label: `${attractionBySlug[s]?.name ?? s}`, to: `/attractions/${s}#official` })) : [{ label: '浏览景点', to: '/attractions' }],
       }
     default:
       return {
-        paragraphs: [`${d.name}（${d.country}）：`, ...d.overview, `站内标引的旅行主题：${d.themes.map((t) => t.theme).join('、')}。`],
-        links: [src(d.overviewId)],
+        paragraphs: [`${d.name}（${d.country}）：`, ...destSummary(d), ...(d.themes.length ? [`站内标引的旅行主题：${d.themes.map((t) => t.theme).join('、')}。`] : [])],
+        links: srcs([d.overviewId, d.qid && `${d.qid}-wiki`]),
       }
   }
 }
 
 function attrAnswer(a: Attraction, intent: Intent | null): Answer {
-  const official = sources[a.officialId]
+  const official = a.officialId ? sources[a.officialId] : null
+  const officialUrl = official?.url ?? a.website ?? null
+  const detail = `/attractions/${a.slug}`
   switch (intent) {
     case 'landscape':
     case 'themes':
       return {
         paragraphs: [
-          `景观类型：${a.landscapeTypes.map((t) => landscapePath(t).join(' › ')).join('；')}。`,
-          `旅行主题：${a.themes.join('、')}。`,
+          a.landscapeTypes.length ? `景观类型：${a.landscapeTypes.map((t) => landscapePath(t).join(' › ')).join('；')}。` : '景观类型：未标注（Wikidata 类型无法对应到标记表的景观类型）。',
+          a.themes.length ? `旅行主题：${a.themes.join('、')}。` : '旅行主题：未标注。',
+          ...(a.themeNotes?.length ? [`主题依据：${a.themeNotes.map((t) => `${t.theme}——${t.why}`).join('；')}。`] : []),
           '景观类型说明景点的主要观赏对象，旅行主题是用户可选的兴趣偏好，两个维度分开标引。',
         ],
-        links: [{ label: `浏览同类景点`, to: `/attractions?type=${encodeURIComponent(a.landscapeTypes[0])}` }],
+        links: a.landscapeTypes.length ? [{ label: '浏览同类景点', to: `/attractions?type=${encodeURIComponent(a.landscapeTypes[0])}` }] : [],
       }
     case 'official':
     case 'budget':
       return {
         paragraphs: [
           '本站没有收录具体的开放时间和票价数字，这类信息容易变化，请以官方页面为准。',
-          a.guide.booking,
-          ...(a.guide.feeNote ? [a.guide.feeNote] : []),
+          ...(a.guide ? [a.guide.booking, ...(a.guide.feeNote ? [a.guide.feeNote] : [])] : []),
+          ...(officialUrl ? [] : ['站内也没有收录这处景点的官方网站。']),
           '本站不提供预订交易。',
         ],
-        links: [{ label: `${official.org} · ${official.sourceTitle}`, href: official.url }, { label: '查看参观指南', to: `/attractions/${a.slug}#guide` }],
+        links: [...(officialUrl ? [{ label: official ? `${official.org} · ${official.sourceTitle}` : '官方网站', href: officialUrl }] : []), { label: '查看参观指南', to: `${detail}#guide` }],
       }
     case 'destination': {
       const d = a.destination ? destinationBySlug[a.destination] : null
       return d
         ? { paragraphs: [`${a.name}位于${a.location}，所属目的地是${d.name}。`], links: [{ label: `${d.name} 目的地详情`, to: `/destinations/${d.slug}` }] }
-        : { paragraphs: [`${a.name}位于${a.location}。本站暂未建设该地的目的地页，所以只标注国家/地区。`], links: [{ label: '浏览目的地', to: '/destinations' }] }
+        : { paragraphs: [`${a.name}位于${a.location}。本站暂未建设附近城市的目的地页，所以只标注国家/地区。`], links: [{ label: '浏览目的地', to: '/destinations' }] }
     }
     case 'sources':
       return {
-        paragraphs: [`本页使用 3 项素材：${a.overviewId} 景点概况、${a.photoId} 景观图片、${a.officialId} 官方入口。`, '素材来源均未标注更新日期，页面显示“来源未标注”。'],
-        links: [src(a.overviewId), src(a.photoId), src(a.officialId)],
+        paragraphs: [`本页使用 ${a.sourceIds.length} 项资料：`, ...a.sourceIds.map((x) => `· ${x.role}：${sources[x.id]?.org ?? x.id}`)],
+        links: srcs(a.sourceIds.map((x) => x.id)).slice(0, 4),
       }
     case 'missing':
-      return missingAnswer(a.name, `/attractions/${a.slug}#official`)
+    case 'months':
+      return missingAnswer(a.name, `${detail}#official`)
     case 'food':
     case 'transport':
       return {
-        paragraphs: [`景点页没有收录${intent === 'food' ? '美食' : '交通'}资料。${a.destination ? `可以在所属目的地${destinationBySlug[a.destination].name}的详情页查看。` : '官方入口页面一般会说明抵达方式。'}`],
-        links: a.destination ? [{ label: destinationBySlug[a.destination].name, to: `/destinations/${a.destination}` }] : [{ label: '官方入口', href: official.url }],
+        paragraphs: [`景点页没有收录${intent === 'food' ? '美食' : '交通'}资料。${a.destination && destinationBySlug[a.destination] ? `可以在所属目的地${destinationBySlug[a.destination].name}的详情页查看。` : '官方页面一般会说明抵达方式。'}`],
+        links: a.destination && destinationBySlug[a.destination] ? [{ label: destinationBySlug[a.destination].name, to: `/destinations/${a.destination}` }] : officialUrl ? [{ label: '官方入口', href: officialUrl }] : [],
       }
     default:
-      return { paragraphs: [`${a.name}（${a.location}）：`, ...a.overview], links: [src(a.overviewId)] }
+      return {
+        paragraphs: [`${a.name}（${a.location}）：`, ...(a.overview ?? (a.wiki ? [a.wiki.text + (a.wiki.lang === 'en' ? '（英文来源原文）' : '')] : [a.summary || '站内暂未收录简介。']))],
+        links: srcs([a.overviewId, a.qid && `${a.qid}-wiki`]),
+      }
   }
 }
 
-function missingAnswer(name: string, to: string): Answer {
+function missingAnswer(name: string, to: string, what?: string): Answer {
   return {
     paragraphs: [
-      `站内关于${name}的素材没有包含这项信息（如适宜月份、参考费用、住宿、签证、天气、安全提醒等），所以页面上隐藏了相应模块，我也不会编造答案。`,
+      `站内关于${name}的资料没有包含${what ? `“${what}”` : '这项信息（如签证、住宿、汇率、安全提醒等）'}，所以页面上隐藏了相应模块，我也不会编造答案。`,
       '这类信息变化较快，建议直接查阅官方来源。',
     ],
     links: [{ label: '查看本页的信息来源', to }],
@@ -176,45 +202,46 @@ function findAnswer(c: FindConditions, intent: Intent | null): Answer {
   const r = recommend(c)
   switch (intent) {
     case 'basis':
+    case 'months':
       return {
         paragraphs: [
-          '推荐只使用素材里有数据的字段：你选的兴趣标签与目的地的旅行主题逐条比对，每个命中都附有素材原文作为依据。',
-          '出行月份对应目的地的“适宜月份”，旅行预算和旅行天数对应“参考费用”。这两类资料目前都未收录，所以暂不参与筛选，也不会因此把目的地判为不符合。',
+          '推荐逐条比较你填的条件：兴趣标签对应目的地的旅行主题（小组素材摘句，或依据收录景点类型推导）；出行月份对应“适宜月份”，由 Open-Meteo 气候数据按“月均温 10–26°C 且月降水 ≤120 毫米”推导。',
+          '旅行预算和旅行天数对应“参考费用”（估算）。缺少资料的条件会标为“资料不足”，不会因此把目的地判为不符合。',
         ],
         links: [{ label: '关于此程：来源与更新原则', to: '/about#sources' }],
       }
     case 'budget':
     case 'missing':
       return {
-        paragraphs: ['五个目的地的素材都没有参考费用和适宜月份的数据。为了不编造数字，旅行预算、旅行天数和出行月份会在结果页回显，但暂不参与筛选。'],
-        links: [{ label: '查看已收录的素材范围', to: '/about#scope' }],
-      }
-    case 'nature':
-      return {
         paragraphs: [
-          '目的地里，悉尼的概况素材提到海岸线和邦迪海滩，标引了“自然风光”。',
-          '如果更想看自然景观，可以直接浏览景点：黄山风景区、九寨沟、大峡谷国家公园、伊瓜苏国家公园（阿根廷）和开普敦桌山都属于自然景观。',
+          '参考费用是估算值：以“中国每人每天 300–600 元”为本站设定的基准（含住宿、餐饮、市内交通、门票，不含往返大交通），再乘以目的地所在国相对中国的价格水平（World Bank 价格水平比：PPP 换算因子 PA.NUS.PPP ÷ 官方汇率 PA.NUS.FCRF）。',
+          '旅行预算按“元/人·全程”填写，会和“每人每天估算 × 旅行天数”比较。',
         ],
-        links: [{ label: '悉尼', to: '/destinations/sydney' }, { label: '浏览自然景观', to: `/attractions?type=${encodeURIComponent('自然景观')}` }],
+        links: [{ label: '查看收录范围与方法', to: '/about#scope' }],
       }
+    case 'nature': {
+      const list = destinations.filter((d) => d.themes.some((t) => t.theme === '自然风光')).slice(0, 8)
+      return {
+        paragraphs: [`标引了“自然风光”的目的地有 ${destinations.filter((d) => d.themes.some((t) => t.theme === '自然风光')).length} 个，例如：${list.map((d) => d.name).join('、')}。`, '也可以直接按景观类型浏览自然景观类景点。'],
+        links: [...list.slice(0, 4).map((d) => ({ label: d.name, to: `/destinations/${d.slug}` })), { label: '浏览自然景观', to: `/attractions?type=${encodeURIComponent('自然景观')}` }],
+      }
+    }
     default: {
-      if (!c.themes.length)
-        return {
-          paragraphs: ['你还没有选择兴趣标签。先在左侧表单勾选一两个旅行主题（如“历史文化”“美食”），再点击“帮我找目的地”，我可以帮你解释结果。'],
-          links: [],
-        }
+      if (!c.themes.length && !c.month && !c.budget)
+        return { paragraphs: ['你还没有设置条件。先在表单里选一两个兴趣标签，或填写出行月份和旅行预算，再点击“帮我找目的地”，我可以帮你解释结果。'], links: [] }
       if (r.noMatch)
         return {
-          paragraphs: [`已收录的目的地中没有与“${c.themes.join('、')}”对应的素材。`, '可以换一个兴趣标签，或者到“浏览景点”按景观类型查找。'],
+          paragraphs: [`已收录的目的地中没有与“${c.themes.join('、')}”对应的资料。`, '可以换一个兴趣标签，或者到“浏览景点”按景观类型查找。'],
           links: [{ label: '浏览景点', to: '/attractions' }],
         }
+      const top = r.candidates.slice(0, 6)
       return {
         paragraphs: [
-          `按你选择的兴趣标签“${c.themes.join('、')}”，有 ${r.candidates.length} 个目的地命中：`,
-          ...r.candidates.map((x) => `· ${x.item.name}：命中 ${x.matched.join('、')}${x.missed.length ? `；未命中 ${x.missed.join('、')}` : ''}`),
-          '表单仍是推荐的主要方式，提交表单可以看到每个目的地的推荐依据。',
+          `按你填写的条件，有 ${r.candidates.length} 个候选目的地，排在前面的是：`,
+          ...top.map((x) => `· ${x.item.name}：${x.reasons.filter((y) => y.status === 'hit').map((y) => y.label).join('、') || '无命中条件'}${x.reasons.some((y) => y.status === 'miss') ? `；未命中 ${x.reasons.filter((y) => y.status === 'miss').map((y) => y.label).join('、')}` : ''}`),
+          '提交表单可以在结果页看到每个目的地的完整推荐依据。',
         ],
-        links: r.candidates.map((x) => ({ label: x.item.name, to: `/destinations/${x.item.slug}` })),
+        links: top.map((x) => ({ label: x.item.name, to: `/destinations/${x.item.slug}` })),
       }
     }
   }

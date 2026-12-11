@@ -164,3 +164,8 @@ screenshots-review/
 docs/materials/
 .env
 .env.*
+.env
+.env.*
+.dev.vars
+scripts/data/.cache/
+docs/dev-notes/ref/

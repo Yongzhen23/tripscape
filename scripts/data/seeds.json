@@ -1,0 +1,488 @@
+{
+  "$comment": "种子列表：城市目的地与景点。可只写 enwiki 标题，运行 npm run data:fetch 时会解析为 Wikidata QID 并写回本文件（qid 字段）。group 字段表示小组原有内容的 slug（小组整理内容优先显示）。radiusKm 为自动挑选景点时的检索半径；include 为强制收录的景点，exclude 为排除的 QID。",
+  "attractionsPerCity": 6,
+  "minSitelinks": 20,
+  "cities": [
+    {
+      "enwiki": "Beijing",
+      "continent": "亚洲",
+      "group": "beijing",
+      "radiusKm": 25,
+      "qid": "Q956"
+    },
+    {
+      "enwiki": "Shanghai",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q8686"
+    },
+    {
+      "enwiki": "Xi'an",
+      "continent": "亚洲",
+      "radiusKm": 40,
+      "qid": "Q5826"
+    },
+    {
+      "enwiki": "Chengdu",
+      "continent": "亚洲",
+      "radiusKm": 20,
+      "qid": "Q30002"
+    },
+    {
+      "enwiki": "Hangzhou",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q4970"
+    },
+    {
+      "enwiki": "Hong Kong",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q8646"
+    },
+    {
+      "enwiki": "Tokyo",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q1490"
+    },
+    {
+      "enwiki": "Kyoto",
+      "continent": "亚洲",
+      "radiusKm": 12,
+      "qid": "Q34600"
+    },
+    {
+      "enwiki": "Seoul",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q8684"
+    },
+    {
+      "enwiki": "Singapore",
+      "continent": "亚洲",
+      "group": "singapore",
+      "radiusKm": 15,
+      "qid": "Q334"
+    },
+    {
+      "enwiki": "Bangkok",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q1861"
+    },
+    {
+      "enwiki": "Hanoi",
+      "continent": "亚洲",
+      "radiusKm": 12,
+      "qid": "Q1858"
+    },
+    {
+      "enwiki": "Siem Reap",
+      "continent": "亚洲",
+      "radiusKm": 30,
+      "qid": "Q11711"
+    },
+    {
+      "enwiki": "Kuala Lumpur",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q1865"
+    },
+    {
+      "enwiki": "Agra",
+      "continent": "亚洲",
+      "radiusKm": 40,
+      "qid": "Q42941"
+    },
+    {
+      "enwiki": "Delhi",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q1353"
+    },
+    {
+      "enwiki": "Kathmandu",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q3037"
+    },
+    {
+      "enwiki": "Dubai",
+      "continent": "亚洲",
+      "radiusKm": 20,
+      "qid": "Q612"
+    },
+    {
+      "enwiki": "Istanbul",
+      "continent": "欧洲",
+      "radiusKm": 12,
+      "qid": "Q406"
+    },
+    {
+      "enwiki": "Amman",
+      "continent": "亚洲",
+      "radiusKm": 15,
+      "qid": "Q3805"
+    },
+    {
+      "enwiki": "Rome",
+      "continent": "欧洲",
+      "group": "rome",
+      "radiusKm": 10,
+      "qid": "Q220"
+    },
+    {
+      "enwiki": "Paris",
+      "continent": "欧洲",
+      "group": "paris",
+      "radiusKm": 20,
+      "qid": "Q90"
+    },
+    {
+      "enwiki": "London",
+      "continent": "欧洲",
+      "radiusKm": 12,
+      "qid": "Q84"
+    },
+    {
+      "enwiki": "Barcelona",
+      "continent": "欧洲",
+      "radiusKm": 10,
+      "qid": "Q1492"
+    },
+    {
+      "enwiki": "Amsterdam",
+      "continent": "欧洲",
+      "radiusKm": 8,
+      "qid": "Q727"
+    },
+    {
+      "enwiki": "Prague",
+      "continent": "欧洲",
+      "radiusKm": 10,
+      "qid": "Q1085"
+    },
+    {
+      "enwiki": "Vienna",
+      "continent": "欧洲",
+      "radiusKm": 12,
+      "qid": "Q1741"
+    },
+    {
+      "enwiki": "Berlin",
+      "continent": "欧洲",
+      "radiusKm": 15,
+      "qid": "Q64"
+    },
+    {
+      "enwiki": "Florence",
+      "continent": "欧洲",
+      "radiusKm": 8,
+      "qid": "Q2044"
+    },
+    {
+      "enwiki": "Venice",
+      "continent": "欧洲",
+      "radiusKm": 6,
+      "qid": "Q641"
+    },
+    {
+      "enwiki": "Athens",
+      "continent": "欧洲",
+      "radiusKm": 10,
+      "qid": "Q1524"
+    },
+    {
+      "enwiki": "Lisbon",
+      "continent": "欧洲",
+      "radiusKm": 15,
+      "qid": "Q597"
+    },
+    {
+      "enwiki": "Reykjavík",
+      "continent": "欧洲",
+      "radiusKm": 60,
+      "qid": "Q1764"
+    },
+    {
+      "enwiki": "Edinburgh",
+      "continent": "欧洲",
+      "radiusKm": 10,
+      "qid": "Q23436"
+    },
+    {
+      "enwiki": "Cairo",
+      "continent": "非洲",
+      "radiusKm": 20,
+      "qid": "Q85"
+    },
+    {
+      "enwiki": "Luxor",
+      "continent": "非洲",
+      "radiusKm": 15,
+      "qid": "Q130514"
+    },
+    {
+      "enwiki": "Marrakesh",
+      "continent": "非洲",
+      "radiusKm": 15,
+      "qid": "Q101625"
+    },
+    {
+      "enwiki": "Cape Town",
+      "continent": "非洲",
+      "radiusKm": 30,
+      "qid": "Q5465"
+    },
+    {
+      "enwiki": "Nairobi",
+      "continent": "非洲",
+      "radiusKm": 25,
+      "qid": "Q3870"
+    },
+    {
+      "enwiki": "Tunis",
+      "continent": "非洲",
+      "radiusKm": 20,
+      "qid": "Q3572"
+    },
+    {
+      "enwiki": "Zanzibar City",
+      "continent": "非洲",
+      "radiusKm": 20,
+      "qid": "Q2222874"
+    },
+    {
+      "enwiki": "New York City",
+      "continent": "北美洲",
+      "radiusKm": 12,
+      "qid": "Q60"
+    },
+    {
+      "enwiki": "San Francisco",
+      "continent": "北美洲",
+      "radiusKm": 12,
+      "qid": "Q62"
+    },
+    {
+      "enwiki": "Los Angeles",
+      "continent": "北美洲",
+      "radiusKm": 25,
+      "qid": "Q65"
+    },
+    {
+      "enwiki": "Las Vegas",
+      "continent": "北美洲",
+      "radiusKm": 30,
+      "qid": "Q23768"
+    },
+    {
+      "enwiki": "Vancouver",
+      "continent": "北美洲",
+      "radiusKm": 15,
+      "qid": "Q24639"
+    },
+    {
+      "enwiki": "Toronto",
+      "continent": "北美洲",
+      "radiusKm": 15,
+      "qid": "Q172"
+    },
+    {
+      "enwiki": "Mexico City",
+      "continent": "北美洲",
+      "radiusKm": 50,
+      "qid": "Q1489"
+    },
+    {
+      "enwiki": "Havana",
+      "continent": "北美洲",
+      "radiusKm": 12,
+      "qid": "Q1563"
+    },
+    {
+      "enwiki": "Rio de Janeiro",
+      "continent": "南美洲",
+      "radiusKm": 20,
+      "qid": "Q8678"
+    },
+    {
+      "enwiki": "Buenos Aires",
+      "continent": "南美洲",
+      "radiusKm": 15,
+      "qid": "Q1486"
+    },
+    {
+      "enwiki": "Cusco",
+      "continent": "南美洲",
+      "radiusKm": 25,
+      "qid": "Q5582862"
+    },
+    {
+      "enwiki": "Lima",
+      "continent": "南美洲",
+      "radiusKm": 20,
+      "qid": "Q2868"
+    },
+    {
+      "enwiki": "Santiago",
+      "continent": "南美洲",
+      "radiusKm": 20,
+      "qid": "Q2887"
+    },
+    {
+      "enwiki": "Sydney",
+      "continent": "大洋洲",
+      "group": "sydney",
+      "radiusKm": 15,
+      "qid": "Q3130"
+    },
+    {
+      "enwiki": "Melbourne",
+      "continent": "大洋洲",
+      "radiusKm": 15,
+      "qid": "Q3141"
+    },
+    {
+      "enwiki": "Auckland",
+      "continent": "大洋洲",
+      "radiusKm": 25,
+      "qid": "Q37100"
+    },
+    {
+      "enwiki": "Queenstown, New Zealand",
+      "continent": "大洋洲",
+      "radiusKm": 40,
+      "qid": "Q613602"
+    }
+  ],
+  "attractions": [
+    {
+      "enwiki": "Mutianyu",
+      "group": "mutianyu",
+      "city": "Beijing",
+      "qid": "Q212610"
+    },
+    {
+      "enwiki": "Forbidden City",
+      "group": "palace-museum",
+      "city": "Beijing",
+      "qid": "Q80290"
+    },
+    {
+      "enwiki": "Colosseum",
+      "group": "colosseum",
+      "city": "Rome",
+      "qid": "Q10285"
+    },
+    {
+      "enwiki": "Sydney Opera House",
+      "group": "sydney-opera-house",
+      "city": "Sydney",
+      "qid": "Q45178"
+    },
+    {
+      "enwiki": "Palace of Versailles",
+      "group": "versailles",
+      "city": "Paris",
+      "qid": "Q2946"
+    },
+    {
+      "enwiki": "Taj Mahal",
+      "group": "taj-mahal",
+      "city": "Agra",
+      "qid": "Q9141"
+    },
+    {
+      "enwiki": "Machu Picchu",
+      "group": "machu-picchu",
+      "city": "Cusco",
+      "qid": "Q676203"
+    },
+    {
+      "enwiki": "Mausoleum of Qin Shi Huang",
+      "group": "qin-mausoleum",
+      "city": "Xi'an",
+      "qid": "Q910180"
+    },
+    {
+      "enwiki": "Jiuzhaigou",
+      "group": "jiuzhaigou",
+      "city": "Chengdu",
+      "qid": "Q4111"
+    },
+    {
+      "enwiki": "Huangshan",
+      "group": "huangshan",
+      "city": "Hangzhou",
+      "qid": "Q36034"
+    },
+    {
+      "enwiki": "Angkor Wat",
+      "group": "angkor-wat",
+      "city": "Siem Reap",
+      "qid": "Q43473"
+    },
+    {
+      "enwiki": "Petra",
+      "group": "petra",
+      "city": "Amman",
+      "qid": "Q5788"
+    },
+    {
+      "enwiki": "Grand Canyon",
+      "group": "grand-canyon",
+      "city": "Las Vegas",
+      "qid": "Q118841"
+    },
+    {
+      "enwiki": "Iguazú National Park",
+      "group": "iguazu-argentina",
+      "city": null,
+      "qid": "Q474205"
+    },
+    {
+      "enwiki": "Table Mountain",
+      "group": "table-mountain",
+      "city": "Cape Town",
+      "qid": "Q213360"
+    }
+  ],
+  "exclude": [],
+  "climateRule": {
+    "$comment": "适宜月份推导规则：Open-Meteo 历史天气（ERA5 再分析）2015–2024 年逐日数据汇总的月平均气温在 [minTemp, maxTemp] °C 之间，且月平均降水量不超过 maxPrecipMm 毫米。",
+    "years": [
+      2015,
+      2024
+    ],
+    "minTemp": 10,
+    "maxTemp": 26,
+    "maxPrecipMm": 120
+  },
+  "costModel": {
+    "$comment": "参考费用估算：以中国为基准（每人每天 baseLowCNY–baseHighCNY 元，含住宿、餐饮、市内交通与景点门票，不含往返大交通与购物）——此基准是本站设定的假设，不是统计数据。其他国家按 World Bank 价格水平比（PPP 换算因子 PA.NUS.PPP ÷ 官方汇率 PA.NUS.FCRF，同一年份；原指标 PA.NUS.PPPC.RF 已归档） 相对中国的倍数缩放，结果取整到 10 元。",
+    "indicator": "PA.NUS.PPP ÷ PA.NUS.FCRF",
+    "baseCountryIso3": "CHN",
+    "baseLowCNY": 300,
+    "baseHighCNY": 600,
+    "levels": [
+      {
+        "max": 0.8,
+        "label": "较低"
+      },
+      {
+        "max": 1.2,
+        "label": "中等"
+      },
+      {
+        "max": 1.8,
+        "label": "较高"
+      },
+      {
+        "max": 99,
+        "label": "高"
+      }
+    ]
+  }
+}

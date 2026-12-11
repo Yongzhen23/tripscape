@@ -6,6 +6,8 @@ import { attractionBySlug } from '../data/attractions'
 import { photos } from '../data/photos'
 import { sources } from '../data/sources'
 import { DestinationCover } from '../components/DestinationCover'
+import { CostBlock, MonthsBlock, SummaryBlock } from '../components/DataBits'
+import { BudgetTiers, TransportLodging, hasPractical } from '../components/PracticalBits'
 import { AttractionCard } from '../components/Cards'
 import { CompareButton, FavoriteButton } from '../components/Actions'
 import { SourceTable } from '../components/SourceTable'
@@ -26,14 +28,14 @@ function Module({ id, block, title, children }: { id: string; block: string; tit
   )
 }
 
-/** P2.1 目的地详情（模板页，5 个实例） */
+/** P2.1 目的地详情（模板页，按数据自动生成实例；小组整理内容优先，爬取内容作为补充） */
 export default function DestinationDetail() {
   const { slug = '' } = useParams()
   const d = destinationBySlug[slug]
   const back = useBack({ path: '/destinations', label: '浏览目的地' })
   useDocumentTitle(d?.name ?? '未找到目的地')
 
-  const related = d ? d.attractions.map((s) => attractionBySlug[s]) : []
+  const related = d ? d.attractions.map((s) => attractionBySlug[s]).filter(Boolean) : []
   // 只有有内容的模块才渲染、才进入目录（P2.1-B4 / B7 / B9 当前无素材 → 隐藏；B5 无关联景点 → 隐藏）
   const modules = useMemo(() => {
     if (!d) return []
@@ -41,9 +43,9 @@ export default function DestinationDetail() {
       { id: 'basics', label: '目的地基础信息', show: true },
       { id: 'visuals', label: '目的地视觉素材', show: false }, // P2.1-B4：C008–C012 待采集
       { id: 'attractions', label: '景点与游览体验', show: d.attractions.length > 0 },
-      { id: 'food', label: '美食与地方文化', show: true },
-      { id: 'budget', label: '旅行费用与预算', show: d.referenceCost !== null }, // P2.1-B7：C028–C034 待采集
-      { id: 'transport', label: '交通与住宿信息', show: true },
+      { id: 'food', label: '美食与地方文化', show: !!d.food },
+      { id: 'budget', label: '旅行费用与预算', show: d.cost !== null || hasPractical(d.practical) }, // P2.1-B7：参考费用（估算）+ Wikivoyage 原文价格分档
+      { id: 'transport', label: '交通与住宿信息', show: !!d.transport || hasPractical(d.practical) }, // P2.1-B8：抵达方式 / 机场车站 / 市内交通 / 住宿
       { id: 'practical', label: '旅行实用信息与安全', show: false }, // P2.1-B9：C041–C048 待采集
       { id: 'sources', label: '信息来源与更新', show: true },
     ].filter((m) => m.show)
@@ -52,6 +54,7 @@ export default function DestinationDetail() {
   if (!d) return <NotFound what="目的地" />
   const cover = d.coverPhotoId ? photos[d.coverPhotoId] : null
   const coverAttraction = related.find((a) => a.photoId === d.coverPhotoId)
+  const cityCover = cover && d.qid && cover.id === d.qid
 
   return (
     <div className="container-page">
@@ -83,9 +86,14 @@ export default function DestinationDetail() {
           </div>
           <figure>
             <DestinationCover d={d} eager className="aspect-[16/10] rounded-[14px]" sizes="(min-width: 1024px) 520px, 100vw" />
-            {cover && coverAttraction && (
+            {cover && coverAttraction && !cityCover && (
               <figcaption className="mt-2">
                 <p className="meta">封面借用关联景点“{coverAttraction.name}”的景观图片（{cover.id}），暂无城市级图片素材。</p>
+                <Credit photo={cover} />
+              </figcaption>
+            )}
+            {cover && cityCover && (
+              <figcaption className="mt-2">
                 <Credit photo={cover} />
               </figcaption>
             )}
@@ -109,32 +117,92 @@ export default function DestinationDetail() {
                   {d.country}（{d.continent}）
                 </dd>
               </div>
-              <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
-                <dt className="text-[14px] font-semibold">目的地概况</dt>
-                <dd className="prose-cn text-[15px] leading-[1.8]">
-                  {d.overview.map((p, i) => (
-                    <p key={i}>{p}</p>
-                  ))}
-                  <p className="meta mt-2">
-                    素材 {d.overviewId} · {sources[d.overviewId].org}
-                  </p>
-                </dd>
-              </div>
-              <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
-                <dt className="text-[14px] font-semibold">旅行主题</dt>
-                <dd>
-                  <ul className="space-y-1.5 text-[14px]">
-                    {d.themes.map((t) => (
-                      <li key={t.theme} className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="tag tag-theme">{t.theme}</span>
-                        <span className="text-ink-2">
-                          「{t.quote}」<span className="text-ink-3">{t.sourceId}</span>
-                        </span>
-                      </li>
+              {d.population && (
+                <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
+                  <dt className="text-[14px] font-semibold">人口</dt>
+                  <dd className="text-[15px] tabular-nums">
+                    约 {d.population.value.toLocaleString('zh-CN')}
+                    {d.population.year ? `（${d.population.year} 年）` : ''}
+                    <span className="meta ml-2">Wikidata</span>
+                  </dd>
+                </div>
+              )}
+              {d.website && (
+                <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
+                  <dt className="text-[14px] font-semibold">官方网站</dt>
+                  <dd className="text-[15px] break-all">
+                    <a href={d.website} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-1">
+                      {d.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                      <ExternalLink size={12} aria-label="（站外链接）" />
+                    </a>
+                  </dd>
+                </div>
+              )}
+              {d.overview && d.overviewId && (
+                <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
+                  <dt className="text-[14px] font-semibold">目的地概况</dt>
+                  <dd className="prose-cn text-[15px] leading-[1.8]">
+                    {d.overview.map((p, i) => (
+                      <p key={i}>{p}</p>
                     ))}
-                  </ul>
-                </dd>
-              </div>
+                    <p className="meta mt-2">
+                      小组整理内容 · 素材 {d.overviewId} · {sources[d.overviewId].org}
+                    </p>
+                  </dd>
+                </div>
+              )}
+              {d.wiki && (
+                <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
+                  <dt className="text-[14px] font-semibold">{d.groupAuthored ? '补充简介' : '简介'}</dt>
+                  <dd>
+                    <SummaryBlock s={d.wiki} />
+                  </dd>
+                </div>
+              )}
+              {d.voyage && (
+                <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
+                  <dt className="text-[14px] font-semibold">旅行指南摘要</dt>
+                  <dd>
+                    <SummaryBlock s={d.voyage} />
+                  </dd>
+                </div>
+              )}
+              {d.suitableMonths && (
+                <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
+                  <dt className="text-[14px] font-semibold">适宜月份</dt>
+                  <dd>
+                    <MonthsBlock d={d} />
+                  </dd>
+                </div>
+              )}
+              {d.themes.length > 0 && (
+                <div className="grid gap-1 px-5 py-4 sm:grid-cols-[120px_1fr]">
+                  <dt className="text-[14px] font-semibold">旅行主题</dt>
+                  <dd>
+                    <ul className="space-y-1.5 text-[14px]">
+                      {d.themes.map((t) => (
+                        <li key={t.theme} className="flex flex-wrap items-baseline gap-x-2">
+                          <span className="tag tag-theme">{t.theme}</span>
+                          {t.quote ? (
+                            <span className="text-ink-2">
+                              「{t.quote}」<span className="text-ink-3">{t.sourceId}</span>
+                            </span>
+                          ) : (
+                            <span className="text-ink-2">
+                              {t.why}
+                              {t.evidence && t.evidence.length > 0 && (
+                                <span className="text-ink-3">
+                                  ：{t.evidence.map((s) => attractionBySlug[s]?.name).filter(Boolean).join('、')}
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              )}
             </dl>
           </Module>
 
@@ -156,7 +224,8 @@ export default function DestinationDetail() {
             </Module>
           )}
 
-          {/* P2.1-B6 美食与地方文化模块（C022–C027；现有素材 R0056–R0060），美食可单独收藏，锚点供 P6 直达 */}
+          {/* P2.1-B6 美食与地方文化模块（C022–C027；现有素材 R0056–R0060），美食可单独收藏，锚点供 P6 直达；无素材时隐藏 */}
+          {d.food && (
           <Module id="food" block="P2.1-B6" title="美食与地方文化">
             <article id={`food-${d.food.id}`} tabIndex={-1} className="scroll-mt-32 rounded-[12px] border border-line bg-surface p-5 outline-none md:p-6 lg:scroll-mt-24">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -181,11 +250,30 @@ export default function DestinationDetail() {
               </p>
             </article>
           </Module>
+          )}
 
-          {/* P2.1-B7 旅行费用与预算模块：C028–C034 待采集，无数据时整块不渲染 */}
+          {/* P2.1-B7 旅行费用与预算模块：参考费用（估算）+ 预算分档（Wikivoyage 原文价格）；无数据时整块不渲染 */}
+          {(d.cost || hasPractical(d.practical)) && (
+            <Module id="budget" block="P2.1-B7" title="旅行费用与预算">
+              <div className="space-y-6 rounded-[12px] border border-line bg-surface p-5 md:p-6">
+                <div>
+                  <p className="meta mb-2">参考费用（每人每天，估算）</p>
+                  {d.cost ? <CostBlock cost={d.cost} /> : <span className="text-[14px] text-ink-3">未收录</span>}
+                </div>
+                {hasPractical(d.practical) && (
+                  <div className="border-t border-line pt-5">
+                    <BudgetTiers p={d.practical} />
+                  </div>
+                )}
+              </div>
+            </Module>
+          )}
 
-          {/* P2.1-B8 交通与住宿信息模块（C035–C040；现有素材 R0051–R0055）。只有市内交通素材，其余子项隐藏 */}
+          {/* P2.1-B8 交通与住宿信息模块（C035–C040）：小组素材（市内交通）优先，其后为 Wikivoyage / Wikidata / OSM 补充 */}
+          {(d.transport || hasPractical(d.practical)) && (
           <Module id="transport" block="P2.1-B8" title="交通与住宿信息">
+            <div className="space-y-6">
+            {d.transport && (
             <article className="rounded-[12px] border border-line bg-surface p-5 md:p-6">
               <div className="flex items-center gap-3">
                 <span className="grid size-10 place-items-center rounded-lg bg-mint text-brand">
@@ -207,21 +295,21 @@ export default function DestinationDetail() {
               </a>
               <p className="meta mt-1">交通安排以运营方最新公告为准。</p>
             </article>
+            )}
+            {hasPractical(d.practical) && (
+              <div className="rounded-[12px] border border-line bg-surface p-5 md:p-6">
+                <TransportLodging p={d.practical} />
+              </div>
+            )}
+            </div>
           </Module>
+          )}
 
           {/* P2.1-B9 旅行实用信息与安全模块：C041–C048 待采集，无数据时整块不渲染 */}
 
           {/* P2.1-B10 信息来源、更新与反馈模块 */}
           <Module id="sources" block="P2.1-B10" title="信息来源与更新">
-            <SourceTable
-              page={`${d.name}（目的地详情）`}
-              ids={[
-                { id: d.overviewId, role: '目的地概况' },
-                { id: d.transport.id, role: '交通指南' },
-                { id: d.food.id, role: d.food.kind },
-                ...(d.coverPhotoId ? [{ id: d.coverPhotoId, role: '封面图片（关联景点）' }] : []),
-              ]}
-            />
+            <SourceTable page={`${d.name}（目的地详情）`} ids={d.sourceIds} />
           </Module>
         </div>
       </div>

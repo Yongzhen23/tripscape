@@ -30,7 +30,7 @@ export default function Home() {
             旅行目的地与景点资料，<span className="text-brand">每条注明来源</span>
           </h1>
           <p className="enter-3 mt-4 max-w-[40em] text-[16px] leading-relaxed text-ink-2 md:text-[17px]">
-            收录北京、罗马、悉尼、巴黎、新加坡 5 个目的地和 15 处景点的概况、交通、美食与官方参观入口。没定去处，可以按条件找候选；已有目标，直接搜索名称或别称。
+            收录全球 {destinations.length} 个城市目的地和 {attractions.length} 处景点：概况、适宜月份、参考费用（估算）、交通与住宿，北京、罗马、悉尼、巴黎、新加坡另有小组整理的详细内容。没定去处，可以按条件找候选；已有目标，直接搜索名称或别称。
           </p>
 
           <ul className="enter-3 mt-9 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 nav:grid-cols-4">

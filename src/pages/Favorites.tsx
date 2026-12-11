@@ -42,7 +42,7 @@ function FavRow({ f }: { f: Favorite }) {
     extra = <CompareButton slug={d.slug} />
   } else if (f.type === 'attraction' && attractionBySlug[f.id]) {
     const a = attractionBySlug[f.id]
-    thumb = <Photo photo={photos[a.photoId]} className="size-full" sizes="160px" />
+    thumb = a.photoId && photos[a.photoId] ? <Photo photo={photos[a.photoId]} className="size-full" sizes="160px" /> : <div className="size-full bg-mint" aria-hidden="true" />
     kind = `景点 · ${a.landscapeTypes.join('、')}`
     title = a.name
     sub = `${a.location.split('，')[0]} · ${a.summary}`

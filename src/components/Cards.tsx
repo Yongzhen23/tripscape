@@ -43,9 +43,15 @@ export function AttractionCard({ a, extra, hideFav = false }: { a: Attraction; e
   const from = useFromState()
   return (
     <article className="card card-link flex h-full flex-col overflow-hidden">
-      <Photo photo={photos[a.photoId]} className="aspect-[3/2]" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+      {a.photoId && photos[a.photoId] ? (
+        <Photo photo={photos[a.photoId]} className="aspect-[3/2]" sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+      ) : (
+        <div className="grid aspect-[3/2] place-items-center bg-mint px-6 text-center" aria-hidden="true">
+          <span className="text-[20px] font-bold text-brand-900/70">{a.name}</span>
+        </div>
+      )}
       <div className="flex flex-1 flex-col gap-2.5 p-5">
-        <LandscapeTags types={a.landscapeTypes} />
+        {a.landscapeTypes.length > 0 && <LandscapeTags types={a.landscapeTypes} />}
         <h3 className="text-[17px] leading-snug font-bold">
           <Link to={`/attractions/${a.slug}`} state={from} className="after:absolute after:inset-0 after:content-['']">
             {a.name}

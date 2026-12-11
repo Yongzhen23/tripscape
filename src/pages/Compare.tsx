@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { GitCompareArrows, Plus, X } from 'lucide-react'
-import { destinationBySlug, destinations } from '../data/destinations'
+import { continents, destinationBySlug, destinations } from '../data/destinations'
 import { attractionBySlug } from '../data/attractions'
 import { sources } from '../data/sources'
 import type { Destination } from '../data/types'
@@ -15,37 +15,128 @@ const NA = <span className="text-ink-3">未收录</span>
 function useRows(people: number, days: number) {
   const from = useFromState()
   return [
-    { key: 'overview', label: '目的地概况', cell: (d: Destination) => <p>{d.overview.join('')}</p> },
-    { key: 'themes', label: '旅行主题', cell: (d: Destination) => <ThemeTags themes={d.themes.map((t) => t.theme)} /> },
-    { key: 'months', label: '适宜月份', cell: (d: Destination) => (d.suitableMonths ? d.suitableMonths.months.map((m) => `${m}月`).join('、') : NA) },
+    {
+      key: 'overview',
+      label: '目的地概况',
+      cell: (d: Destination) =>
+        d.overview ? (
+          <p>{d.overview.join('')}</p>
+        ) : d.summary ? (
+          <p>
+            {d.summary}
+            {d.wiki?.lang === 'en' && <span className="meta ml-1">（英文来源）</span>}
+          </p>
+        ) : (
+          NA
+        ),
+    },
+    { key: 'country', label: '国家/地区', cell: (d: Destination) => `${d.country}（${d.continent}）` },
+    { key: 'themes', label: '旅行主题', cell: (d: Destination) => (d.themes.length ? <ThemeTags themes={d.themes.map((t) => t.theme)} /> : NA) },
+    {
+      key: 'months',
+      label: '适宜月份',
+      cell: (d: Destination) =>
+        d.suitableMonths ? (
+          <>
+            <p>{d.suitableMonths.months.length ? d.suitableMonths.months.map((m) => `${m}月`).join('、') : '按本站规则无满足月份'}</p>
+            {d.suitableMonths.derived && <p className="meta mt-1">依据气候数据推导</p>}
+          </>
+        ) : (
+          NA
+        ),
+    },
     {
       key: 'cost',
       label: `参考费用（${people} 人 × ${days} 天）`,
-      cell: (d: Destination) => (d.referenceCost ? null : <span className="text-ink-3">未收录（缺少费用依据，不做推算）</span>),
+      cell: (d: Destination) =>
+        d.cost ? (
+          <>
+            <p className="font-semibold text-ink tabular-nums">
+              {(d.cost.dailyLow * people * days).toLocaleString('zh-CN')}–{(d.cost.dailyHigh * people * days).toLocaleString('zh-CN')} 元
+            </p>
+            <p className="meta mt-1">
+              估算 · 每人每天 {d.cost.dailyLow}–{d.cost.dailyHigh} 元 × {people} 人 × {days} 天 · 花费水平{d.cost.level}
+            </p>
+            <p className="meta">含{d.cost.includes}，不含{d.cost.excludes}</p>
+          </>
+        ) : (
+          <span className="text-ink-3">未收录（缺少费用依据，不做推算）</span>
+        ),
+    },
+    {
+      key: 'lodgingPrice',
+      label: `住宿价格分档（${days} 晚）`,
+      cell: (d: Destination) => {
+        const sl = d.practical?.sleep
+        const tiers = sl?.tiers.filter((t) => t.medianCNY) ?? []
+        if (!sl || (!tiers.length && !sl.untiered)) return NA
+        return (
+          <>
+            <ul className="space-y-1 tabular-nums">
+              {tiers.length
+                ? tiers.map((t) => (
+                    <li key={t.key}>
+                      {t.label}：每晚约 {t.medianCNY!.toLocaleString('zh-CN')} 元 · {days} 晚约 <strong className="text-ink">{(t.medianCNY! * days).toLocaleString('zh-CN')}</strong> 元
+                    </li>
+                  ))
+                : sl.untiered && (
+                    <li>
+                      未分档：每晚约 {sl.untiered.medianCNY.toLocaleString('zh-CN')} 元 · {days} 晚约 <strong className="text-ink">{(sl.untiered.medianCNY * days).toLocaleString('zh-CN')}</strong> 元
+                    </li>
+                  )}
+            </ul>
+            <p className="meta mt-1">Wikivoyage 原文价格（多为每间房）的中位数，按 World Bank 汇率换算；不按人数分摊</p>
+          </>
+        )
+      },
     },
     {
       key: 'transport',
       label: '交通与住宿',
-      cell: (d: Destination) => (
-        <>
-          <p className="font-medium text-ink">{d.transport.title}</p>
-          <p className="mt-1">{d.transport.paragraphs.join('')}</p>
-          <p className="meta mt-1">住宿信息：未收录</p>
-        </>
-      ),
+      cell: (d: Destination) => {
+        const p = d.practical
+        const airports = p?.hubs.airports ?? []
+        const modes = [...(p?.getIn?.modes ?? []).map((m) => m.title)]
+        if (!d.transport && !airports.length && !modes.length && !p?.lodging) return NA
+        return (
+          <>
+            {d.transport && (
+              <>
+                <p className="font-medium text-ink">{d.transport.title}</p>
+                <p className="mt-1">{d.transport.paragraphs.join('')}</p>
+              </>
+            )}
+            <p className={d.transport ? 'mt-2' : ''}>
+              <span className="text-ink-3">机场：</span>
+              {airports.length ? airports.map((a) => `${a.name}${a.iata ? `（${a.iata}）` : ''}`).join('、') : '未收录'}
+            </p>
+            <p>
+              <span className="text-ink-3">抵达方式：</span>
+              {modes.length ? <span lang={p?.getIn?.lang === 'en' ? 'en' : undefined}>{modes.slice(0, 5).join(' / ')}</span> : '未收录'}
+            </p>
+            <p>
+              <span className="text-ink-3">住宿点（OSM，市中心 2.5 公里）：</span>
+              {p?.lodging ? `${p.lodging.total} 个` : '未收录'}
+            </p>
+          </>
+        )
+      },
     },
     {
       key: 'food',
       label: '特色美食',
-      cell: (d: Destination) => (
-        <>
-          <p className="font-medium text-ink">
-            {d.food.name}
-            <span className="meta ml-1.5">{d.food.kind}</span>
-          </p>
-          <p className="mt-1">{d.food.paragraphs[0].split('。')[0]}。</p>
-        </>
-      ),
+      cell: (d: Destination) =>
+        d.food ? (
+          <>
+            <p className="font-medium text-ink">
+              {d.food.name}
+              <span className="meta ml-1.5">{d.food.kind}</span>
+            </p>
+            <p className="mt-1">{d.food.paragraphs[0].split('。')[0]}。</p>
+          </>
+        ) : (
+          NA
+        ),
     },
     {
       key: 'attractions',
@@ -53,7 +144,7 @@ function useRows(people: number, days: number) {
       cell: (d: Destination) =>
         d.attractions.length ? (
           <ul className="space-y-1">
-            {d.attractions.map((s) => (
+            {d.attractions.filter((s) => attractionBySlug[s]).map((s) => (
               <li key={s}>
                 <Link to={`/attractions/${s}`} state={from} className="link">
                   {attractionBySlug[s].name}
@@ -70,15 +161,16 @@ function useRows(people: number, days: number) {
       label: '信息来源',
       cell: (d: Destination) => (
         <ul className="space-y-1 text-[13px]">
-          {[d.overviewId, d.transport.id, d.food.id].map((id) => (
-            <li key={id}>
-              <a href={sources[id].url} target="_blank" rel="noreferrer" className="link">
-                {sources[id].org}
-              </a>
-              <span className="text-ink-3"> · {id}</span>
-            </li>
-          ))}
-          <li className="text-ink-3">更新时间：来源未标注</li>
+          {d.sourceIds
+            .filter((x) => sources[x.id])
+            .map(({ id, role }) => (
+              <li key={id}>
+                <a href={sources[id].url} target="_blank" rel="noreferrer" className="link">
+                  {sources[id].org}
+                </a>
+                <span className="text-ink-3"> · {role}</span>
+              </li>
+            ))}
         </ul>
       ),
     },
@@ -98,7 +190,7 @@ export default function Compare() {
 
   return (
     <div className="container-page">
-      <PageHeader title="目的地对比" lead={`并排比较 2–${COMPARE_MAX} 个城市目的地，各列使用相同字段；素材里没有的字段标为“未收录”。景点不参加对比。`} />
+      <PageHeader title="目的地对比" lead={`并排比较 2–${COMPARE_MAX} 个城市目的地，各列使用相同字段；缺数据的字段标为“未收录”；参考费用为估算，按“人数 × 天数”换算。景点不参加对比。`} />
 
       {/* P5-B1 对比对象管理与费用统一口径栏 */}
       <section data-block="P5-B1" aria-label="管理对比对象" className="card p-4 md:p-5">
@@ -130,10 +222,16 @@ export default function Compare() {
                       className="h-10 appearance-none rounded-full border border-dashed border-brand/50 bg-surface pr-4 pl-8 text-[14px] font-medium text-brand"
                     >
                       <option value="">添加目的地</option>
-                      {rest.map((d) => (
-                        <option key={d.slug} value={d.slug}>
-                          {d.name}
-                        </option>
+                      {continents.map((c) => (
+                        <optgroup key={c} label={c}>
+                          {rest
+                            .filter((d) => d.continent === c)
+                            .map((d) => (
+                              <option key={d.slug} value={d.slug}>
+                                {d.name}
+                              </option>
+                            ))}
+                        </optgroup>
                       ))}
                     </select>
                   </span>
@@ -168,7 +266,7 @@ export default function Compare() {
             </label>
           </fieldset>
         </div>
-        <p className="meta mt-3">统一口径后，参考费用一行按“人数 × 天数”显示。目前各目的地的参考费用都未收录，本站不做推算。</p>
+        <p className="meta mt-3">统一口径后，参考费用一行按“每人每天估算 × 人数 × 天数”计算；住宿价格分档按“每晚中位数 × 晚数（= 天数）”计算，不按人数分摊。缺数据的目的地显示“未收录”，不做推算。</p>
       </section>
 
       {/* P5-B2 结构化并排对比表区（含对比项不足态） */}

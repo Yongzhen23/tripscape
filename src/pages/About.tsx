@@ -169,10 +169,10 @@ export default function About() {
 
       {/* 图片署名清单 */}
       <section id="credits" className="mt-16 scroll-mt-24">
-        <SectionTitle title="图片署名与使用许可" sub="15 张景观图片，格式：作品名 · 作者 · 来源 · 许可。" />
+        <SectionTitle title="图片署名与使用许可" sub="小组素材中的 15 张景观图片，格式：作品名 · 作者 · 来源 · 许可。爬取数据中的城市与景点图片（Wikimedia Commons），署名与许可见各详情页图下说明和“信息来源与更新”表。" />
         <ul className="divide-y divide-line rounded-[14px] border border-line bg-surface">
-          {attractions.map((a) => {
-            const p = photos[a.photoId]
+          {attractions.filter((a) => a.groupAuthored && a.photoId).map((a) => {
+            const p = photos[a.photoId!]
             return (
               <li key={p.id} className="grid gap-1 px-5 py-3 text-[14px] md:grid-cols-[180px_1fr_auto] md:items-center md:gap-4">
                 <Link to={`/attractions/${a.slug}`} className="link font-medium">

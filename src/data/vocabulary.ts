@@ -9,12 +9,18 @@ export interface LandscapeGroup {
   name: string // 主分类
   parent: '自然景观' | '人文景观'
   children: string[] // 子词（狭义词）
+  /** 对标记表的扩展（主类或其子词为扩展词条） */
+  extension?: boolean
 }
 export const landscapeGroups: LandscapeGroup[] = [
   { name: '自然景观', parent: '自然景观', children: ['山岳景观', '湖泊景观', '瀑布景观', '峡谷景观', '森林景观', '海滨景观'] },
-  { name: '古代建筑', parent: '人文景观', children: ['宫殿建筑', '宫殿园林', '寺庙建筑', '陵墓建筑', '古代防御建筑'] },
+  { name: '古代建筑', parent: '人文景观', children: ['宫殿建筑', '宫殿园林', '寺庙建筑', '陵墓建筑', '古代防御建筑', '城堡建筑'] },
   { name: '遗址遗迹', parent: '人文景观', children: ['考古遗址', '古城遗址'] },
-  { name: '现代建筑', parent: '人文景观', children: [] },
+  { name: '现代建筑', parent: '人文景观', children: ['剧院与演出场馆', '摩天楼与塔', '桥梁'] },
+  // —— 以下为对标记表的扩展词条（爬取数据的 Wikidata 类型映射需要；README 与 DATA_REPORT 有说明）
+  { name: '宗教建筑', parent: '人文景观', children: [], extension: true },
+  { name: '文博场馆', parent: '人文景观', children: ['博物馆与美术馆'], extension: true },
+  { name: '城市空间', parent: '人文景观', children: ['纪念地标', '广场与街区', '市场', '公园与园林', '动物园与水族馆'], extension: true },
 ]
 
 /** 某个景观类型（叶子或主类本身）所属的主分类 */

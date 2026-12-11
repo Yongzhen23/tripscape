@@ -55,7 +55,7 @@ export function Photo({
       <img
         ref={ref}
         src={photo.src}
-        srcSet={`${photo.thumb} 800w, ${photo.src} 1600w`}
+        srcSet={`${photo.thumb} ${photo.thumbWidth ?? 800}w, ${photo.src} ${photo.srcWidth ?? 1600}w`}
         sizes={sizes}
         alt={photo.alt}
         width={photo.width}

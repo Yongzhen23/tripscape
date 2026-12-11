@@ -1,0 +1,414 @@
+{
+  "retrievedAt": "2026-12-11",
+  "generatedAt": "2026-12-11T08:20:41.698Z",
+  "counts": {
+    "cities": 58,
+    "attractions": 299,
+    "byContinent": {
+      "亚洲": 19,
+      "欧洲": 15,
+      "非洲": 7,
+      "北美洲": 8,
+      "南美洲": 5,
+      "大洋洲": 4
+    },
+    "imagesMB": 51.8
+  },
+  "coverage": {
+    "cities": {
+      "中文名称": {
+        "n": 58,
+        "total": 58,
+        "pct": "100%"
+      },
+      "坐标": {
+        "n": 58,
+        "total": 58,
+        "pct": "100%"
+      },
+      "国家地区": {
+        "n": 58,
+        "total": 58,
+        "pct": "100%"
+      },
+      "人口": {
+        "n": 58,
+        "total": 58,
+        "pct": "100%"
+      },
+      "官方网站": {
+        "n": 54,
+        "total": 58,
+        "pct": "93%"
+      },
+      "简介_任意语言": {
+        "n": 58,
+        "total": 58,
+        "pct": "100%"
+      },
+      "简介_中文": {
+        "n": 58,
+        "total": 58,
+        "pct": "100%"
+      },
+      "旅行指南摘要_Wikivoyage": {
+        "n": 57,
+        "total": 58,
+        "pct": "98%"
+      },
+      "图片_许可合规": {
+        "n": 56,
+        "total": 58,
+        "pct": "97%"
+      },
+      "气候数据": {
+        "n": 58,
+        "total": 58,
+        "pct": "100%"
+      },
+      "适宜月份_至少1个月": {
+        "n": 55,
+        "total": 58,
+        "pct": "95%"
+      },
+      "参考费用_估算": {
+        "n": 57,
+        "total": 58,
+        "pct": "98%"
+      },
+      "旅行主题_至少1个": {
+        "n": 52,
+        "total": 58,
+        "pct": "90%"
+      },
+      "抵达方式_Wikivoyage": {
+        "n": 57,
+        "total": 58,
+        "pct": "98%"
+      },
+      "市内交通_Wikivoyage": {
+        "n": 56,
+        "total": 58,
+        "pct": "97%"
+      },
+      "住宿章节_Wikivoyage": {
+        "n": 55,
+        "total": 58,
+        "pct": "95%"
+      },
+      "住宿分档_原文分节": {
+        "n": 26,
+        "total": 58,
+        "pct": "45%"
+      },
+      "住宿价格_可换算": {
+        "n": 14,
+        "total": 58,
+        "pct": "24%"
+      },
+      "餐饮章节_Wikivoyage": {
+        "n": 57,
+        "total": 58,
+        "pct": "98%"
+      },
+      "餐饮价格_可换算": {
+        "n": 8,
+        "total": 58,
+        "pct": "14%"
+      },
+      "每日花费原文_Wikivoyage": {
+        "n": 11,
+        "total": 58,
+        "pct": "19%"
+      },
+      "机场_Wikidata": {
+        "n": 56,
+        "total": 58,
+        "pct": "97%"
+      },
+      "火车站_Wikidata": {
+        "n": 47,
+        "total": 58,
+        "pct": "81%"
+      },
+      "住宿点_OSM": {
+        "n": 58,
+        "total": 58,
+        "pct": "100%"
+      },
+      "签证入境": {
+        "n": 0,
+        "total": 58,
+        "pct": "0%"
+      }
+    },
+    "attractions": {
+      "中文名称": {
+        "n": 297,
+        "total": 299,
+        "pct": "99%"
+      },
+      "坐标": {
+        "n": 299,
+        "total": 299,
+        "pct": "100%"
+      },
+      "国家地区": {
+        "n": 299,
+        "total": 299,
+        "pct": "100%"
+      },
+      "所属城市目的地": {
+        "n": 298,
+        "total": 299,
+        "pct": "100%"
+      },
+      "景观类型": {
+        "n": 295,
+        "total": 299,
+        "pct": "99%"
+      },
+      "旅行主题": {
+        "n": 253,
+        "total": 299,
+        "pct": "85%"
+      },
+      "世界遗产": {
+        "n": 23,
+        "total": 299,
+        "pct": "8%"
+      },
+      "官方网站": {
+        "n": 177,
+        "total": 299,
+        "pct": "59%"
+      },
+      "简介_任意语言": {
+        "n": 299,
+        "total": 299,
+        "pct": "100%"
+      },
+      "简介_中文": {
+        "n": 290,
+        "total": 299,
+        "pct": "97%"
+      },
+      "图片_许可合规": {
+        "n": 283,
+        "total": 299,
+        "pct": "95%"
+      },
+      "开放时间与门票": {
+        "n": 0,
+        "total": 299,
+        "pct": "0%"
+      }
+    }
+  },
+  "sources": {
+    "wikidata": {
+      "name": "Wikidata",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "wikipedia": {
+      "name": "维基百科 Wikipedia",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "wikivoyage": {
+      "name": "维基导游 Wikivoyage",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "openMeteo": {
+      "name": "Open-Meteo Historical Weather API（ERA5 再分析）",
+      "url": "https://open-meteo.com/en/docs/historical-weather-api",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "osm": {
+      "name": "OpenStreetMap（经 Overpass API 查询）",
+      "url": "https://www.openstreetmap.org/copyright",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors"
+    },
+    "worldBankFx": {
+      "name": "World Bank Open Data · Official exchange rate (LCU per US$, period average)",
+      "url": "https://data.worldbank.org/indicator/PA.NUS.FCRF",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "worldBank": {
+      "name": "World Bank Open Data · PPP conversion factor, GDP (PA.NUS.PPP) ÷ Official exchange rate (PA.NUS.FCRF)",
+      "url": "https://data.worldbank.org/indicator/PA.NUS.PPP",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "rules": {
+    "selection": "每个城市以 Wikidata 坐标为中心、种子列表中的半径（20 个以上维基站点链接、未标记拆除 P576）检索条目，按站点链接数从高到低，选出类型可映射到景观类型或“旅游景点”的条目，每城 6 个（含小组原有景点）；排除行政区、聚落、组织、高校、车站、机场、河流等。",
+    "climate": "月平均气温 10–26°C 且月降水量 ≤ 120 毫米的月份记为“适宜月份”（依据 Open-Meteo ERA5 2015–2024 年逐日气温与降水汇总推导）",
+    "cost": "300–600 元（中国基准，本站假设）× 目的地所在国价格水平比 ÷ 中国价格水平比（World Bank PPP 换算因子 PA.NUS.PPP ÷ 官方汇率 PA.NUS.FCRF，取两者都有数据的 2015 年以来最新年份；原指标 PA.NUS.PPPC.RF 已被 World Bank 归档），取整到 10 元；花费水平按相对倍数划分：≤0.8：较低；≤1.2：中等；≤1.8：较高；≤以上：高",
+    "themes": [
+      {
+        "theme": "自然风光",
+        "why": "收录景点中有自然景观类景点"
+      },
+      {
+        "theme": "历史文化",
+        "why": "收录景点中至少 2 处为古代建筑、遗址遗迹、宗教建筑或博物馆，或含世界遗产"
+      },
+      {
+        "theme": "城市漫步",
+        "why": "收录景点中至少 2 处为广场街区、公园、桥梁或纪念地标等城市空间"
+      },
+      {
+        "theme": "户外体验",
+        "why": "收录景点中有可徒步游览的山岳、峡谷、森林或国家公园"
+      },
+      {
+        "theme": "休闲度假",
+        "why": "收录景点中有海滩/海湾"
+      },
+      {
+        "theme": "美食",
+        "why": "收录景点中有市场类景点"
+      }
+    ],
+    "landscapeExtensions": [
+      "城堡建筑",
+      "宗教建筑",
+      "博物馆与美术馆",
+      "剧院与演出场馆",
+      "摩天楼与塔",
+      "桥梁",
+      "纪念地标",
+      "广场与街区",
+      "市场",
+      "公园与园林",
+      "动物园与水族馆"
+    ],
+    "practical": "价格分档：取 Wikivoyage 条目“住宿 / 餐饮”章节中按 Budget/Mid-range/Splurge（经济/中档/高档）分节的 listing 条目，解析其 price 字段中币种可识别的金额（只换算目的地本币或美元），区间取下限；每档取下限的中位数，按 World Bank 官方汇率（PA.NUS.FCRF，2015 年以来最新年份年均值）换算成人民币并取整到 10 元。原文价格与币种原样保留。条目不足 2 个的档位不显示。",
+    "landscapeGroups": {
+      "山岳景观": "自然景观",
+      "湖泊景观": "自然景观",
+      "瀑布景观": "自然景观",
+      "峡谷景观": "自然景观",
+      "森林景观": "自然景观",
+      "海滨景观": "自然景观",
+      "自然景观": "自然景观",
+      "宫殿建筑": "古代建筑",
+      "陵墓建筑": "古代建筑",
+      "寺庙建筑": "古代建筑",
+      "古代防御建筑": "古代建筑",
+      "城堡建筑": "古代建筑",
+      "考古遗址": "遗址遗迹",
+      "古城遗址": "遗址遗迹",
+      "宗教建筑": "宗教建筑",
+      "博物馆与美术馆": "文博场馆",
+      "剧院与演出场馆": "现代建筑",
+      "摩天楼与塔": "现代建筑",
+      "桥梁": "现代建筑",
+      "纪念地标": "城市空间",
+      "广场与街区": "城市空间",
+      "市场": "城市空间",
+      "公园与园林": "城市空间",
+      "动物园与水族馆": "城市空间"
+    }
+  },
+  "missing": [
+    "签证/入境要求（未找到可靠的开放数据源）",
+    "景点开放时间与门票价格（无可靠开放来源，详情页链接官方入口）",
+    "“经济 / 舒适 / 高端”每人每天总预算：没有找到许可允许再发布的开放旅行花费数据集；不以假设数字冒充。站内只提供 ① World Bank 价格水平比 × 公开公式的单一估算区间、② Wikivoyage 原文给出的住宿/餐饮分档价格（换算为人民币）",
+    "OSM 住宿点价格（OpenStreetMap 不收录价格）"
+  ],
+  "rejectedImages": [
+    {
+      "qid": "Q477157",
+      "name": "昌德宫",
+      "license": "KOGL Type 1"
+    },
+    {
+      "qid": "Q482485",
+      "name": "景福宫",
+      "license": "KOGL Type 1"
+    },
+    {
+      "qid": "Q171857",
+      "name": "阿格拉堡",
+      "license": "FAL"
+    },
+    {
+      "qid": "Q1318766",
+      "name": "国柱陵",
+      "license": "GFDL 1.2"
+    },
+    {
+      "qid": "Q45957",
+      "name": "德里红堡",
+      "license": "Attribution"
+    },
+    {
+      "qid": "Q233678",
+      "name": "贾玛清真寺",
+      "license": "GFDL 1.2"
+    },
+    {
+      "qid": "Q940843",
+      "name": "莲花寺",
+      "license": "GFDL 1.2"
+    },
+    {
+      "qid": "Q245347",
+      "name": "印度门",
+      "license": "FAL"
+    },
+    {
+      "qid": "Q91274",
+      "name": "加拉达塔",
+      "license": "FAL"
+    },
+    {
+      "qid": "Q850593",
+      "name": "兰布拉大道",
+      "license": "GFDL 1.2"
+    },
+    {
+      "qid": "Q822881",
+      "name": "加泰罗尼亚广场",
+      "license": "GFDL 1.2"
+    },
+    {
+      "qid": "Q204871",
+      "name": "查理大桥",
+      "license": "FAL"
+    },
+    {
+      "qid": "Q421678",
+      "name": "老城广场",
+      "license": "FAL"
+    },
+    {
+      "qid": "Q76925",
+      "name": "威尼斯潟湖",
+      "license": "Attribution"
+    },
+    {
+      "qid": "Q1353869",
+      "name": "墨爾本博物館",
+      "license": "GFDL 1.2"
+    },
+    {
+      "qid": "Q1353",
+      "name": "德里",
+      "license": "FAL"
+    },
+    {
+      "qid": "Q727",
+      "name": "阿姆斯特丹",
+      "license": "Attribution"
+    }
+  ]
+}
