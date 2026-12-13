@@ -1,8 +1,27 @@
 // 爬取数据的展示片段：外部摘要（署名 + 链接 + 许可 + 语言）、适宜月份与气候、参考费用（估算）。
 // 每一块都写明数据来源与口径；“估算”“依据气候数据推导”字样不省略。
-import { ExternalLink } from 'lucide-react'
-import type { CostEstimate, Destination, ExternalSummary } from '../data/types'
+import { useState } from 'react'
+import { ChevronDown, ExternalLink } from 'lucide-react'
+import type { AttractionDetails, CostEstimate, Destination, ExternalSummary } from '../data/types'
 import { monthNames } from '../data/vocabulary'
+import { historicalDate } from '../lib/attractionInfo'
+
+export function Milestones({ items }: { items: AttractionDetails['milestones'] }) {
+  if (!items?.length) return null
+  return (
+    <ol aria-label="历史节点" className="mt-3 space-y-1.5 border-t border-line pt-3 text-sm leading-relaxed text-ink-2">
+      {items.map((item) => (
+        <li key={item.date} className="flex flex-wrap items-baseline gap-x-3">
+          <span className="font-medium text-brand tabular-nums">
+            {item.date.startsWith('-') || item.circa || item.endDate || item.alternativeDate
+              ? historicalDate(item) : <time dateTime={item.date}>{historicalDate(item)}</time>}
+          </span>
+          <span>{item.event}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
 
 export function LangBadge({ lang }: { lang: 'zh' | 'en' }) {
   if (lang === 'zh') return null
@@ -10,7 +29,10 @@ export function LangBadge({ lang }: { lang: 'zh' | 'en' }) {
 }
 
 /** 维基百科 / 维基导游摘要：原文（中文优先；只有英文时保留英文，不做翻译），附署名、原文链接与 CC BY-SA 许可 */
-export function SummaryBlock({ s, label }: { s: ExternalSummary; label?: string }) {
+export function SummaryBlock({ s, label, expandable }: { s: ExternalSummary; label?: string; expandable?: boolean }) {
+  const [expanded, setExpanded] = useState(false)
+  const split = expandable && s.text.length > 230 ? s.text.indexOf('。', 105) + 1 : 0
+  const long = split > 0 && split < s.text.length - 46
   return (
     <div>
       {label && (
@@ -19,9 +41,14 @@ export function SummaryBlock({ s, label }: { s: ExternalSummary; label?: string 
           <LangBadge lang={s.lang} />
         </p>
       )}
-      <p lang={s.lang === 'en' ? 'en' : 'zh-CN'} className="text-[15px] leading-[1.8]">
-        {s.text}
+      <p lang={s.lang === 'en' ? 'en' : 'zh-CN'} className="text-[15px] leading-[1.85] [overflow-wrap:anywhere]">
+        {long && !expanded ? s.text.slice(0, split) : s.text}
       </p>
+      {long && (
+        <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="mt-1 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-brand hover:underline">
+          {expanded ? '收起介绍' : '展开完整介绍'}<ChevronDown size={16} aria-hidden="true" className={expanded ? 'rotate-180' : ''} />
+        </button>
+      )}
       <p className="meta mt-2">
         来源：
         <a href={s.url} target="_blank" rel="noreferrer" className="link inline-flex items-center gap-0.5">

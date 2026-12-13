@@ -2,8 +2,12 @@
 // 覆盖全部城市目的地与景点的中英文名称、别名、国家/地区、景观类型与正文。
 import { attractions, attractionBySlug } from '../data/attractions'
 import { destinations } from '../data/destinations'
-import { landscapePath, notVariantNotes } from '../data/vocabulary'
+import { landscapePath } from '../data/vocabulary'
+import { areaGuide } from '../data/visits'
 import type { Attraction, Destination } from '../data/types'
+import { historicalBackground, milestoneText, visitInfo } from './attractionInfo'
+import { normalizeName as norm } from './attractionNames'
+import { fieldQuery, guideTopics, heritageResults, questionPlaces } from './assistantQuery'
 
 export interface VariantMapping {
   input: string // 用户输入中命中的变体
@@ -17,61 +21,118 @@ export interface DestinationHit {
 export interface AttractionHit {
   item: Attraction
   reasons: string[]
+  background?: string
+  heritageIds?: number[]
+  year?: number
 }
 export interface SearchResult {
   query: string
   mappings: VariantMapping[]
   notes: string[]
+  areas: ReturnType<typeof areaGuide>[]
   destinations: DestinationHit[]
   attractions: AttractionHit[]
   total: number
 }
 
-const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ')
-
 export function search(raw: string): SearchResult {
   const query = raw.trim()
   const q = norm(query)
-  const empty: SearchResult = { query, mappings: [], notes: [], destinations: [], attractions: [], total: 0 }
+  const empty: SearchResult = { query, mappings: [], notes: [], areas: [], destinations: [], attractions: [], total: 0 }
   if (!q) return empty
 
   // 1. 变体 → 优选术语（完全相同，或检索词包含变体）
-  const mappings: VariantMapping[] = []
+  const places = questionPlaces(query)
+  const { named, sights, scopes } = places
+  const mappings = named.filter(({ item, input }) => input !== item.name)
+    .map(({ item, input }) => ({ input, preferred: item.name, slug: item.slug }))
   const containable = (nv: string) => (/[\u3400-\u9fff]/.test(nv) ? nv.length >= 2 : nv.length >= 4)
-  for (const a of attractions) {
-    for (const v of a.variants) {
-      const nv = norm(v)
-      if (q === nv || (containable(nv) && q.includes(nv) && !q.includes(norm(a.name)))) {
-        mappings.push({ input: v, preferred: a.name, slug: a.slug })
-        break
-      }
-    }
-  }
   // 2. 范围不同、标记表注明“不作变体”的词
-  const notes = notVariantNotes.filter((n) => q.includes(norm(n.term))).map((n) => n.note)
-  // “吴哥考古公园”已含“吴哥”，避免两条说明重复
-  const dedupNotes = notes.filter((n, i) => !(n.startsWith('“吴哥”可能') && notes.length > 1 && i > 0))
+  const notes = scopes.map((n) => n.note)
+  const areas = scopes.flatMap((s) => s.area ? [areaGuide(s.area, guideTopics(places.remaining))] : [])
+  if (!named.length && scopes.length && scopes.every((s) => !s.targets.length)) return { ...empty, notes }
+  const byField = fieldQuery(places)
+  if (byField) {
+    const reasons: string[] = byField.fields.map((field) => field.label)
+    if (byField.museums) reasons.push(byField.artOnly ? '美术馆或画廊' : '博物馆或美术馆')
+    if (byField.storage) reasons.push(byField.storage.service)
+    if (byField.mobility) reasons.push(byField.mobility.service)
+    if (byField.care) reasons.push(byField.care.service)
+    if (byField.registration) reasons.push(byField.registration.subject)
+    const heritageIds = places.projects.length ? places.projects.map((p) => p.entry.id) : undefined
+    return { ...empty, attractions: byField.items.map((item) => ({ item, reasons, heritageIds, year: byField.year })), total: byField.items.length }
+  }
+  const heritage = heritageResults(q, places)
+  if (heritage && !heritage.items.size) return { ...empty, notes, areas }
 
   const mappedSlugs = new Set(mappings.map((m) => m.slug))
   const attrHits: AttractionHit[] = []
   for (const a of attractions) {
+    if (heritage && !heritage.items.has(a)) continue
     const reasons: string[] = []
+    let background: string | undefined
+    let year: number | undefined
     if (mappedSlugs.has(a.slug)) reasons.push('变体映射')
     const name = norm(a.name)
-    if (name.includes(q) || (q.length >= 2 && q.includes(name))) reasons.push('名称')
+    if (name.includes(q) || named.some((m) => m.item === a && m.input === a.name)) reasons.push('名称')
     if (norm(a.country) === q) reasons.push('国家/地区')
     else if (q.length >= 2 && norm(a.location).includes(q)) reasons.push('地理归属')
     if (q.length >= 2 && a.landscapeTypes.some((t) => t.includes(query) || landscapePath(t).includes(query))) reasons.push('景观类型')
     if (!reasons.length && a.nameEn && norm(a.nameEn).includes(q) && q.length >= 3) reasons.push('外文名称')
-    if (!reasons.length && q.length >= 2 && ((a.overview ?? []).join('') + (a.wiki?.text ?? '')).toLowerCase().includes(q)) reasons.push('概况正文提及')
-    if (reasons.length) attrHits.push({ item: a, reasons })
+    if (heritage) reasons.push('世界遗产关联')
+    // 点名查询时直接把所问的资料展开，复合问题沿用助手划分的各景点问法。
+    const part = sights.find((s) => s.item === a)?.question
+    if (part && !heritage) {
+      const topics = guideTopics(part, a)
+      const info = visitInfo(a)
+      if (topics.heritage && info.heritage) reasons.push('世界遗产关联')
+      if (topics.background || (topics.dates && !info.milestones)) {
+        reasons.push('历史背景')
+        background = historicalBackground(a).text
+      }
+      if (topics.milestones && info.milestones) {
+        year = topics.year
+        if (year == null || milestoneText(a, year)) reasons.push('历史节点')
+        else reasons.push('该年暂无历史节点')
+      }
+      if (topics.storyBody && info.story) reasons.push('景点解读')
+      if (topics.highlight && a.details) reasons.push('游览看点')
+      if (topics.duration && info.duration) reasons.push('游览时长')
+      if (topics.luggage && info.luggage) reasons.push('行李与寄存')
+      if (topics.mobility && info.mobility) reasons.push('无障碍与亲子')
+      if ((topics.hours && info.hours) || (topics.fee && info.fee) || (topics.booking && info.booking) ||
+        (topics.transport && (info.directions || info.address)) || topics.guide) reasons.push('参观指南')
+    }
+    if (!reasons.length && !heritage && q.length >= 2) {
+      const story = a.details?.story
+      const info = visitInfo(a)
+      if (info.milestones && (norm(info.milestones).includes(q.replace(/\s/g, '')) || a.details?.milestones?.some((m) => m.date === q))) reasons.push('历史节点')
+      else if (info.heritage && norm(info.heritage).replace(/\s/g, '').includes(q.replace(/\s/g, ''))) reasons.push('世界遗产关联')
+      else if (story && (norm(story.title).includes(q) || norm(story.body).includes(q))) reasons.push('景点解读')
+      else if (norm(a.details?.highlight ?? '').includes(q)) reasons.push('游览看点')
+      else if (info.duration && norm(info.duration).includes(q)) reasons.push('游览时长')
+      else if (info.luggage && norm(info.luggage).includes(q)) reasons.push('行李与寄存')
+      else if (info.mobility && norm(info.mobility).includes(q)) reasons.push('无障碍与亲子')
+      else if (Object.values(info).some((value) => value && norm(value).includes(q))) reasons.push('参观指南')
+      else {
+        const matches = (text: string) => norm(text).replace(/(\d) (?=年|月|日|世纪)/g, '$1')
+          .includes(q.replace(/(\d) (?=年|月|日|世纪)/g, '$1'))
+        const paragraph = [...(a.overview ?? []), a.details?.introduction, a.wiki?.text].find((s) => s && matches(s))
+        if (paragraph) {
+          reasons.push('概况正文提及')
+          background = paragraph.split(/(?<=[。！？])/).find(matches) ?? paragraph
+        }
+      }
+    }
+    if (reasons.length) {
+      const heritageIds = heritage?.results.filter((g) => g.items.includes(a)).map((g) => g.entry.id)
+      attrHits.push({ item: a, reasons, background, heritageIds, year })
+    }
   }
   // 不作变体的相关词：确保目标景点出现在结果里（例如“伊瓜苏瀑布”）
-  for (const n of notVariantNotes) {
-    if (q.includes(norm(n.term)) && !attrHits.some((h) => h.item.slug === n.target)) {
-      const a = attractionBySlug[n.target]
-      if (a && !['台北故宫', '沈阳故宫', '黄山市'].includes(n.term)) attrHits.push({ item: a, reasons: ['相关词（范围不同）'] })
-    }
+  for (const slug of new Set(scopes.flatMap((n) => n.targets))) {
+    const a = attractionBySlug[slug]
+    if (a && !heritage && !attrHits.some((h) => h.item === a)) attrHits.push({ item: a, reasons: ['相关词（范围不同）'] })
   }
 
   const destHits: DestinationHit[] = []
@@ -94,13 +155,15 @@ export function search(raw: string): SearchResult {
 
   // 排序：变体映射/名称命中在前，正文提及在后
   const rank = (r: string[]) => (r.includes('变体映射') || r.includes('名称') || r.includes('别名') ? 0 : r.some((x) => x.includes('正文')) ? 2 : 1)
-  attrHits.sort((a, b) => rank(a.reasons) - rank(b.reasons))
+  const namedSlugs = new Set(named.map(({ item }) => item.slug))
+  attrHits.sort((a, b) => Number(namedSlugs.has(b.item.slug)) - Number(namedSlugs.has(a.item.slug)) || rank(a.reasons) - rank(b.reasons))
   destHits.sort((a, b) => rank(a.reasons) - rank(b.reasons))
 
   return {
     query,
     mappings,
-    notes: Array.from(new Set(dedupNotes)),
+    notes,
+    areas,
     destinations: destHits,
     attractions: attrHits,
     total: destHits.length + attrHits.length,

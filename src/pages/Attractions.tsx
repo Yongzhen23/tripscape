@@ -1,46 +1,52 @@
-import { useSearchParams } from 'react-router-dom'
-import { RotateCcw, SearchX } from 'lucide-react'
-import { attractions } from '../data/attractions'
+import { BookOpen, SearchX } from 'lucide-react'
+import { attractions, continentOf } from '../data/attractions'
 import { landscapeGroupOf, landscapeGroups, travelThemes } from '../data/vocabulary'
 import type { Attraction } from '../data/types'
 import { AttractionCard } from '../components/Cards'
 import { EmptyState, PageHeader } from '../components/ui'
-import { LoadMore, SortSelect } from '../components/ListControls'
-import { destinationBySlug, continents } from '../data/destinations'
-import { useDocumentTitle } from '../lib/nav'
+import { BrowseFilters, LoadMore } from '../components/ListControls'
+import { continents } from '../data/destinations'
+import { useDocumentTitle, usePageQuery } from '../lib/nav'
+import { visitFields, visitInfo } from '../lib/attractionInfo'
 
 const countries = Array.from(new Set(attractions.map((a) => a.country))).sort((a, b) => a.localeCompare(b, 'zh-CN'))
 const PAGE = 18
-const continentOf = (a: Attraction) => (a.destination ? destinationBySlug[a.destination]?.continent : undefined)
+const guideFilters = visitFields.filter((f) => f.value !== 'story')
 const SORTS = [
-  { value: '', label: '默认（小组整理优先）' },
+  { value: '', label: '默认排序' },
   { value: 'name', label: '名称' },
-  { value: 'heritage', label: '世界遗产优先' },
+  { value: 'heritage', label: '世界遗产关联优先' },
   { value: 'city', label: '按所在城市' },
 ]
 
 /** 景点是否属于某个景观类型（主类或子类）；一处景点可有多个景观类型 */
 const inType = (a: Attraction, term: string) => !term || a.landscapeTypes.some((t) => t === term || landscapeGroupOf(t)?.name === term)
 
-/** P3 浏览景点：主分类 = 景观类型（标记表层级），辅助筛选 = 旅行主题、国家/地区；两个维度严格分开 */
+/** P3：按景观类型分层浏览，旅行主题和地理归属作为辅助筛选。 */
 export default function Attractions() {
   useDocumentTitle('浏览景点')
-  const [params, setParams] = useSearchParams()
+  const { params, update: patchQuery, reset } = usePageQuery()
   const type = params.get('type') ?? ''
   const theme = params.get('theme') ?? ''
   const country = params.get('country') ?? ''
   const continent = params.get('continent') ?? ''
   const sort = params.get('sort') ?? ''
+  const requested = params.get('info')?.split(',') ?? []
+  const selected = visitFields.filter((f) => requested.includes(f.value)).map((f) => f.value)
+  const reading = selected.includes('story')
+  const toggleInfo = (v: string) => {
+    const fields = selected.some((field) => field === v) ? selected.filter((field) => field !== v) : [...selected, v]
+    patchQuery({ info: fields.join(','), ...(v === 'story' ? {} : { n: null }) })
+  }
   const shown = Math.max(PAGE, Number(params.get('n')) || PAGE)
   const group = type ? landscapeGroupOf(type) : undefined
-  const update = (patch: Record<string, string>) => {
-    const next = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k)
-    if (!('n' in patch)) next.delete('n')
-    setParams(next, { replace: true })
-  }
-  const byAux = (a: Attraction) => (!theme || a.themes.includes(theme as never)) && (!country || a.country === country) && (!continent || continentOf(a) === continent)
-  const filtered = attractions.filter((a) => inType(a, type) && byAux(a))
+  const update = (filters: Record<string, string>) => patchQuery({ n: null, ...filters })
+  const byTheme = (a: Attraction) => !theme || a.themes.some((t) => t === theme)
+  const byRegion = (a: Attraction) => (!country || a.country === country) && (!continent || continentOf(a) === continent)
+  const withInfo = attractions.filter((a) => selected.every((field) => visitInfo(a)[field]))
+  const byAux = withInfo.filter((a) => byTheme(a) && byRegion(a))
+  const countType = (name: string) => byAux.filter((a) => inType(a, name)).length
+  const filtered = byAux.filter((a) => inType(a, type))
   const list =
     sort === 'name'
       ? [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'))
@@ -49,120 +55,80 @@ export default function Attractions() {
         : sort === 'city'
           ? [...filtered].sort((a, b) => (a.destination ?? '~').localeCompare(b.destination ?? '~'))
           : filtered
-  const any = type || theme || country || continent || sort
+  const byType = withInfo.filter((a) => inType(a, type))
+  const regionOptions = countries.filter((c) => !continent || attractions.some((a) => a.country === c && continentOf(a) === continent))
 
   return (
     <div className="container-page">
-      <PageHeader eyebrow="P3 · Sights" title="浏览景点" en="Sights by landscape" lead={`按景观类型浏览已收录的 ${attractions.length} 处景点，再用旅行主题、大洲或国家/地区缩小范围。景观类型说明主要观赏对象，旅行主题是兴趣偏好，两者分开筛选。`} />
-
-      {/* P3-B1 景观类型分类与辅助筛选栏 */}
-      <section data-block="P3-B1" aria-label="分类与筛选" className="card overflow-hidden">
-        <div className="p-4 md:p-5">
-          <h2 id="f-type" className="t-label">
-            景观类型 <span className="font-normal text-ink-3">· 主分类</span>
-          </h2>
-          <div role="group" aria-labelledby="f-type" className="mt-2.5 flex flex-wrap gap-2">
-            <button type="button" className="chip" aria-pressed={!type} onClick={() => update({ type: '' })}>
-              全部
-              <span className="chip-count">{attractions.filter(byAux).length}</span>
+      <PageHeader title="浏览景点" lead="打开「景点解读」，边看照片边读故事。想安排一天的行程？在「更多筛选」里选出有开放时间、游览时长和费用说明的景点。" />
+      <section data-block="P3-B1" aria-label="分类与筛选">
+        <BrowseFilters
+          primary={{
+            title: '景观类型', value: group?.name ?? type,
+            options: [
+              { value: '', label: '全部' },
+              ...landscapeGroups.map(({ name }) => ({ value: name, label: name, count: countType(name) })),
+            ],
+            onChange: (v) => update({ type: v }),
+          }}
+          secondary={[
+            {
+              title: '旅行主题', value: theme, onChange: (v) => update({ theme: v }),
+              options: travelThemes.map((t) => ({ label: t, value: t, count: byType.filter((a) => byRegion(a) && a.themes.includes(t)).length })),
+            },
+            {
+              title: '大洲', value: continent, onChange: (v) => update({ continent: v, country: '' }),
+              options: continents.map((c) => ({ label: c, value: c, count: byType.filter((a) => byTheme(a) && continentOf(a) === c).length })),
+            },
+            {
+              title: '国家/地区', value: country, onChange: (v) => update({ country: v }),
+              options: regionOptions.map((c) => ({ label: c, value: c, count: byType.filter((a) => byTheme(a) && a.country === c && (!continent || continentOf(a) === continent)).length })),
+            },
+          ]}
+          checks={{
+            title: '已收录', values: selected,
+            options: guideFilters.map((field) => ({
+              ...field, count: list.filter((a) => visitInfo(a)[field.value]).length,
+            })),
+            toggle: toggleInfo,
+          }}
+          viewControl={
+            <button type="button" className="chip" aria-pressed={reading} onClick={() => toggleInfo('story')}>
+              <BookOpen size={16} aria-hidden="true" />景点解读
             </button>
-            {landscapeGroups.map((g) => (
-              <button key={g.name} type="button" className="chip" aria-pressed={group?.name === g.name} onClick={() => update({ type: group?.name === g.name && type === g.name ? '' : g.name })}>
-                {g.name}
-                {g.extension && <span className="sr-only">（扩展词条）</span>}
-                <span className="chip-count">{attractions.filter((a) => inType(a, g.name) && byAux(a)).length}</span>
-              </button>
-            ))}
-          </div>
+          }
+          sort={{ title: '排序', value: sort, options: SORTS, onChange: (v) => update({ sort: v }) }}
+          total={list.length} unit="处景点" reset={reset}
+        >
           {group && group.children.length > 0 && (
-            <div role="group" aria-label={`${group.name}的子类`} className="mt-3 flex flex-wrap items-center gap-2 rounded-[10px] bg-page p-2.5">
-              <span className="px-1 text-[13px] text-ink-3">{group.parent === '人文景观' ? `人文景观 › ${group.name}` : '自然景观'} ›</span>
-              <button type="button" className="chip !min-h-8 !text-[13px]" aria-pressed={type === group.name} onClick={() => update({ type: group.name })}>
-                全部{group.name}
-              </button>
-              {group.children.map((c) => {
-                const n = attractions.filter((a) => inType(a, c) && byAux(a)).length
+            <div role="group" aria-label={`${group.name}的子类`} className="flex flex-wrap items-center gap-2 border-t border-line bg-page/70 p-4 md:px-5">
+              <span className="mr-2 text-sm font-semibold">{group.name}细分</span>
+              {[group.name, ...group.children].map((c) => {
+                const n = countType(c)
                 return (
-                  <button key={c} type="button" className="chip !min-h-8 !text-[13px]" aria-pressed={type === c} disabled={!n && type !== c} onClick={() => update({ type: type === c ? group.name : c })} title={!n ? '暂无已收录景点' : undefined}>
-                    {c}
-                    <span className="chip-count">{n}</span>
+                  <button key={c} type="button" className="chip" aria-pressed={type === c} disabled={!n && type !== c} onClick={() => update({ type: type === c ? group.name : c })}>
+                    {c === group.name ? '全部' : c}<span className="chip-count">{n}</span>
                   </button>
                 )
               })}
             </div>
           )}
-        </div>
-        <div className="grid gap-4 border-t border-line bg-page/60 p-4 md:grid-cols-[1fr_240px] md:p-5">
-          <div>
-            <h2 id="f-theme" className="t-label">
-              旅行主题 <span className="font-normal text-ink-3">· 辅助筛选</span>
-            </h2>
-            <div role="group" aria-labelledby="f-theme" className="mt-2.5 flex flex-wrap gap-2">
-              <button type="button" className="chip !min-h-8 !text-[13px]" aria-pressed={!theme} onClick={() => update({ theme: '' })}>
-                全部
-              </button>
-              {travelThemes.map((t) => {
-                const n = attractions.filter((a) => inType(a, type) && a.themes.includes(t) && (!country || a.country === country)).length
-                return (
-                  <button key={t} type="button" className="chip !min-h-8 !text-[13px]" aria-pressed={theme === t} disabled={!n && theme !== t} onClick={() => update({ theme: theme === t ? '' : t })}>
-                    {t}
-                    <span className="chip-count">{n}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-          <div>
-            <label htmlFor="f-country" className="text-[14px] font-semibold">
-              国家/地区 <span className="font-normal text-ink-3">· 辅助筛选</span>
-            </label>
-            <select aria-label="大洲" value={continent} onChange={(e) => update({ continent: e.target.value, country: '' })} className="field mt-2.5 !h-10 !text-[14px]">
-              <option value="">全部大洲</option>
-              {continents.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-            <select id="f-country" value={country} onChange={(e) => update({ country: e.target.value })} className="field mt-2 !h-10 !text-[14px]">
-              <option value="">全部国家/地区</option>
-              {countries.filter((c) => !continent || attractions.some((a) => a.country === c && continentOf(a) === continent)).map((c) => (
-                <option key={c} value={c}>
-                  {c}（{attractions.filter((a) => a.country === c).length}）
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3 md:px-5">
-          <p className="text-[14px] text-ink-2" aria-live="polite">
-            共 <strong className="text-ink tabular-nums">{list.length}</strong> / {attractions.length} 个景点
-          </p>
-          <div className="flex items-center gap-2">
-            <SortSelect value={sort} options={SORTS} onChange={(v) => update({ sort: v })} />
-            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setParams({}, { replace: true })} disabled={!any}>
-              <RotateCcw size={15} aria-hidden="true" />
-              重置
-            </button>
-          </div>
-        </div>
+        </BrowseFilters>
       </section>
-
-      {/* P3-B2 景点图文卡片网格区（三列） */}
-      <section data-block="P3-B2" aria-label="景点列表" className="mt-6">
+      <section data-block="P3-B2" aria-label="景点列表" className="mt-4">
         {list.length ? (
           <>
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {list.slice(0, shown).map((a) => (
                 <li key={a.slug}>
-                  <AttractionCard a={a} />
+                  <AttractionCard a={a} quickGuide reading={reading} featured={selected} />
                 </li>
               ))}
             </ul>
             <LoadMore shown={Math.min(shown, list.length)} total={list.length} onMore={() => update({ n: String(shown + PAGE) })} unit="处景点" />
           </>
         ) : (
-          <EmptyState icon={<SearchX size={22} aria-hidden="true" />} title="没有符合当前条件的景点" actions={<button type="button" className="btn btn-secondary" onClick={() => setParams({}, { replace: true })}>重置</button>}>
+          <EmptyState icon={<SearchX size={22} aria-hidden="true" />} title="没有符合当前条件的景点" actions={<button type="button" className="btn btn-secondary" onClick={reset}>重置</button>}>
             试试放宽旅行主题或国家/地区。
           </EmptyState>
         )}

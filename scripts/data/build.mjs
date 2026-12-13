@@ -1,13 +1,13 @@
 // npm run data:build —— 读取 scripts/data/.cache/raw.json（由 data:fetch 生成），输出：
 //   src/data/generated/cities.json、attractions.json、meta.json
 //   public/images/gen/*.webp（Commons 图片，宽 1120 / 640，webp）
-//   docs/DATA_REPORT.md（数量与字段覆盖率）
+//   核心数据拆分后由 report.mjs 统计网站实际合并的景点字段，并生成 docs/DATA_REPORT.md。
 // 纯离线转换，不发网络请求。
 import path from 'node:path'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile, readdir, stat, unlink } from 'node:fs/promises'
+import { mkdir, readFile, readdir, stat, unlink } from 'node:fs/promises'
 import sharp from 'sharp'
-import { ROOT, CACHE_DIR, readJSON, writeJSON, slugify, cachePath } from './lib.mjs'
+import { ROOT, CACHE_DIR, readJSON, writeJSON, slugify, cachePath, cov } from './lib.mjs'
 import { LANDSCAPE_RULES, LANDSCAPE_GROUP, THEME_RULES } from './taxonomy.mjs'
 import { claimValues } from './claims.mjs'
 import { detectCurrency, parseAmounts, makeConverter, median, COUNTRY_CURRENCY } from './pricing.mjs'
@@ -493,11 +493,6 @@ let imgBytes = 0
 for (const f of usedImages) if (existsSync(path.join(IMG_DIR, f))) imgBytes += (await stat(path.join(IMG_DIR, f))).size
 
 // ---------- 覆盖率 ----------
-const pct = (n, d) => (d ? `${((n / d) * 100).toFixed(0)}%` : '—')
-const cov = (list, fn) => {
-  const n = list.filter(fn).length
-  return { n, total: list.length, pct: pct(n, list.length) }
-}
 const coverage = {
   cities: {
     中文名称: cov(cities, (c) => c.nameLang === 'zh'),
@@ -526,26 +521,10 @@ const coverage = {
     住宿点_OSM: cov(cities, (c) => c.practical?.lodging?.items.length),
     签证入境: cov(cities, () => false),
   },
-  attractions: {
-    中文名称: cov(attractions, (a) => a.nameLang === 'zh'),
-    坐标: cov(attractions, (a) => a.coord),
-    国家地区: cov(attractions, (a) => a.country),
-    所属城市目的地: cov(attractions, (a) => a.city),
-    景观类型: cov(attractions, (a) => a.landscapeTypes.length),
-    旅行主题: cov(attractions, (a) => a.themes.length),
-    世界遗产: cov(attractions, (a) => a.worldHeritage),
-    官方网站: cov(attractions, (a) => a.website),
-    简介_任意语言: cov(attractions, (a) => a.summary),
-    简介_中文: cov(attractions, (a) => a.summary?.lang === 'zh'),
-    图片_许可合规: cov(attractions, (a) => a.image),
-    开放时间与门票: cov(attractions, () => false),
-  },
 }
 const byContinent = {}
 for (const c of cities) byContinent[c.continent] = (byContinent[c.continent] || 0) + 1
 const extTerms = [...new Set(LANDSCAPE_RULES.filter((r) => r.ext).map((r) => r.term))]
-const landscapeCounts = {}
-for (const a of attractions) for (const t of a.landscapeTypes) landscapeCounts[t] = (landscapeCounts[t] || 0) + 1
 
 const meta = {
   retrievedAt,
@@ -564,7 +543,6 @@ const meta = {
   },
   missing: [
     '签证/入境要求（未找到可靠的开放数据源）',
-    '景点开放时间与门票价格（无可靠开放来源，详情页链接官方入口）',
     '“经济 / 舒适 / 高端”每人每天总预算：没有找到许可允许再发布的开放旅行花费数据集；不以假设数字冒充。站内只提供 ① World Bank 价格水平比 × 公开公式的单一估算区间、② Wikivoyage 原文给出的住宿/餐饮分档价格（换算为人民币）',
     'OSM 住宿点价格（OpenStreetMap 不收录价格）',
   ],
@@ -578,75 +556,4 @@ await writeJSON(path.join(OUT, 'cities.json'), cities)
 await writeJSON(path.join(OUT, 'attractions.json'), attractions)
 await writeJSON(path.join(OUT, 'meta.json'), meta)
 
-// ---------- DATA_REPORT.md ----------
-const table = (obj) =>
-  ['| 字段 | 覆盖 | 比例 |', '|---|---|---|', ...Object.entries(obj).map(([k, v]) => `| ${k.replace(/_/g, '（').replace(/（(.+)$/, '（$1）')} | ${v.n} / ${v.total} | ${v.pct} |`)].join('\n')
-const report = `# 数据报告（自动生成）
-
-> 由 \`npm run data:build\` 生成于 ${meta.generatedAt.slice(0, 10)}；数据检索日期 ${retrievedAt}。请勿手工编辑，重跑脚本会覆盖。
-
-## 数量
-
-- 城市目的地：**${cities.length}** 个（${Object.entries(byContinent)
-  .map(([k, v]) => `${k} ${v}`)
-  .join('、')}）
-- 景点：**${attractions.length}** 处（其中小组原有景点 ${attractions.filter((a) => a.group).length} 处；挂到城市目的地的 ${attractions.filter((a) => a.city).length} 处）
-- 小组整理内容（group-authored）：5 个目的地、15 处景点，与爬取数据合并时小组内容优先显示
-- 本地图片：${usedImages.size / 2} 张 × 2 个尺寸，共 ${meta.counts.imagesMB} MB（public/images/gen/）
-
-## 城市字段覆盖率
-
-${table(coverage.cities)}
-
-## 景点字段覆盖率
-
-${table(coverage.attractions)}
-
-## 景观类型分布
-
-${Object.entries(landscapeCounts)
-  .sort((a, b) => b[1] - a[1])
-  .map(([k, v]) => `- ${k}${extTerms.includes(k) ? '（扩展词条）' : ''}：${v}`)
-  .join('\n')}
-- 只能确定为“旅游景点”、未映射景观类型：${attractions.filter((a) => !a.landscapeTypes.length).length}
-
-## 推导规则
-
-- **景点收录**：${meta.rules.selection}
-- **适宜月份**：${meta.rules.climate}。热带或全年炎热/多雨的城市可能没有任何月份满足规则，页面如实显示。
-- **参考费用（估算）**：${meta.rules.cost}。
-- **旅行主题**：${THEME_RULES.map((r) => `${r.theme}——${r.why}`).join('；')}。小组原有 5 个目的地仍使用小组素材里的主题依据。
-- **景观类型扩展词条**（对标记表的扩展）：${extTerms.join('、')}。
-
-## 实用信息（补充 1）
-
-- Wikivoyage 条目解析：${cities.filter((c) => c.practical?.voyagePages.length).length} 个城市有 Wikivoyage 条目（中文 ${cities.filter((c) => c.practical?.voyagePages.some((p) => p.lang === 'zh')).length}、英文 ${cities.filter((c) => c.practical?.voyagePages.some((p) => p.lang === 'en')).length}）。章节映射：Get in/抵达 → 抵达方式；Get around/周游 → 市内交通；Sleep/住宿 → 住宿分档；Eat/饮食 → 餐饮分档；Buy/购物。只摘录原文句子（保留原语言），不翻译、不改写。
-- **${PRICE_RULE}**
-- 大城市的英文 Wikivoyage 常把具体住宿/餐饮条目放在分区子页面，主条目只有概述，因此“可换算价格”覆盖率低于“有章节”覆盖率；未覆盖的城市页面显示“未收录”。
-- OSM 住宿点：城市中心半径 2500 米内 tourism=hotel / guest_house / hostel 且有名称的要素，每城最多 16 个（酒店 10、民宿 3、青旅 3 的限额后按优先级补足）。Overpass 公共实例不稳定，查询失败的城市不缓存，重跑 \`npm run data:fetch:practical\` 可增量补齐。
-- 机场与火车站：Wikidata（CC0）。
-
-## 未能获取的字段
-
-${meta.missing.map((m) => `- ${m}`).join('\n')}
-${rejectedImages.length ? `- 因许可不在 CC0 / CC BY / CC BY-SA / 公有领域范围内而未使用的图片：${rejectedImages.map((r) => `${r.name}（${r.license}）`).join('、')}` : ''}
-
-## 来源与许可
-
-| 来源 | 用途 | 许可 |
-|---|---|---|
-| Wikidata | 坐标、国家、人口、官网、别名、类型、世界遗产、图片文件名 | CC0 1.0 |
-| 维基百科（中文优先，其次英文） | 城市与景点简介摘要 | CC BY-SA 4.0（署名并链接原文） |
-| 维基导游 Wikivoyage | 城市旅行指南摘要 | CC BY-SA 4.0 |
-| Wikimedia Commons | 图片（每张单独记录作者与许可） | CC0 / CC BY / CC BY-SA / 公有领域 |
-| Open-Meteo Historical Weather API（ERA5） | 月均气温、月降水 → 适宜月份 | CC BY 4.0 |
-| World Bank Open Data（PA.NUS.PPP ÷ PA.NUS.FCRF） | 价格水平比 → 花费水平、参考费用估算 | CC BY 4.0 |
-| World Bank Open Data（PA.NUS.FCRF） | 官方汇率 → Wikivoyage 原文价格换算人民币 | CC BY 4.0 |
-| 维基导游 Wikivoyage（章节与 listing） | 抵达方式、市内交通、住宿/餐饮分档与原文价格、购物 | CC BY-SA 4.0（署名并链接原文段落） |
-| OpenStreetMap（Overpass API） | 城市中心附近住宿点名称、类型、星级、网站 | ODbL 1.0（© OpenStreetMap contributors） |
-| Wikidata（P931 / P238 / 铁路车站） | 机场（IATA）与主要火车站 | CC0 1.0 |
-
-检索日期：基础数据 ${retrievedAt}；实用信息 ${prac?.retrievedAt ?? '—'}（均为运行机器本地日期，Asia/Shanghai）。
-`
-await writeFile(path.join(ROOT, 'docs/DATA_REPORT.md'), report)
 console.log(`城市 ${cities.length}，景点 ${attractions.length}，图片 ${meta.counts.imagesMB} MB，许可不符的图片 ${rejectedImages.length}`)

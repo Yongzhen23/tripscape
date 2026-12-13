@@ -1,4 +1,4 @@
-// AI 提供商适配层：AI_PROVIDER = gemini（默认，Google 免费层）| workers-ai | anthropic
+// AI 提供商适配层：AI_PROVIDER = deepseek（默认）| gemini | workers-ai | anthropic
 // 每个提供商把同一份 system + user（检索上下文）转成各自的请求，统一返回 { ok, text, truncated, usage }。
 // 只用 Web 标准 API，可在 Cloudflare Pages Functions 与 Node（Vite 中间件）中运行。
 
@@ -7,6 +7,8 @@ export interface WorkersAIBinding {
 }
 export interface ProviderEnv {
   AI_PROVIDER?: string
+  DEEPSEEK_API_KEY?: string
+  DEEPSEEK_MODEL?: string
   /** Cloudflare Workers AI 绑定（wrangler.toml: [ai] binding = "AI"） */
   AI?: WorkersAIBinding
   WORKERS_AI_MODEL?: string
@@ -23,8 +25,9 @@ export interface GenerateInput {
 }
 export type GenerateResult = { ok: true; text: string; truncated: boolean; usage?: unknown } | { ok: false; message: string }
 export interface Provider {
-  id: 'workers-ai' | 'gemini' | 'anthropic'
+  id: 'deepseek' | 'workers-ai' | 'gemini' | 'anthropic'
   model: string
+  maxTokens?: number
   configured: boolean
   /** 未配置时缺少的东西（中文，用于提示） */
   missing: string
@@ -47,11 +50,61 @@ export const WORKERS_AI_CANDIDATES = ['@cf/google/gemma-4-26b-a4b-it', '@cf/open
  */
 export const GEMINI_DEFAULT_MODEL = 'gemini-3.5-flash-lite'
 export const GEMINI_FALLBACK_DEFAULT = 'gemini-3.7-flash'
+export const DEEPSEEK_DEFAULT_MODEL = 'deepseek-flash'
 export const ANTHROPIC_DEFAULT_MODEL = 'claude-haiku-5-5'
 const ANTHROPIC_VERSION = '2026-10-21'
 const TIMEOUT_MS = 30_000
 
 const fail = (message: string): GenerateResult => ({ ok: false, message })
+
+// ---------------- DeepSeek（Chat Completions） ----------------
+function deepseek(env: ProviderEnv): Provider {
+  const key = env.DEEPSEEK_API_KEY?.trim()
+  const model = env.DEEPSEEK_MODEL?.trim() || DEEPSEEK_DEFAULT_MODEL
+  return {
+    id: 'deepseek',
+    model,
+    // 思考和最终回答共用输出额度，避免正文和引用被截断。
+    maxTokens: 2048,
+    configured: !!key,
+    missing: ' DEEPSEEK_API_KEY 密钥',
+    async generate({ system, user, maxTokens }) {
+      try {
+        const res = await fetch('https://api.deepseek.com/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+            thinking: { type: 'enabled' },
+            reasoning_effort: 'low',
+            max_tokens: maxTokens,
+          }),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        })
+        if (!res.ok) {
+          console.error('DeepSeek API error', model, res.status)
+          if (res.status === 401 || res.status === 403) return fail('AI 密钥无效（请站点管理员检查配置）')
+          if (res.status === 402) return fail('AI 服务余额不足，请联系站点管理员')
+          if (res.status === 429 || res.status === 503) return fail('AI 服务繁忙，请稍后再试')
+          return fail('AI 服务暂时不可用')
+        }
+        const data = (await res.json()) as {
+          choices?: { message?: { content?: string | null }; finish_reason?: string }[]
+          usage?: unknown
+        }
+        const choice = data.choices?.[0]
+        if (choice?.finish_reason === 'content_filter') return fail('这个问题暂时无法回答，请换个问法')
+        if (choice?.finish_reason === 'insufficient_system_resource' || choice?.finish_reason === 'aborted') return fail('AI 服务繁忙，请稍后再试')
+        const text = choice?.message?.content
+        if (typeof text !== 'string' || !text.trim()) return fail('AI 没有返回内容，请换个问法')
+        return { ok: true, text, truncated: choice?.finish_reason === 'length', usage: data.usage }
+      } catch {
+        return fail('AI 服务暂时不可用，请稍后再试')
+      }
+    },
+  }
+}
 
 // ---------------- Workers AI ----------------
 /** 从 Workers AI 各种返回格式里取出文本（传统 {response}、OpenAI chat 兼容 {choices}、Responses API {output}） */
@@ -213,10 +266,11 @@ function anthropic(env: ProviderEnv): Provider {
 }
 
 export function resolveProvider(env: ProviderEnv): Provider {
-  const id = (env.AI_PROVIDER || 'gemini').trim().toLowerCase()
+  const id = env.AI_PROVIDER?.trim().toLowerCase()
+  if (id === 'gemini') return gemini(env)
   if (id === 'workers-ai') return workersAI(env)
   if (id === 'anthropic') return anthropic(env)
-  return gemini(env)
+  return deepseek(env)
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

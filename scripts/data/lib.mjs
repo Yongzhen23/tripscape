@@ -52,6 +52,14 @@ export function cachePath(url, { kind = 'json', method = 'GET', body, headers = 
 
 export const stats = { network: 0, cached: 0, failed: 0, retries: 0 }
 
+export function cov(list, fn) {
+  const n = list.filter(fn).length
+  const percent = 100 * n / list.length
+  // 301/302 显示 99.7%，避免四舍五入成全部覆盖。
+  const digits = (n > 0 && percent < 0.5) || (n < list.length && percent >= 99.5) ? 1 : 0
+  return { n, total: list.length, pct: list.length ? `${percent.toFixed(digits)}%` : '—' }
+}
+
 /**
  * 带缓存的 fetch。kind: 'json' | 'text' | 'buffer'。
  * 缓存键 = URL + body 的 sha1；命中缓存时不发请求（可增量重跑）。

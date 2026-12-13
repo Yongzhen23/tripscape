@@ -1,5 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { GitCompareArrows, X } from 'lucide-react'
+import { ChevronUp, GitCompareArrows, X } from 'lucide-react'
 import { destinationBySlug } from '../data/destinations'
 import { clearCompare, COMPARE_MAX, removeFromCompare, useCompare } from '../lib/store'
 import { useFromState } from '../lib/nav'
@@ -8,10 +9,11 @@ import { useFromState } from '../lib/nav'
 export function CompareBar() {
   const list = useCompare()
   const from = useFromState()
+  const [expanded, setExpanded] = useState(false)
   if (!list.length) return null
   return (
     <aside data-block="G3" aria-label="对比栏" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/97 shadow-[0_-8px_24px_-12px_rgb(22_42_36/0.18)] backdrop-blur-sm" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-      <div className="container-page flex items-center gap-3 py-2.5 md:gap-4 md:py-3">
+      <div className="container-page flex flex-wrap items-center gap-2 py-2.5 sm:flex-nowrap md:gap-4 md:py-3">
         <div className="hidden shrink-0 items-center gap-2 text-[14px] font-semibold sm:flex">
           <GitCompareArrows size={18} aria-hidden="true" className="text-brand" />
           对比栏
@@ -19,14 +21,20 @@ export function CompareBar() {
             {list.length}/{COMPARE_MAX}
           </span>
         </div>
-        <ul className="scrollbar-none flex min-w-0 flex-1 items-center gap-2 overflow-x-auto">
+        <button type="button" aria-expanded={expanded} aria-controls="compare-items" onClick={() => setExpanded(!expanded)}
+          className="flex min-h-11 flex-1 items-center gap-2 text-sm font-semibold text-brand sm:hidden">
+          <GitCompareArrows size={17} aria-hidden="true" />
+          已选 {list.length}/{COMPARE_MAX}
+          <ChevronUp size={16} className={expanded ? 'rotate-180' : ''} aria-hidden="true" />
+        </button>
+        <ul id="compare-items" className={`scrollbar-none min-w-0 items-center gap-2 max-sm:order-first max-sm:w-full max-sm:flex-wrap sm:flex sm:flex-1 sm:overflow-x-auto ${expanded ? 'flex' : 'hidden'}`}>
           {list.map((slug) => {
             const d = destinationBySlug[slug]
             if (!d) return null
             return (
-              <li key={slug} className="flex h-9 shrink-0 items-center gap-1 rounded-full border border-line-strong bg-page pr-1 pl-3 text-[14px]">
+              <li key={slug} className="flex h-11 shrink-0 items-center rounded-full border border-line-strong bg-page pl-3 text-sm">
                 {d.name}
-                <button type="button" onClick={() => removeFromCompare(slug)} className="grid size-7 place-items-center rounded-full text-ink-3 hover:bg-mint hover:text-ink" aria-label={`从对比栏移除${d.name}`}>
+                <button type="button" onClick={() => removeFromCompare(slug)} className="grid size-10 place-items-center rounded-full text-ink-3 hover:bg-mint hover:text-ink focus-visible:-outline-offset-4" aria-label={`从对比栏移除${d.name}`}>
                   <X size={15} aria-hidden="true" />
                 </button>
               </li>

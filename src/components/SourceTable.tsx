@@ -10,7 +10,7 @@ export function SourceTable({ ids, page, extra }: { ids: { id: string; role: str
   const accessed = Array.from(new Set(ids.map((x) => sources[x.id].accessed)))
   return (
     <div>
-      <div className="overflow-x-auto rounded-[3px] border border-line bg-surface">
+      <div className="card overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
           <caption className="sr-only">本页使用的素材及其来源、更新时间和使用许可</caption>
           <thead className="bg-paper-2 text-[13px] text-brand-900">
@@ -57,10 +57,10 @@ export function SourceTable({ ids, page, extra }: { ids: { id: string; role: str
         </table>
       </div>
       <p className="meta mt-2.5">
-        “更新时间”取自来源页标注的更新日期；以上来源均未标注，因此写作“来源未标注”。小组查阅日期为 {accessed.join('、')}，不作为更新时间使用。开放时间、票价、交通安排等容易变化的信息请以官方页面为准。
+        更新时间取自来源页或条目修订记录。查阅日期：{accessed.join('、')}。开放时间、票价和交通安排请以出行当日官方公告为准。
       </p>
       {extra}
-      <div className="mt-5 flex flex-col gap-3 rounded-[3px] bg-page p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="card mt-5 flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[14px] text-ink-2">发现信息有误，或与官方页面不一致？</p>
         <button type="button" onClick={() => openFeedback(page)} className="btn btn-secondary shrink-0">
           <MessageSquareText size={16} aria-hidden="true" />

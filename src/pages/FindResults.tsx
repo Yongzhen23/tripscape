@@ -1,13 +1,13 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, CircleDashed, CircleMinus, MessageSquareText, Pencil, SearchX } from 'lucide-react'
+import { ChevronDown, CircleCheck, CircleDashed, CircleMinus, MessageSquareText, Pencil, SearchX } from 'lucide-react'
 import { findStore, openFeedback } from '../lib/store'
 import { evidenceText, recommend, type Reason } from '../lib/recommend'
 import { sources } from '../data/sources'
 import { DestinationCover } from '../components/DestinationCover'
 import { CompareButton, FavoriteButton } from '../components/Actions'
 import { EmptyState, PageHeader, ThemeTags } from '../components/ui'
-import { useDocumentTitle, useFromState } from '../lib/nav'
+import { LoadMore } from '../components/ListControls'
+import { useDocumentTitle, useFromState, usePageQuery } from '../lib/nav'
 
 function ReasonRow({ r }: { r: Reason }) {
   const icon =
@@ -42,17 +42,41 @@ function ReasonRow({ r }: { r: Reason }) {
   )
 }
 
+function RecommendationBasis({ reasons }: { reasons: Reason[] }) {
+  if (!reasons.length) return null
+  const counts = { hit: 0, miss: 0, 'missing-data': 0 }
+  for (const r of reasons) if (!r.supplementary) counts[r.status]++
+  const summary = [
+    counts.hit && `${counts.hit} 项符合`,
+    counts.miss && `${counts.miss} 项不符合`,
+    counts['missing-data'] && `${counts['missing-data']} 项资料不足`,
+  ].filter(Boolean).join(' · ')
+  return (
+    <details className="group relative z-10 col-span-full border-t border-line px-5 md:px-6">
+      <summary className="flex min-h-14 items-center gap-3 py-2 text-sm">
+        <span className="shrink-0 font-semibold text-brand">推荐依据</span>
+        <span>{summary}</span>
+        <ChevronDown size={17} aria-hidden="true" className="ml-auto shrink-0 text-brand group-open:rotate-180" />
+      </summary>
+      <ul className="mb-4 divide-y divide-line rounded-md bg-page px-4 py-1">
+        {reasons.map((r, i) => <ReasonRow key={i} r={r} />)}
+      </ul>
+    </details>
+  )
+}
+
 /** P1.1 推荐结果 */
 export default function FindResults() {
   useDocumentTitle('推荐结果')
   const { submitted } = findStore.use()
   const from = useFromState()
-  const [visible, setVisible] = useState(10)
+  const { params, update } = usePageQuery()
+  const visible = Math.max(10, Number(params.get('n')) || 10)
 
   if (!submitted)
     return (
       <div className="container-page">
-        <PageHeader eyebrow="P1.1 · Results" title="推荐结果" en="Suggestions" />
+        <PageHeader title="推荐结果" />
         <EmptyState title="还没有提交旅行条件" actions={<Link to="/find" className="btn btn-primary">去填写条件</Link>}>
           推荐结果根据“帮我找目的地”页面填写的条件生成。
         </EmptyState>
@@ -61,10 +85,10 @@ export default function FindResults() {
 
   const { candidates, noMatch, uncoveredThemes } = recommend(submitted)
   const chips = [
-    submitted.budget ? `旅行预算 ${submitted.budget} 元/人` : '旅行预算 未填',
-    submitted.days ? `旅行天数 ${submitted.days === '15' ? '15 天及以上' : `${submitted.days} 天`}` : '旅行天数 未定',
-    submitted.month ? `出行月份 ${submitted.month}月` : '出行月份 未定',
-  ]
+    submitted.budget && `旅行预算 ${submitted.budget} 元/人`,
+    submitted.days && `旅行天数 ${submitted.days === '15' ? '15 天及以上' : `${submitted.days} 天`}`,
+    submitted.month && `出行月份 ${submitted.month} 月`,
+  ].filter(Boolean)
   const full = candidates.filter((c) => c.level === 'full').length
 
   return (
@@ -76,30 +100,22 @@ export default function FindResults() {
           lead={
             noMatch
               ? '没有目的地命中所选兴趣标签。'
-              : !submitted.themes.length && !submitted.month && !submitted.budget
-                ? `未设置筛选条件，列出全部 ${candidates.length} 个已收录目的地。`
+              : !submitted.themes.length && !submitted.month && (!submitted.budget || !submitted.days)
+                ? `列出全部 ${candidates.length} 个目的地。填写预算和天数后，可以比较全程参考费用。`
                 : full
-                  ? `${candidates.length} 个候选目的地，其中 ${full} 个符合全部已填条件（资料不足的条件不计入）。`
-                  : `没有目的地符合全部已填条件，下面是部分符合的 ${candidates.length} 个候选。`
+                  ? `${candidates.length} 个候选目的地，其中 ${full} 个符合所有可核对的条件。`
+                  : `没有完全符合的目的地，以下 ${candidates.length} 个按匹配程度排列。`
           }
         />
         <div className="card flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between md:px-5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[14px] font-semibold">已选条件</span>
+            <span className="text-[14px] font-semibold">{chips.length || submitted.themes.length ? '已选条件' : '暂未设置旅行条件'}</span>
             {chips.map((c) => (
               <span key={c} className="rounded-full border border-line-strong px-2.5 py-1 text-[13px] text-ink-2">
                 {c}
               </span>
             ))}
-            {submitted.themes.length ? (
-              submitted.themes.map((t) => (
-                <span key={t} className="tag tag-theme !h-[28px] !text-[13px]">
-                  兴趣标签：{t}
-                </span>
-              ))
-            ) : (
-              <span className="rounded-full border border-line-strong px-2.5 py-1 text-[13px] text-ink-2">兴趣标签 未选</span>
-            )}
+            <ThemeTags themes={submitted.themes} />
           </div>
           <Link to="/find" className="btn btn-secondary shrink-0">
             <Pencil size={16} aria-hidden="true" />
@@ -108,7 +124,7 @@ export default function FindResults() {
         </div>
         {(submitted.budget || submitted.days || submitted.month) && (
           <p className="meta mt-2.5">
-            参考费用为估算值（World Bank 价格水平 × 公开公式），适宜月份依据 Open-Meteo 气候数据按规则推导；推导方法见各目的地详情页。缺少资料的条件标为“资料不足”，资料缺失不等于不符合条件。
+            费用和适宜月份均为估算。展开“推荐依据”可查看匹配情况和资料来源，资料不足的条件不计入评分。
           </p>
         )}
       </section>
@@ -140,14 +156,17 @@ export default function FindResults() {
         ) : (
           <ol className="space-y-4">
             {candidates.slice(0, visible).map((c, idx) => (
-              <li key={c.item.slug} className="card card-link grid overflow-hidden md:grid-cols-[300px_1fr]">
-                <DestinationCover d={c.item} className="aspect-[16/10] md:aspect-auto md:h-full" sizes="(min-width: 768px) 300px, 100vw" />
+              <li key={c.item.slug} className="card card-link grid overflow-hidden md:grid-cols-[32%_minmax(0,1fr)]">
+                <div className="relative">
+                  <DestinationCover d={c.item} className="aspect-[16/10] md:absolute md:inset-0 md:aspect-auto" sizes="(min-width: 768px) 370px, 100vw" />
+                </div>
                 <div className="flex flex-col gap-3 p-5 md:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="meta">
-                        候选 {idx + 1} ·{' '}
-                        {c.level === 'full' ? '命中全部兴趣标签' : c.level === 'partial' ? `部分命中（${c.matched.length}/${submitted.themes.length}）` : '未选兴趣标签'}
+                        候选 {idx + 1}
+                        {c.level === 'full' && <span className="ml-2 font-semibold text-brand">符合全部可核对条件</span>}
+                        {c.level === 'partial' && ' · 有条件未满足'}
                       </p>
                       <h2 className="mt-0.5 font-display text-[26px] leading-tight md:text-[30px]">
                         <Link to={`/destinations/${c.item.slug}`} state={from} className="after:absolute after:inset-0 after:content-['']">
@@ -160,7 +179,7 @@ export default function FindResults() {
                     </div>
                     <ThemeTags themes={c.item.themes.map((t) => t.theme)} />
                   </div>
-                  <p className="text-[15px] text-ink-2">{c.item.summary}</p>
+                  <p className="line-clamp-2 text-[15px] text-ink-2">{c.item.summary}</p>
                   <dl className="grid gap-1 text-[14px] sm:grid-cols-[auto_1fr] sm:gap-x-4">
                     {(c.item.food || c.item.attractions.length > 0) && (
                       <>
@@ -179,13 +198,7 @@ export default function FindResults() {
                         : '尚未收录'}
                     </dd>
                   </dl>
-                  <div className="rounded-[10px] bg-page px-4 py-2">
-                    <h3 className="pt-1.5 t-label">推荐依据</h3>
-                    <ul className="divide-y divide-line">
-                      {c.reasons.length ? c.reasons.map((r, i) => <ReasonRow key={i} r={r} />) : <li className="py-2 text-[14px] text-ink-2">未设置兴趣标签，按已收录目的地列出。</li>}
-                    </ul>
-                  </div>
-                  <div className="relative z-10 flex flex-wrap gap-2 pt-1">
+                  <div className="relative z-10 mt-auto flex flex-wrap gap-2 pt-1 max-sm:[&_.btn]:px-2">
                     <Link to={`/destinations/${c.item.slug}`} state={from} className="btn btn-primary btn-sm">
                       查看详情
                     </Link>
@@ -193,24 +206,18 @@ export default function FindResults() {
                     <FavoriteButton type="destination" id={c.item.slug} name={c.item.name} />
                   </div>
                 </div>
+                <RecommendationBasis reasons={c.reasons} />
               </li>
             ))}
           </ol>
         )}
         {!noMatch && candidates.length > visible && (
-          <div className="mt-6 flex flex-col items-center gap-2">
-            <button type="button" onClick={() => setVisible((v) => v + 10)} className="btn btn-secondary">
-              加载更多
-            </button>
-            <p className="meta">
-              已显示 {visible} / {candidates.length} 个
-            </p>
-          </div>
+          <LoadMore shown={visible} total={candidates.length} onMore={() => update({ n: String(visible + 10) })} unit="个目的地" />
         )}
       </section>
 
       {/* P1.1-B3 独立反馈触发条：与“修改条件”分开 */}
-      <section data-block="P1.1-B3" className="mt-8 flex flex-col gap-3 rounded-[3px] border border-dashed border-line-strong bg-surface/60 p-5 sm:flex-row sm:items-center sm:justify-between">
+      <section data-block="P1.1-B3" className="card mt-8 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="t-h3 !text-[18px]">这次的推荐结果对你有帮助吗？</h2>
           <p className="mt-0.5 text-[14px] text-ink-2">反馈单独记录，不会重置当前结果。要调整条件，请用上方的“修改条件”。</p>

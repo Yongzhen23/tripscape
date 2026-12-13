@@ -1,15 +1,19 @@
-// G4 检索增强：把站内数据集（城市目的地、景点、小组素材）切成文档，用 BM25 关键词检索，
-// 当前页面对象优先，拼成 ≈4k tokens 以内的精简上下文。前端离线回答与服务端 AI 接口共用。
+// G4 检索增强：点名对象优先，其次为当前页面，再用 BM25 关键词检索。
+// 与离线助手共用问题解析，服务端按预算拼装给模型的资料。
 import { destinations } from '../data/destinations'
-import { attractions } from '../data/attractions'
+import { attractionBySlug, attractions } from '../data/attractions'
 import { sources } from '../data/sources'
+import { areaGuide } from '../data/visits'
 import { monthNames } from '../data/vocabulary'
+import { heritageText, historicalBackground, milestoneText, visitInfo } from '../lib/attractionInfo'
+import { asksForSources, fieldGuide, guideTopics, heritageEntries, heritageResults, heritageSources, missingCareInfo, preferredSources, projectSources, questionPlaces, questionSources, storySource } from '../lib/assistantQuery'
 import type { Attraction, Destination, Practical } from '../data/types'
 
 /** 服务端注入完整实用信息（前端核心数据里的 practical 是精简版）；未注入时使用精简版 */
 let practicalLookup: ((slug: string) => Practical | null) | null = null
 export function setPracticalLookup(fn: (slug: string) => Practical | null) {
   practicalLookup = fn
+  INDEX = null
 }
 
 export interface DocSource {
@@ -18,7 +22,7 @@ export interface DocSource {
 }
 export interface Doc {
   id: string // destination:beijing / attraction:colosseum
-  kind: 'destination' | 'attraction'
+  kind: 'destination' | 'attraction' | 'area'
   slug: string
   title: string
   route: string
@@ -32,7 +36,23 @@ const uniqSources = (list: (DocSource | null | undefined)[]) => {
 }
 const srcOf = (id?: string | null): DocSource | null => (id && sources[id] ? { name: `${sources[id].org}《${sources[id].sourceTitle}》`, url: sources[id].url } : null)
 
-function destinationDoc(d: Destination): Doc {
+// 来源问题直接给模型各字段的出处，不让长篇正文挤掉引用信息。
+function sourceDoc(item: Attraction | Destination, kind: 'attraction' | 'destination', sourceIds = item.sourceIds): Doc {
+  const { name, slug } = item
+  const lines = sourceIds.map(({ id, role }) => {
+    const s = sources[id]
+    return s && `${role}：${s.org}《${s.sourceTitle}》${s.accessed ? `（查阅于 ${s.accessed}）` : ''}`
+  }).filter(Boolean)
+  return {
+    id: `${kind}:${slug}`, kind, slug, title: name,
+    route: `/${kind}s/${slug}#sources`,
+    text: [`${name} · 页面底部“信息来源与更新”列有以下资料：`, ...lines].join('\n'),
+    sources: uniqSources(sourceIds.map(({ id }) => srcOf(id))),
+  }
+}
+
+function destinationDoc(d: Destination, question = ''): Doc {
+  if (asksForSources(question)) return sourceDoc(d, 'destination')
   const parts: string[] = []
   parts.push(`${d.name}${d.latin ? `（${d.latin}）` : ''}：${d.country}，${d.continent}的城市目的地。`)
   if (d.groupAuthored) parts.push('【小组整理内容】')
@@ -78,14 +98,24 @@ function destinationDoc(d: Destination): Doc {
   const sights = d.attractions.map((s) => attractions.find((a) => a.slug === s)?.name).filter(Boolean)
   if (sights.length) parts.push(`站内收录的景点：${sights.join('、')}。`)
   parts.push('签证与入境要求：未收录。')
+  // 先放问题所需的行，避免城市长导言挤掉预算、气候或景点清单。
+  const climate = /月份|几月|季节|天气|气候|降水|气温|何时去/.test(question)
+  const cost = /预算|费用|价格|花费|消费|便宜|多少钱|花多少/.test(question)
+  const transport = /交通|出行|地铁|公交|怎么去|怎么到|机场|火车站|抵达/.test(question)
+  const focus = parts.filter((p) => (climate && /^(适宜月份|月平均气温)/.test(p)) ||
+    (cost && p.startsWith('参考费用')) || (transport && /^(机场|主要火车站|抵达方式|市内交通)/.test(p)) ||
+    (/景点|值得去|看什么|好玩/.test(question) && p.startsWith('站内收录的景点')))
   return {
     id: `destination:${d.slug}`,
     kind: 'destination',
     slug: d.slug,
     title: d.name,
     route: `/destinations/${d.slug}`,
-    text: parts.join('\n'),
+    text: [...new Set([parts[0], ...focus, ...parts])].join('\n'),
     sources: uniqSources([
+      climate ? srcOf(`${d.qid}-climate`) : null,
+      cost ? srcOf(`${d.qid}-cost`) : null,
+      transport ? srcOf(d.transport?.id) ?? srcOf(`${d.qid}-hubs`) : null,
       srcOf(d.overviewId),
       srcOf(d.transport?.id),
       srcOf(d.food?.id),
@@ -100,36 +130,90 @@ function destinationDoc(d: Destination): Doc {
   }
 }
 
-function attractionDoc(a: Attraction): Doc {
+function attractionDoc(a: Attraction, question = ''): Doc {
+  if (asksForSources(question)) return sourceDoc(a, 'attraction', questionSources(a, question))
   const parts: string[] = []
   const city = a.destination ? destinations.find((d) => d.slug === a.destination) : null
+  const info = visitInfo(a)
+  const topics = guideTopics(question, a)
+  const story = a.details?.story
+  const storyRef = story ? srcOf(storySource(a)) : null
+  const guideRef = srcOf(`${a.qid}-guide`)
+  const wiki = a.wiki && { name: a.wiki.source, url: a.wiki.url }
+  const official = (a.visit?.refs ?? []).map(([org, title, url]) => ({ name: `${org}《${title}》`, url }))
+  const background = topics.background || (topics.dates && !info.milestones) ? historicalBackground(a) : null
+  const reading = topics.story || topics.highlight || (!topics.visit && !topics.heritage)
   parts.push(`${a.name}${a.nameEn && a.nameEn !== a.name ? `（${a.nameEn}）` : ''}：位于${a.location}。`)
-  if (a.groupAuthored) parts.push('【小组整理内容】')
+  // 关联城市页的景点文档有长度上限，把时效性强、易混用的字段放在长导言前。
+  if (a.visit) parts.push(`官方资料核对日：${a.visit.checked}，时间均为当地时间。`)
+  if (info.milestones) {
+    const events = topics.year == null ? info.milestones : milestoneText(a, topics.year)
+    parts.push(`历史节点（非日常参观时段）：${events || '本站年表未收录这一年的事件。'}`)
+  }
+  if (info.heritage) parts.push(`世界遗产关联（据联合国教科文组织名录）：${heritageEntries(a, question).map(heritageText).join('\n')}`)
+  if (info.hours) parts.push(`开放时间：${info.hours}`)
+  if (info.duration) parts.push(`游览时长：${info.duration}`)
+  if (info.fee) parts.push(`门票与费用：${info.fee}`)
+  if (info.booking) parts.push(`预约与入场：${info.booking}`)
+  if (info.luggage) parts.push(`行李与寄存：${info.luggage}`)
+  if (info.mobility) parts.push(`无障碍与亲子：${missingCareInfo(a, question) ?? ''}${info.mobility}`)
+  if (info.inquiry) parts.push(`行前查询（未收录具体预约规则）：${info.inquiry}`)
+  if (info.address) parts.push(`参考地址：${info.address}`)
+  if (info.directions) parts.push(`如何前往：${info.directions}`)
+  if (a.details) parts.push(`游览看点：${a.details.highlight}${info.scale}`)
+  if (story) parts.push(`景点解读（据${story.lang === 'zh' ? '中文' : '英文'}维基百科正文整理）· ${story.title}：${story.body}`)
   if (a.variants.length) parts.push(`别称：${a.variants.slice(0, 8).join('、')}。`)
   if (a.landscapeTypes.length) parts.push(`景观类型：${a.landscapeTypes.join('、')}。`)
   if (a.themes.length) parts.push(`旅行主题：${a.themes.join('、')}。`)
-  if (a.worldHeritage) parts.push('列入联合国教科文组织世界遗产（Wikidata）。')
-  if (a.overview?.length) parts.push(a.overview.join(''))
-  if (a.wiki) parts.push(`简介（${a.wiki.lang === 'zh' ? '中文维基百科' : '英文维基百科，原文为英文'}）：${a.wiki.text}`)
-  if (a.guide) {
-    parts.push(`预约要求：${a.guide.booking}`)
-    if (a.guide.tips.length) parts.push(`游览建议：${a.guide.tips.join('')}`)
-    if (a.guide.feeNote) parts.push(`费用说明：${a.guide.feeNote}`)
-  }
-  parts.push('开放时间与门票价格：站内未收录，以官方页面为准。')
+  if (a.overview?.length) parts.push(`小组整理：${a.overview.join('')}`)
+  if (a.details?.introduction) parts.push(`百科资料中文整理：${a.details.introduction}`)
   if (city) parts.push(`所属城市目的地：${city.name}${a.cityDistanceKm != null && a.cityDistanceKm > 30 ? `（距市中心约 ${a.cityDistanceKm} 公里）` : ''}。`)
   if (a.website) parts.push(`官方网站：${a.website}`)
+  if (a.wiki && (!a.details?.introduction || background?.text === a.wiki.text)) parts.push(`百科简介：${a.wiki.text}`)
+  const allVisit = topics.guide && !(topics.hours || topics.duration || topics.booking || topics.luggage || topics.mobility || topics.fee || topics.transport)
+  const focus = parts.filter((part) =>
+    (topics.heritage && part.startsWith('世界遗产关联')) ||
+    (topics.milestones && part.startsWith('历史节点')) || (background && part.endsWith(background.text)) ||
+    (topics.storyBody && part.startsWith('景点解读')) ||
+    (topics.highlight && part.startsWith('游览看点')) ||
+    (allVisit && /^(开放时间|游览时长|门票与费用|预约与入场|行李与寄存|无障碍与亲子|行前查询|参考地址|如何前往|官方网站|游览看点)/.test(part)) ||
+    (topics.fee && part.startsWith('门票与费用')) || (topics.hours && part.startsWith('开放时间')) ||
+    (topics.duration && part.startsWith('游览时长')) ||
+    (topics.booking && /^(预约与入场|行前查询)/.test(part)) ||
+    (topics.luggage && part.startsWith('行李与寄存')) ||
+    (topics.mobility && part.startsWith('无障碍与亲子')) ||
+    (topics.transport && /^(如何前往|参考地址)/.test(part)))
+  const anchor = topics.heritage && info.heritage ? '#heritage' : topics.milestones && info.milestones ? '#story' : background ? '#overview' :
+    topics.story && story ? '#story' : topics.fee && info.fee ? '#fees' : topics.visit || topics.highlight ? '#guide' : ''
+  // 精确问法只传所问字段。保留整个段落里的票种与适用范围，避免无关的参观资料挤掉故事和历史。
+  const focused = topics.visit || topics.story || topics.highlight || topics.heritage
+  const intro = [parts[0], ...parts.filter((s) => topics.visit && s.startsWith('官方资料核对日'))]
+  if (topics.heritage && !info.heritage) focus.push('本站尚未收录与世界遗产名录的关联资料。')
+  if (topics.hours && !info.hours) focus.push('本站尚未收录开放时间。')
+  if (topics.duration && !info.duration) focus.push('本站尚未收录游览时长。')
+  if (topics.fee && !info.fee) focus.push('本站尚未收录票价。')
+  if (topics.booking && !info.booking && !info.inquiry) focus.push('本站尚未收录预约要求。')
+  if (topics.luggage && !info.luggage) focus.push('本站尚未收录行李携带或寄存规定。')
+  if (topics.mobility && !info.mobility) focus.push('本站尚未收录无障碍与亲子信息。')
   return {
     id: `attraction:${a.slug}`,
     kind: 'attraction',
     slug: a.slug,
     title: a.name,
-    route: `/attractions/${a.slug}`,
-    text: parts.join('\n'),
+    route: `/attractions/${a.slug}${anchor}`,
+    text: (focused ? [...intro, ...focus] : parts).join('\n'),
     sources: uniqSources([
-      srcOf(a.overviewId),
+      ...preferredSources(a, question).map(srcOf),
+      ...(topics.transport ? [srcOf(`${a.qid}-station`), guideRef, info.address && !a.visit?.address ? srcOf(`${a.qid}-facts`) : null] : []),
+      ...(reading ? [srcOf(a.overviewId), wiki, storyRef, guideRef] : []),
+      ...(!focused ? heritageSources(a).map(srcOf) : []),
+      ...official,
       srcOf(a.officialId),
-      a.wiki && { name: a.wiki.source, url: a.wiki.url },
+      guideRef,
+      wiki,
+      srcOf(`${a.qid}-facts`),
+      srcOf(a.overviewId),
+      srcOf(`${a.qid}-en`),
       a.website ? { name: '官方网站', url: a.website } : null,
       a.qid ? { name: 'Wikidata', url: `https://www.wikidata.org/wiki/${a.qid}` } : null,
     ]),
@@ -163,15 +247,16 @@ interface Indexed {
   tf: Map<string, number>
   len: number
 }
-let INDEX: { items: Indexed[]; df: Map<string, number>; avg: number } | null = null
+let INDEX: { items: Indexed[]; df: Map<string, number>; avg: number; hour: number } | null = null
 
 export function allDocs(): Doc[] {
   return getIndex().items.map((x) => x.doc)
 }
 
 function getIndex() {
-  if (INDEX) return INDEX
-  const docs = [...destinations.map(destinationDoc), ...attractions.map(attractionDoc)]
+  const hour = Math.floor(Date.now() / 3600000)
+  if (INDEX?.hour === hour) return INDEX
+  const docs = [...destinations.map((d) => destinationDoc(d)), ...attractions.map((a) => attractionDoc(a))]
   const df = new Map<string, number>()
   const items = docs.map((doc) => {
     // 标题重复 3 次，提高名称命中的权重
@@ -181,7 +266,7 @@ function getIndex() {
     for (const t of tf.keys()) df.set(t, (df.get(t) || 0) + 1)
     return { doc, tf, len: toks.length }
   })
-  INDEX = { items, df, avg: items.reduce((s, x) => s + x.len, 0) / items.length }
+  INDEX = { items, df, avg: items.reduce((s, x) => s + x.len, 0) / items.length, hour }
   return INDEX
 }
 
@@ -221,33 +306,85 @@ export interface PageRef {
   slug?: string
 }
 
-/** 组装上下文：当前页面对象（及其关联对象）优先，其余按 BM25 排序，总量控制在 budget tokens 内 */
+/** 明确点名的景点、遗址区独立检索；未点名时才使用页面和 BM25 补充上下文。 */
 export function buildContext(question: string, page: PageRef | null, budget = 3800): Doc[] {
   const picked: Doc[] = []
   const used = new Set<string>()
   let tokens = 0
-  const add = (d: Doc | undefined, maxChars = 1600) => {
+  const add = (d: Doc | undefined, maxChars = 1600, allowance = budget - tokens) => {
     if (!d || used.has(d.id)) return
-    const text = d.text.length > maxChars ? d.text.slice(0, maxChars) + '……' : d.text
-    const t = estimateTokens(text) + 40
-    if (tokens + t > budget) return
+    // 保留完整字段，不把“仅限……”“不包括……”等限制条件从票价或时间里切掉。
+    let text = d.text
+    if (text.length > maxChars || estimateTokens(text) + 40 > allowance) {
+      const lines: string[] = []
+      for (const line of text.split('\n')) {
+        const candidate = [...lines, line, '……'].join('\n')
+        if (candidate.length <= maxChars && estimateTokens(candidate) + 40 <= allowance) lines.push(line)
+        else if (!lines.length) return
+      }
+      text = [...lines, '……'].join('\n')
+    }
     used.add(d.id)
-    tokens += t
+    tokens += estimateTokens(text) + 40
     picked.push({ ...d, text })
   }
-  const docs = allDocs()
-  if (page?.slug) {
-    const cur = docs.find((d) => d.id === `${page.kind}:${page.slug}`)
-    add(cur, 2400)
-    // 关联对象：城市 → 其景点；景点 → 所属城市
-    if (page.kind === 'destination') {
-      const d = destinations.find((x) => x.slug === page.slug)
-      for (const s of d?.attractions.slice(0, 3) || []) add(docs.find((x) => x.id === `attraction:${s}`), 500)
-    } else if (page.kind === 'attraction') {
-      const a = attractions.find((x) => x.slug === page.slug)
-      if (a?.destination) add(docs.find((x) => x.id === `destination:${a.destination}`), 700)
-    }
+  const places = questionPlaces(question)
+  const { scopes, cities, remaining } = places
+  const city = page?.kind === 'destination' ? destinations.find((d) => d.slug === page.slug) : null
+  const current = page?.kind === 'attraction' && page.slug ? attractionBySlug[page.slug] : null
+  const group = fieldGuide(question, places, current ?? city)
+  const sights = group?.sights ?? places.sights
+  if (group) {
+    add({ id: 'area:fields', kind: 'area', slug: 'fields', title: group.title, route: group.route, text: group.summary, sources: [] })
+    if (!sights.length) return picked
   }
+  const heritage = !group && heritageResults(question, places, city)
+  if (heritage && (heritage.specific || page?.kind !== 'attraction')) {
+    const shown = heritage.results.slice(0, 8)
+    add({
+      id: 'area:heritage', kind: 'area', slug: 'heritage', title: '世界遗产关联',
+      route: `/search?q=${encodeURIComponent(heritage.searchQuery)}`,
+      text: [heritage.summary, ...shown.map((g) => g.text)].join('\n'),
+      sources: projectSources(shown),
+    })
+    if (!scopes.some((s) => s.area) || !guideTopics(remaining).visit) return picked
+  }
+  if (sights.length || scopes.length) {
+    const requests = sights.map(({ item, question: part }) => attractionDoc(item, part))
+    for (const { area } of scopes) {
+      if (area) {
+        const { title, lines, checked, refs } = areaGuide(area, guideTopics(remaining))
+        requests.push({
+          id: `area:${area}`, kind: 'area', slug: area, title,
+          route: `/search?q=${encodeURIComponent(title)}`,
+          text: [`${title}遗址区，官方资料核对日：${checked}。`, ...lines].join('\n'),
+          sources: refs.map(([org, label, url]) => ({ name: `${org}《${label}》`, url })),
+        })
+      }
+    }
+    // 短条目先取所需的预算，余量平分给其余地点；最终按用户提问顺序编号。
+    const bySize = [...requests].sort((a, b) => estimateTokens(a.text) - estimateTokens(b.text))
+    bySize.forEach((doc, i) => add(doc, Infinity, Math.floor((budget - tokens) / (bySize.length - i))))
+    picked.sort((a, b) => requests.findIndex((d) => d.id === a.id) - requests.findIndex((d) => d.id === b.id))
+    return picked
+  }
+  if (current && !cities.length) {
+    add(attractionDoc(current, remaining), 2400)
+    if (!/月份|几月|季节|天气|气候|住宿|美食|附近景点|所在城市/.test(remaining)) return picked
+  }
+  const citySlug = current?.destination ?? (page?.kind === 'destination' ? page.slug : null)
+  const targets = cities.length ? cities : destinations.filter((d) => d.slug === citySlug)
+  if (targets.length) {
+    for (const d of targets) add(destinationDoc(d, remaining), targets.length > 1 ? 1200 : 2400)
+    if (!asksForSources(remaining) && /景点|看什么|玩什么|好玩|去哪|值得去|推荐|门票|预约|开放|免费|博物馆|游览时长/.test(remaining)) {
+      for (const d of targets) for (const slug of d.attractions) {
+        const a = attractionBySlug[slug]
+        if (a) add(attractionDoc(a, remaining), 500)
+      }
+    }
+    return picked
+  }
+  if (current) return picked
   for (const { doc } of searchDocs(question, 8)) add(doc, 1200)
   return picked
 }

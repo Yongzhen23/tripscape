@@ -3,9 +3,12 @@
 import { attractionBySlug, attractions } from '../data/attractions'
 import { destinationBySlug, destinations } from '../data/destinations'
 import { sources } from '../data/sources'
+import { areaGuide } from '../data/visits'
 import { landscapePath, monthNames } from '../data/vocabulary'
 import type { Attraction, Destination } from '../data/types'
 import { evidenceText, recommend } from './recommend'
+import { heritageText, historicalBackground, milestoneText, visitInfo } from './attractionInfo'
+import { asksForSources, fieldGuide, guideTopics, heritageEntries, heritageResults, heritageSources, milestoneSources, missingCareInfo, projectSources, questionPlaces, questionSources, storySource, visitRefs } from './assistantQuery'
 import type { FindConditions } from './store'
 
 export type AssistantContext =
@@ -23,8 +26,8 @@ export interface Answer {
   links: AnswerLink[]
 }
 
-const src = (id: string): AnswerLink => ({ label: `${sources[id].org}（${id}）`, href: sources[id].url })
-const srcs = (ids: (string | undefined | null)[]) => ids.filter((x): x is string => !!x && !!sources[x]).map(src)
+const src = (id: string): AnswerLink => ({ label: `${sources[id].org} · ${sources[id].sourceTitle}`, href: sources[id].url })
+const srcs = (ids: (string | undefined | null)[]) => [...new Set(ids)].filter((x): x is string => !!x && !!sources[x]).map(src)
 const months = (m: number[]) => m.map((x) => monthNames[x - 1]).join('、')
 
 export function contextTitle(ctx: AssistantContext): string {
@@ -36,17 +39,25 @@ export function contextTitle(ctx: AssistantContext): string {
 export function presetQuestions(ctx: AssistantContext): string[] {
   if (ctx.kind === 'find') return ['推荐依据是怎么得出的', '参考费用是怎么估算的', '想看自然风光可以去哪', '适宜月份怎么判断']
   if (ctx.kind === 'destination') return ['概括这个目的地', '几月去比较合适', '大概要花多少钱', '有哪些关联景点', '适合什么旅行主题', '信息来源在哪里']
-  return ['概括这个景点', '属于哪种景观类型', '开放时间和预约怎么查', '它属于哪个目的地', '信息来源在哪里']
+  const a = attractionBySlug[ctx.slug]
+  if (!a) return []
+  const info = visitInfo(a)
+  return ['有什么值得看', ...(info.story ? ['景点解读'] : []), ...(info.milestones ? ['历史节点'] : []),
+    ...(info.heritage ? ['世界遗产关联'] : []), ...(info.directions || info.address ? ['怎么去'] : []),
+    ...(info.hours ? ['开放时间'] : []), ...(info.duration ? ['游览时长'] : []), ...(info.fee ? ['门票多少钱'] : []),
+    ...(info.booking ? ['预约与入场'] : []), ...(info.luggage ? ['行李与寄存'] : []),
+    ...(info.mobility ? ['无障碍与亲子'] : []), '信息来源在哪里']
 }
 
 type Intent = 'summary' | 'themes' | 'transport' | 'food' | 'attractions' | 'official' | 'sources' | 'landscape' | 'destination' | 'recommend' | 'basis' | 'budget' | 'months' | 'nature' | 'missing'
 
 function detect(q: string): Intent | null {
+  if (asksForSources(q)) return 'sources'
   const rules: [Intent, RegExp][] = [
-    ['budget', /预算|花费|费用|多少钱|价格|票价|门票价|花多少|贵不贵/],
+    ['budget', /预算|花费|费用|多少钱|价格|票价|门票价|花多少|贵不贵|便宜|消费水平/],
     ['months', /天气|气候|季节|几月|月份|什么时候去|何时去|气温|下雨|降水/],
     ['missing', /签证|入境|海关|安全|汇率|货币|住宿|酒店|语言/],
-    ['official', /官方|入口|预约|购票|买票|开放|几点|营业/],
+    ['official', /官方|官网|入口|预约|购票|买票|开放|几点|营业/],
     ['nature', /自然|风光|山|瀑布|湖|峡谷|户外|徒步/],
     ['basis', /依据|理由|怎么算|为什么推荐|怎么得出|怎么判断/],
     ['recommend', /推荐|去哪|适合我|候选/],
@@ -57,7 +68,7 @@ function detect(q: string): Intent | null {
     ['sources', /来源|出处|核实|更新/],
     ['summary', /概括|介绍|总结|简介|是什么|讲讲|概况/],
     ['destination', /属于|所属|哪个城市|哪个目的地|在哪里|位置|地址/],
-    ['attractions', /景点|看什么|玩什么/],
+    ['attractions', /景点|看什么|玩什么|好玩|值得去|去哪玩/],
   ]
   for (const [intent, re] of rules) if (re.test(q)) return intent
   return null
@@ -76,7 +87,7 @@ function destAnswer(d: Destination, intent: Intent | null): Answer {
       if (!d.themes.length) return { paragraphs: [`站内资料还不足以为${d.name}标引旅行主题。`], links: [{ label: '目的地详情', to: detail }] }
       return {
         paragraphs: [`站内为${d.name}标引的旅行主题有：${d.themes.map((t) => t.theme).join('、')}。依据如下：`, ...d.themes.map((t) => `· ${t.theme}：${evidenceText(t)}${t.sourceId ? `（${t.sourceId}）` : ''}`)],
-        links: srcs([...new Set(d.themes.map((t) => t.sourceId))]),
+        links: [{ label: '查看主题依据', to: `${detail}#basics` }, ...srcs([...d.themes.map((t) => t.sourceId), `${d.qid}-wd`])],
       }
     case 'transport':
       if (!d.transport) return missingAnswer(d.name, `${detail}#sources`, '交通指南')
@@ -120,11 +131,13 @@ function destAnswer(d: Destination, intent: Intent | null): Answer {
       }
     case 'missing':
       return missingAnswer(d.name, `${detail}#sources`)
-    case 'official':
+    case 'official': {
+      const linked = d.attractions.map((slug) => attractionBySlug[slug]).filter((a) => a?.website)
       return {
-        paragraphs: [`${d.name}是城市目的地，没有统一的官方购票入口。景点的预约和购票请在对应景点详情页的“官方入口”查看。`],
-        links: d.attractions.length ? d.attractions.slice(0, 5).map((s) => ({ label: `${attractionBySlug[s]?.name ?? s}`, to: `/attractions/${s}#official` })) : [{ label: '浏览景点', to: '/attractions' }],
+        paragraphs: [`${d.name}的景点分别安排开放和票务。输入景点名称，就可以问开放时间、预约方式和费用。`],
+        links: linked.length ? linked.slice(0, 5).map((a) => ({ label: a.name, to: `/attractions/${a.slug}#official` })) : [{ label: '浏览景点', to: '/attractions' }],
       }
+    }
     default:
       return {
         paragraphs: [`${d.name}（${d.country}）：`, ...destSummary(d), ...(d.themes.length ? [`站内标引的旅行主题：${d.themes.map((t) => t.theme).join('、')}。`] : [])],
@@ -133,10 +146,92 @@ function destAnswer(d: Destination, intent: Intent | null): Answer {
   }
 }
 
-function attrAnswer(a: Attraction, intent: Intent | null): Answer {
-  const official = a.officialId ? sources[a.officialId] : null
-  const officialUrl = official?.url ?? a.website ?? null
+function attrAnswer(a: Attraction, intent: Intent | null, question: string): Answer {
+  const officialUrl = a.website
   const detail = `/attractions/${a.slug}`
+  const info = visitInfo(a)
+  const topics = guideTopics(question, a)
+  if (intent === 'sources') {
+    const ids = questionSources(a, question)
+    return {
+      paragraphs: [`${a.name}使用 ${ids.length} 项资料，以下列出${ids.length > 5 ? '其中 5 项' : '各项出处'}：`,
+        ...ids.slice(0, 5).map(({ id, role }) => `· ${role}：${sources[id].org}《${sources[id].sourceTitle}》`),
+        ...(a.visit ? [`官方参观资料核对日期：${a.visit.checked}。`] : [])],
+      links: [{ label: '查看全部来源', to: `${detail}#sources` }, ...srcs(ids.map((x) => x.id)).slice(0, 5)],
+    }
+  }
+  const { hours, duration, booking } = topics
+  const price = topics.fee || (!topics.visit && intent === 'budget')
+  const transport = topics.transport || intent === 'transport'
+  const story = a.details?.story
+  const reading: Answer = { paragraphs: [], links: [] }
+  if (topics.heritage) {
+    if (info.heritage) {
+      reading.paragraphs.push(...heritageEntries(a, question).map(heritageText))
+      reading.links.push({ label: '查看世界遗产关联', to: `${detail}#heritage` }, ...srcs(heritageSources(a, question)))
+    } else reading.paragraphs.push('站内还没有收录这处景点与世界遗产名录的关联资料。')
+  }
+  if (topics.highlight && a.details) {
+    reading.paragraphs.push(a.details.highlight)
+    if (!topics.visit) reading.links.push({ label: '查看游览看点', to: `${detail}#guide` })
+    reading.links.push(...srcs([`${a.qid}-wiki`, `${a.qid}-guide`]))
+  }
+  if (topics.story) {
+    if (info.milestones && topics.milestones) {
+      const events = topics.year == null ? info.milestones : milestoneText(a, topics.year)
+      reading.paragraphs.push(events || '本站年表未收录这一年的事件。')
+      reading.links.push({ label: '查看历史节点', to: `${detail}#story` }, ...srcs(milestoneSources(a)))
+    }
+    if (topics.background || (topics.dates && !info.milestones) || !story) {
+      const background = historicalBackground(a)
+      reading.paragraphs.push(background.text)
+      reading.links.push({ label: '查看景点概况', to: `${detail}#overview` }, ...srcs(background.ids))
+    }
+    if (story && topics.storyBody) {
+      reading.paragraphs.push(story.title, ...story.body.split('\n'))
+      reading.links.unshift({ label: '阅读景点解读', to: `${detail}#story` }, ...srcs([storySource(a)]))
+    }
+  }
+  if (topics.visit || price || transport || (intent === 'official' && !topics.dates && !topics.heritage)) {
+    const all = !hours && !duration && !price && !booking && !transport && !topics.luggage && !topics.mobility
+    const refs = visitRefs(a, question, topics).map(([org, title, href]) => ({ label: `${org} · ${title}`, href }))
+    if (officialUrl && !refs.some((r) => r.href === officialUrl)) refs.push({ label: '官方入口', href: officialUrl })
+    const paragraphs: string[] = []
+    const links: AnswerLink[] = [{ label: '查看参观指南', to: `${detail}#guide` }]
+    if (transport || (all && (info.directions || info.address))) {
+      if (info.directions) paragraphs.push(`如何前往：${info.directions}`)
+      if (info.address) paragraphs.push(`参考地址：${info.address}`)
+      if (!paragraphs.length) paragraphs.push(`${a.name}位于${a.location}，站内还没有收录具体到达路线。`)
+      links.push({ label: '地址与地图', to: `${detail}#location` }, ...srcs([`${a.qid}-station`, `${a.qid}-guide`, `${a.qid}-facts`]))
+    }
+    if (price || (all && info.fee)) {
+      paragraphs.push(info.fee ? `参考费用：${info.fee}` : '站内尚未收录这处景点的票价。')
+      if (info.fee && !/免费参观|免费入场|普通入场免费|普通参观免费|常规参观免费/.test(info.fee)) {
+        if (/学生/.test(question) && !/学生|大学|本科/.test(info.fee)) paragraphs.push('未查到单独的学生票规定。')
+        if (/老人|老年|长者/.test(question) && !/老人|老年|长者|退休|[5-9]\d\s*周?岁/.test(info.fee)) paragraphs.push('未查到单独的长者票规定。')
+      }
+    }
+    if (hours || (all && info.hours)) paragraphs.push(info.hours ? `开放时间（当地时间）：${info.hours}` : '站内尚未收录这处景点的开放时间。')
+    if (duration || (all && info.duration)) paragraphs.push(info.duration ? `游览时长：${info.duration}` : '站内尚未收录这处景点的游览时长。')
+    if (booking || (all && info.booking)) paragraphs.push(info.booking ? `预约与入场：${info.booking}` : `站内尚未收录这处景点的预约要求。${info.inquiry ?? ''}`)
+    if (topics.luggage || (info.luggage && all)) {
+      paragraphs.push(info.luggage ? `行李与寄存：${info.luggage}` : '站内尚未收录这处景点的行李携带或寄存规定。')
+    }
+    if (topics.mobility || (info.mobility && all)) {
+      const missing = missingCareInfo(a, question)
+      if (missing) paragraphs.push(missing)
+      paragraphs.push(info.mobility ? `无障碍与亲子：${info.mobility}` : '站内尚未收录这处景点的无障碍与亲子信息。')
+    }
+    if (info.fee && (price || all)) links.push({ label: '参考费用', to: `${detail}#fees` })
+    if (!paragraphs.length) paragraphs.push(officialUrl ? '可在下方官方入口查询最新公告。' : '站内尚未收录这处景点的官方入口。')
+    if (a.visit) paragraphs.push(`官方资料核对日期：${a.visit.checked}。出发前请确认当天公告。`)
+    if (refs.length > 5) links.push({ label: '查看全部来源', to: `${detail}#sources` })
+    return { paragraphs: [...reading.paragraphs, ...paragraphs], links: [...reading.links, ...links, ...refs.slice(0, 5)] }
+  }
+  if (reading.paragraphs.length) return reading
+  if (/多高|海拔|高度/.test(question) && info.scale) {
+    return { paragraphs: [`${a.name}${info.scale}`], links: srcs([`${a.qid}-facts`]) }
+  }
   switch (intent) {
     case 'landscape':
     case 'themes':
@@ -149,41 +244,28 @@ function attrAnswer(a: Attraction, intent: Intent | null): Answer {
         ],
         links: a.landscapeTypes.length ? [{ label: '浏览同类景点', to: `/attractions?type=${encodeURIComponent(a.landscapeTypes[0])}` }] : [],
       }
-    case 'official':
-    case 'budget':
-      return {
-        paragraphs: [
-          '本站没有收录具体的开放时间和票价数字，这类信息容易变化，请以官方页面为准。',
-          ...(a.guide ? [a.guide.booking, ...(a.guide.feeNote ? [a.guide.feeNote] : [])] : []),
-          ...(officialUrl ? [] : ['站内也没有收录这处景点的官方网站。']),
-          '本站不提供预订交易。',
-        ],
-        links: [...(officialUrl ? [{ label: official ? `${official.org} · ${official.sourceTitle}` : '官方网站', href: officialUrl }] : []), { label: '查看参观指南', to: `${detail}#guide` }],
-      }
     case 'destination': {
       const d = a.destination ? destinationBySlug[a.destination] : null
       return d
         ? { paragraphs: [`${a.name}位于${a.location}，所属目的地是${d.name}。`], links: [{ label: `${d.name} 目的地详情`, to: `/destinations/${d.slug}` }] }
         : { paragraphs: [`${a.name}位于${a.location}。本站暂未建设附近城市的目的地页，所以只标注国家/地区。`], links: [{ label: '浏览目的地', to: '/destinations' }] }
     }
-    case 'sources':
-      return {
-        paragraphs: [`本页使用 ${a.sourceIds.length} 项资料：`, ...a.sourceIds.map((x) => `· ${x.role}：${sources[x.id]?.org ?? x.id}`)],
-        links: srcs(a.sourceIds.map((x) => x.id)).slice(0, 4),
-      }
     case 'missing':
     case 'months':
-      return missingAnswer(a.name, `${detail}#official`)
+      return missingAnswer(a.name, `${detail}#sources`)
     case 'food':
-    case 'transport':
       return {
-        paragraphs: [`景点页没有收录${intent === 'food' ? '美食' : '交通'}资料。${a.destination && destinationBySlug[a.destination] ? `可以在所属目的地${destinationBySlug[a.destination].name}的详情页查看。` : '官方页面一般会说明抵达方式。'}`],
+        paragraphs: [`景点页没有收录美食资料。${a.destination && destinationBySlug[a.destination] ? `可以在所属目的地${destinationBySlug[a.destination].name}的详情页查看。` : ''}`],
         links: a.destination && destinationBySlug[a.destination] ? [{ label: destinationBySlug[a.destination].name, to: `/destinations/${a.destination}` }] : officialUrl ? [{ label: '官方入口', href: officialUrl }] : [],
       }
     default:
       return {
-        paragraphs: [`${a.name}（${a.location}）：`, ...(a.overview ?? (a.wiki ? [a.wiki.text + (a.wiki.lang === 'en' ? '（英文来源原文）' : '')] : [a.summary || '站内暂未收录简介。']))],
-        links: srcs([a.overviewId, a.qid && `${a.qid}-wiki`]),
+        paragraphs: [
+          ...(a.details ? [a.details.highlight] : []),
+          ...(intent === 'summary' || !a.details
+            ? a.overview ?? [a.details?.introduction ?? a.wiki?.text ?? a.summary] : []),
+        ],
+        links: [{ label: '查看参观指南', to: `${detail}#guide` }, ...srcs([a.overviewId, `${a.qid}-wiki`, `${a.qid}-guide`, `${a.qid}-en`])],
       }
   }
 }
@@ -191,8 +273,7 @@ function attrAnswer(a: Attraction, intent: Intent | null): Answer {
 function missingAnswer(name: string, to: string, what?: string): Answer {
   return {
     paragraphs: [
-      `站内关于${name}的资料没有包含${what ? `“${what}”` : '这项信息（如签证、住宿、汇率、安全提醒等）'}，所以页面上隐藏了相应模块，我也不会编造答案。`,
-      '这类信息变化较快，建议直接查阅官方来源。',
+      `站内暂时没有${name}的${what ?? '这项资料'}。`,
     ],
     links: [{ label: '查看本页的信息来源', to }],
   }
@@ -248,14 +329,63 @@ function findAnswer(c: FindConditions, intent: Intent | null): Answer {
 }
 
 export function answer(ctx: AssistantContext, question: string): Answer {
-  const intent = detect(question)
+  const places = questionPlaces(question)
+  const { scopes, cities, remaining } = places
+  const intent = detect(remaining)
+  const current = ctx.kind === 'destination' ? destinationBySlug[ctx.slug] : null
+  const group = fieldGuide(question, places, ctx.kind === 'attraction' ? attractionBySlug[ctx.slug] : current)
+  const sights = group?.sights ?? places.sights
+  const heritage = !group && heritageResults(question, places, current)
+  const result: Answer = { paragraphs: scopes.map((s) => s.note), links: [] }
+  if (group) {
+    result.paragraphs.push(group.summary)
+    if (!sights.length) return result
+    result.links.push({ label: '查看全部匹配的景点', to: group.route })
+  }
+  if (heritage && (heritage.specific || ctx.kind !== 'attraction')) {
+    const shown = heritage.results.slice(0, 6)
+    result.paragraphs.push(heritage.summary, ...shown.map((g) => g.text))
+    if (shown.length) result.links.push(
+      { label: '查看相关景点', to: `/search?q=${encodeURIComponent(heritage.searchQuery)}` },
+      ...projectSources(shown).map(({ name, url }) => ({ label: name, href: url })),
+    )
+    if (!scopes.some((s) => s.area) || !guideTopics(remaining).visit) return result
+  }
+  if (sights.length || scopes.length || cities.length) {
+    const append = (name: string, reply: Answer) => {
+      result.paragraphs.push(`${name}：`, ...reply.paragraphs)
+      for (const link of reply.links) {
+        if (result.links.some((l) => link.href ? l.href === link.href : l.to === link.to)) continue
+        result.links.push(link.to && sights.length + cities.length > 1 ? { ...link, label: `${name} · ${link.label}` } : link)
+      }
+    }
+    for (const { targets, area } of scopes) {
+      if (area) {
+        const visit = areaGuide(area, guideTopics(remaining))
+        result.paragraphs.push(...visit.lines, `官方资料核对日期：${visit.checked}。`)
+        for (const [org, title, href] of visit.refs) result.links.push({ label: `${org} · ${title}`, href })
+      }
+      if (area && !sights.length) for (const slug of targets) {
+        const a = attractionBySlug[slug]
+        if (a) result.links.push({ label: a.name, to: `/attractions/${slug}#guide` })
+      }
+    }
+    for (const { item, question: part } of sights) append(item.name, attrAnswer(item, detect(part), part))
+    if (group) return result
+    for (const city of cities.slice(0, 3)) {
+      const local = intent !== 'sources' && /门票|票价|预约|开馆|开放时间/.test(remaining) ? 'official' : intent
+      append(city.name, destAnswer(city, local))
+    }
+    if (!result.links.length) result.links.push({ label: '浏览景点', to: '/attractions' })
+    return result
+  }
   if (ctx.kind === 'destination') {
     const d = destinationBySlug[ctx.slug]
     if (d) return destAnswer(d, intent)
   }
   if (ctx.kind === 'attraction') {
     const a = attractionBySlug[ctx.slug]
-    if (a) return attrAnswer(a, intent)
+    if (a) return attrAnswer(a, intent, remaining)
   }
   if (ctx.kind === 'find') return findAnswer(ctx.conditions, intent)
   return { paragraphs: ['暂时无法回答这个问题。'], links: [] }

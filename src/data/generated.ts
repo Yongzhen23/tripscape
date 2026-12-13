@@ -3,6 +3,7 @@
 // 前端读取“核心数据”（scripts/data/split.mjs 生成）：practical 只保留对比/推荐用的摘要，完整实用信息按城市从 /data/practical/<slug>.json 按需加载（见 lib/practical.ts）。
 import citiesJson from './generated/cities.core.json'
 import attractionsJson from './generated/attractions.core.json'
+import extraPhotos from './generated/attraction-photos.json'
 import metaJson from './generated/meta.json'
 import type { ClimateData, Coord, CostEstimate, DataSourceRef, ExternalSummary, Practical, TravelTheme } from './types'
 
@@ -93,5 +94,8 @@ export interface GenMeta {
 }
 
 export const genCities = citiesJson as unknown as GenCity[]
-export const genAttractions = attractionsJson as unknown as GenAttraction[]
+const photoByQid: Record<string, GenImage> = extraPhotos
+export const genAttractions = (attractionsJson as unknown as GenAttraction[]).map((a) =>
+  a.image || !photoByQid[a.qid] ? a : { ...a, image: photoByQid[a.qid] },
+)
 export const genMeta = metaJson as unknown as GenMeta

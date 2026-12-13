@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Heart, Landmark, MapPin, Utensils, X } from 'lucide-react'
 import { destinationBySlug, destinations, foodById } from '../data/destinations'
 import { attractionBySlug } from '../data/attractions'
@@ -8,7 +8,7 @@ import { CompareButton } from '../components/Actions'
 import { DestinationCover } from '../components/DestinationCover'
 import { Photo } from '../components/Photo'
 import { EmptyState, PageHeader } from '../components/ui'
-import { useDocumentTitle, useFromState } from '../lib/nav'
+import { useDocumentTitle, useFromState, usePageQuery } from '../lib/nav'
 
 const typeTabs = [
   { key: 'all', label: '全部' },
@@ -101,14 +101,9 @@ function groupOf(f: Favorite): string {
 export default function Favorites() {
   useDocumentTitle('我的收藏')
   const favs = useFavorites()
-  const [params, setParams] = useSearchParams()
+  const { params, update: set } = usePageQuery()
   const view = params.get('view') === 'destination' ? 'destination' : 'type'
   const tab = (params.get('type') ?? 'all') as (typeof typeTabs)[number]['key']
-  const set = (patch: Record<string, string>) => {
-    const next = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k)
-    setParams(next, { replace: true })
-  }
   const sorted = [...favs].sort((a, b) => b.savedAt - a.savedAt)
   const shown = tab === 'all' ? sorted : sorted.filter((f) => f.type === tab)
   const groups = [...destinations.map((d) => ({ key: d.slug, label: d.name, sub: d.country })), { key: 'other', label: '其他地区', sub: '所在城市暂无目的地页的景点' }]
@@ -119,23 +114,23 @@ export default function Favorites() {
     <div className="container-page">
       {/* P6-B1 收藏视图切换与本机存储说明栏 */}
       <section data-block="P6-B1">
-        <PageHeader eyebrow="P6 · Saved" title="我的收藏" en="Saved on this device" lead="收藏内容保存在当前设备的浏览器中，不需要注册或登录；换一台设备或清除浏览器数据后不会保留。" />
+        <PageHeader title="我的收藏" lead="收藏保存在当前浏览器中。清除浏览器数据后，收藏也会被移除。" />
         {favs.length > 0 && (
           <div className="card flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:p-4">
-            <div role="group" aria-label="查看方式" className="inline-flex rounded-[10px] bg-page p-1">
+            <div role="group" aria-label="查看方式" className="inline-flex rounded-md bg-page p-1 max-md:[&_button]:flex-1">
               {[
                 { k: 'type', l: '按内容类型' },
                 { k: 'destination', l: '按目的地' },
               ].map((v) => (
-                <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => set({ view: v.k === 'type' ? '' : v.k })} className={`h-9 rounded-[8px] px-3.5 text-[14px] font-medium transition-colors ${view === v.k ? 'bg-surface text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}>
+                <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => set({ view: v.k === 'type' ? '' : v.k })} className={`h-11 rounded-sm px-3 text-sm font-medium transition-colors ${view === v.k ? 'bg-surface text-ink shadow-sm' : 'text-ink-2 hover:text-ink'}`}>
                   {v.l}
                 </button>
               ))}
             </div>
             {view === 'type' && (
-              <div role="group" aria-label="内容类型" className="flex flex-wrap gap-2">
+              <div role="group" aria-label="内容类型" className="flex flex-wrap gap-1.5 max-[368px]:grid max-[368px]:grid-cols-2">
                 {typeTabs.map((t) => (
-                  <button key={t.key} type="button" className="chip !min-h-9" aria-pressed={tab === t.key} onClick={() => set({ type: t.key === 'all' ? '' : t.key })}>
+                  <button key={t.key} type="button" className="chip max-sm:flex-1 max-sm:gap-1 max-sm:px-2 max-sm:text-[13px]" aria-pressed={tab === t.key} onClick={() => set({ type: t.key === 'all' ? '' : t.key })}>
                     {t.label}
                     <span className="chip-count">{t.key === 'all' ? favs.length : favs.filter((f) => f.type === t.key).length}</span>
                   </button>
@@ -176,7 +171,7 @@ export default function Favorites() {
               ))}
             </ul>
           ) : (
-            <p className="rounded-[3px] border border-line bg-surface px-5 py-6 text-[15px] text-ink-2">这一类还没有收藏。</p>
+            <p className="card px-5 py-6 text-[15px] text-ink-2">这一类还没有收藏。</p>
           )
         ) : (
           <div className="space-y-8">

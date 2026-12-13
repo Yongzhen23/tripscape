@@ -4,6 +4,7 @@
 import { genAttractions, genCities, genMeta, type GenAttraction, type GenCity } from './generated'
 import { photos } from './photos'
 import { sources } from './sources'
+import { snapshots } from './attractionDetails'
 import type { ExternalSummary, SourceItem } from './types'
 
 const day = (iso: string | null | undefined) => (iso ? iso.slice(0, 10) : null)
@@ -26,7 +27,8 @@ function summarySource(id: string, s: ExternalSummary, contentType: string, titl
 }
 
 function register(item: GenCity | GenAttraction, kind: 'city' | 'attraction') {
-  const { qid, name } = item
+  const { qid } = item
+  const name = kind === 'attraction' ? snapshots[qid]?.name ?? item.name : item.name
   sources[`${qid}-wd`] = {
     id: `${qid}-wd`,
     title: `${name}结构化数据`,
@@ -64,7 +66,7 @@ function register(item: GenCity | GenAttraction, kind: 'city' | 'attraction') {
       id: qid,
       src: img.src,
       thumb: img.thumb,
-      alt: img.alt,
+      alt: img.alt === item.name ? name : img.alt,
       work: img.work,
       author: img.author,
       license: img.license,

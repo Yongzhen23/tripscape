@@ -1,42 +1,56 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-/** 页内锚点目录（P2.1-B2）：只列出有内容的模块，桌面端左侧吸顶，移动端顶部横向吸顶；高亮当前阅读的模块 */
+export function jumpToSection(id: string) {
+  const el = document.getElementById(id)
+  if (!el) return
+  el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+  el.focus({ preventScroll: true })
+  history.replaceState(history.state, '', `#${id}`)
+}
+
+/** 页内跳转替换当前锚点，保留详情页的来源列表和浏览器后退路径。 */
+export function SectionLink({ id, className = 'link', children }: { id: string; className?: string; children: React.ReactNode }) {
+  return (
+    <a href={`#${id}`} className={className} onClick={(e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      jumpToSection(id)
+    }}>{children}</a>
+  )
+}
+
+/** 页内锚点目录（P2.1-B2）：横向吸顶，只列出有内容的模块，高亮当前阅读的模块。 */
 export function Toc({ items }: { items: { id: string; label: string }[] }) {
   const [active, setActive] = useState(items[0]?.id)
+  const listRef = useRef<HTMLUListElement>(null)
   useEffect(() => {
     const els = items.map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[]
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-        if (vis[0]) setActive(vis[0].target.id)
-      },
-      { rootMargin: '-90px 0px -60% 0px' },
-    )
+    const io = new IntersectionObserver(([entry]) => {
+      const line = entry.rootBounds?.top ?? 145
+      const section = els.find((el) => el.getBoundingClientRect().bottom >= line)
+      setActive((section ?? els.at(-1))?.id ?? '')
+    }, { rootMargin: '-145px 0px 0px' })
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [items])
-  const jump = (id: string) => {
-    const el = document.getElementById(id)
-    if (!el) return
-    el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-    setActive(id)
-    history.replaceState(history.state, '', `#${id}`)
-  }
+  useEffect(() => {
+    const list = listRef.current
+    const link = list?.querySelector<HTMLElement>('[aria-current]')
+    if (!list || !link || list.clientWidth >= list.scrollWidth) return
+    const { left, right } = link.getBoundingClientRect()
+    if (left < 12 || right > list.clientWidth - 12) list.scrollLeft += (left + right - list.clientWidth) / 2
+  }, [active])
   return (
-    <nav aria-label="页内目录" data-block="P2.1-B2" className="sticky top-16 z-20 -mx-5 border-b border-line bg-page/95 px-5 backdrop-blur-sm md:-mx-8 md:px-8 lg:top-24 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
-      <p className="meta mb-2 hidden font-semibold lg:block">本页目录</p>
-      <ul className="scrollbar-none flex gap-1 overflow-x-auto py-2 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:py-0">
+    <nav aria-label="页内目录" data-block="P2.1-B2" className="sticky top-(--header-height) z-20 border-b border-line bg-white/95 backdrop-blur-md">
+      <ul ref={listRef} className="container-page scrollbar-none flex gap-6 overflow-x-auto md:gap-9">
         {items.map((i) => (
           <li key={i.id} className="shrink-0">
             <a
               href={`#${i.id}`}
-              onClick={(e) => {
-                e.preventDefault()
-                jump(i.id)
-              }}
+                onClick={(e) => { e.preventDefault(); jumpToSection(i.id) }}
               aria-current={active === i.id ? 'true' : undefined}
-              className={`block rounded-md px-3 py-2 text-[14px] whitespace-nowrap transition-colors lg:border-l-2 lg:rounded-none lg:py-1.5 ${
-                active === i.id ? 'bg-mint font-semibold text-brand-900 lg:border-brand lg:bg-transparent lg:text-brand' : 'text-ink-2 hover:text-ink lg:border-transparent'
+              className={`flex h-14 items-center border-b-[3px] pt-1 text-[15px] whitespace-nowrap transition-colors focus-visible:-outline-offset-4 ${
+                active === i.id ? 'border-brand font-bold text-brand' : 'border-transparent text-ink-2 hover:text-brand'
               }`}
             >
               {i.label}

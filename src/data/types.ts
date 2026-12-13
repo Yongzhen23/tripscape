@@ -203,6 +203,85 @@ export interface GroupAttraction {
   }
 }
 
+/** 已按场馆、票种核对的到访信息；日期是查阅日，不是页面更新时间。 */
+export interface Visit {
+  checked: string
+  /** 整处暂停接待时，任何到访问答都应优先提示闭馆安排。 */
+  closed?: true
+  hours?: string
+  /** 仅在有官方依据时注明具体路线、导览时长或停留上限。 */
+  duration?: string
+  booking?: string
+  /** 无障碍参观可能有路线限制。只标记明确提供的借用服务；可通行、可寄存不等于可借用。 */
+  mobility?: {
+    text: string
+    wheelchair?: 'free' | 'paid' | 'available'
+    stroller?: 'free' | 'paid' | 'available'
+    /** room 表示设有母婴室或专用哺乳空间；allowed 仅说明可哺乳。换尿片设施单独核实。 */
+    nursing?: 'room' | 'allowed'
+    changing?: true
+  }
+  /** storage 只记录明确提供或明确不提供存包服务的场馆，未知时省略。尺寸和适用路线见正文。 */
+  luggage?: {
+    text: string
+    storage?: boolean
+    lockers?: true
+    /** 免费存包不等于免费使用柜子；免费存衣、停婴儿车均不计入。 */
+    free?: 'storage' | 'lockers'
+    /** 仅在明确提到行李箱或登机箱时登记，尺寸等限制随正文一起展示。 */
+    suitcase?: boolean
+  }
+  fee?: string
+  access?: string
+  address?: string
+  refs: [org: string, title: string, url: string, updated?: string][]
+}
+
+interface InstitutionSource {
+  org: string
+  title: string
+  url: string
+  lang: 'zh' | 'en' | 'es' | 'pt' | 'fr'
+  updated?: string
+  accessed: string
+}
+
+export interface Heritage {
+  id: number
+  title: string
+  category: '文化遗产' | '自然遗产' | '文化与自然双重遗产'
+  year: number // 整个项目首次列入名录的年份
+  added?: number // 后续扩展时才纳入本站景点
+  note: string
+  accessed: string
+  scope?: InstitutionSource
+}
+
+export interface Milestone {
+  date: string // YYYY[-MM[-DD]]，公元前仅记作 -YYYY，无 0 年
+  endDate?: string
+  alternativeDate?: string // 两种断代并列，不表示起止区间
+  circa?: boolean
+  event: string
+}
+
+export interface AttractionDetails {
+  introduction?: string
+  highlight: string
+  story?: { title: string; body: string; lang: 'zh' | 'en' }
+  milestones?: Milestone[]
+  milestoneLang?: 'zh' | 'en' | 'both' // both 表示按两种语文的正文逐条核对，不使用结构化日期
+  milestoneArticle?: { lang: 'es' | 'fr' | 'pt' | 'it' | 'de' | 'ca' | 'ja'; title: string; revision: number; updated: string; accessed: string }
+  milestoneProperty?: 'P1619' | 'P571'
+  milestoneYearOnly?: boolean // 仅 Wikidata 交叉核对精度；日、月来自百科正文
+  milestoneRefs?: InstitutionSource[]
+  heritage?: Heritage[]
+  address?: string
+  directions?: string
+  height?: number
+  elevation?: number
+}
+
 /** 站内景点（小组内容 + 爬取数据合并） */
 export interface Attraction {
   code: string
@@ -225,6 +304,8 @@ export interface Attraction {
   overview?: string[]
   officialId?: string
   guide?: GroupAttraction['guide']
+  visit?: Visit
+  details?: AttractionDetails
   // —— 爬取数据
   qid?: string
   nameEn?: string | null

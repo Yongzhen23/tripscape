@@ -1,16 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, Info, Sparkles } from 'lucide-react'
+import { ArrowRight, Check, Info, Sparkles } from 'lucide-react'
 import { travelThemes, monthNames } from '../data/vocabulary'
 import { emptyConditions, findStore, openAssistant, type FindConditions } from '../lib/store'
 import { PageHeader } from '../components/ui'
 import { useDocumentTitle } from '../lib/nav'
 
-const steps = [
-  { n: 1, title: '填写旅行条件', text: '旅行预算、旅行天数、出行月份和兴趣标签，都可以只填一部分。' },
-  { n: 2, title: '查看候选目的地', text: '每个候选都逐条列出推荐依据：哪些条件命中、哪些未命中，以及数据来自哪里。' },
-  { n: 3, title: '查看详情或加入对比', text: '进入目的地详情核实信息，或把两三个候选加入对比。' },
-]
+const steps = ['填写旅行条件', '查看推荐依据', '对比目的地']
 
 /** P1 帮我找目的地 */
 export default function Find() {
@@ -37,15 +33,13 @@ export default function Find() {
     <div className="container-page">
       {/* P1-B1 页面引导与步骤说明区 */}
       <section data-block="P1-B1">
-        <PageHeader eyebrow="P1 · Find" title="帮我找目的地" en="Where to next" lead="还没确定去哪里？填写旅行条件，网站从已收录的目的地中筛选候选，并说明每个候选的推荐依据。" />
-        <ol className="grid gap-3 md:grid-cols-3">
-          {steps.map((s) => (
-            <li key={s.n} className="flex gap-3 rounded-[3px] border border-line bg-surface/60 p-4">
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand text-[13px] font-bold text-white tabular-nums">{s.n}</span>
-              <div>
-                <h2 className="t-h3 !text-[18px]">{s.title}</h2>
-                <p className="mt-0.5 text-[14px] text-ink-2">{s.text}</p>
-              </div>
+        <PageHeader title="帮我找目的地" lead="填入已经确定的旅行条件，就能查看适合你的城市和推荐理由。暂时没想好的可以留空。" />
+        <ol className="flex items-center gap-3 text-center text-[13px] sm:gap-5 sm:text-[15px]">
+          {steps.map((s, i) => (
+            <li key={s} className="flex flex-1 flex-col items-center gap-2 sm:flex-none sm:flex-row sm:gap-3">
+              <span className={`grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold tabular-nums ${i ? 'bg-mint text-brand' : 'bg-brand text-white'}`}>{i + 1}</span>
+              <span className={i ? 'text-ink-2' : 'font-bold text-brand'}>{s}</span>
+              {i < 2 && <span className="hidden h-px w-12 bg-line-strong sm:ml-2 sm:block" />}
             </li>
           ))}
         </ol>
@@ -54,7 +48,7 @@ export default function Find() {
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* P1-B2 旅行条件表单区（主） */}
         <section data-block="P1-B2" aria-labelledby="form-title" className="card p-5 md:p-8 lg:col-span-2">
-          <h2 id="form-title" className="font-display text-[26px] leading-tight md:text-[30px]">
+          <h2 id="form-title" className="t-h3">
             旅行条件
           </h2>
           <form onSubmit={submit} noValidate className="mt-6 space-y-6">
@@ -81,7 +75,7 @@ export default function Find() {
                     {budgetError}
                   </p>
                 )}
-                <p id="budget-help" className="meta mt-1.5">
+                <p id="budget-help" className="sr-only">
                   人民币，按每人全程计
                 </p>
               </div>
@@ -134,14 +128,14 @@ export default function Find() {
 
             <p className="flex gap-2 rounded-[10px] bg-mint/60 px-3.5 py-3 text-[13.5px] leading-relaxed text-ink-2">
               <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-brand" />
-              旅行预算与旅行天数会和目的地的参考费用（估算，每人每天 × 天数）比较；出行月份会和适宜月份（依据气候数据推导）比较；兴趣标签与目的地的旅行主题匹配。
+              按每人每天的参考费用估算全程花费。适宜月份依据历年气温和降水推算，兴趣标签可以多选。
             </p>
 
             <div className="flex flex-wrap gap-3 border-t border-line pt-6">
               <button type="submit" className="btn btn-primary min-w-[160px]">
-                帮我找目的地
+                帮我找目的地 <ArrowRight size={17} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => findStore.set((s) => ({ ...s, draft: emptyConditions }))} className="btn btn-secondary">
+              <button type="button" onClick={() => { setBudgetError(''); findStore.set((s) => ({ ...s, draft: emptyConditions })) }} className="btn btn-secondary">
                 清空条件
               </button>
             </div>
@@ -149,18 +143,16 @@ export default function Find() {
         </section>
 
         {/* P1-B3 AI 助手辅助入口卡片（辅） */}
-        <aside data-block="P1-B3" aria-labelledby="ai-entry" className="card flex flex-col gap-3 self-start p-5 md:p-6">
-          <span className="grid size-10 place-items-center rounded-[2px] bg-mint text-brand">
+        <aside data-block="P1-B3" aria-labelledby="ai-entry" className="flex flex-col gap-4 self-start rounded-lg bg-brand-900 p-6 text-white md:p-8">
+          <span className="grid size-11 place-items-center rounded-md bg-white/10 text-mint-200">
             <Sparkles size={20} aria-hidden="true" />
           </span>
-          <h2 id="ai-entry" className="t-h3 !text-[18px]">
-            想用一句话描述需求？
+          <h2 id="ai-entry" className="t-h3">
+            还没想好？问问 AI 助手
           </h2>
-          <p className="text-[14.5px] text-ink-2">偏好还比较模糊时，可以打开 AI 助手提问，例如“推荐依据是怎么得出的”“想看自然风光可以去哪”。</p>
-          <p className="meta">条件表单仍是推荐的主要方式；助手只根据站内资料回答，并附来源链接。</p>
-          <button type="button" onClick={() => openAssistant({ kind: 'find', conditions: draft })} className="btn btn-secondary mt-1 self-start">
-            <Sparkles size={16} aria-hidden="true" />
-            打开 AI 助手
+          <p className="text-[15px] text-white/85">试着问“想看自然风光可以去哪？”或“参考费用怎么算？”助手会根据站内资料回答，并附上来源。</p>
+          <button type="button" onClick={() => openAssistant({ kind: 'find', conditions: draft })} className="btn btn-light mt-1 self-start">
+            打开 AI 助手 <ArrowRight size={16} aria-hidden="true" />
           </button>
         </aside>
       </div>

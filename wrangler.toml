@@ -8,7 +8,9 @@ compatibility_date = "2026-12-01"
 binding = "AI"
 
 [vars]
-AI_PROVIDER = "gemini"
+AI_PROVIDER = "deepseek"
+# DEEPSEEK_MODEL = "deepseek-flash"       # 默认值，可覆盖
+# DEEPSEEK_API_KEY 必须作为 Secret 配置（wrangler pages secret put DEEPSEEK_API_KEY 或控制台），不要写在这里
 # GEMINI_MODEL = "gemini-3.5-flash-lite"     # 默认值，可覆盖
 # GEMINI_FALLBACK_MODELS = "gemini-3.7-flash"
 # GEMINI_API_KEY 必须作为 Secret 配置（wrangler pages secret put GEMINI_API_KEY 或控制台），不要写在这里

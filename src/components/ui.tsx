@@ -31,16 +31,14 @@ export function LandscapeTags({ types, className = '' }: { types: string[]; clas
   )
 }
 
-/** 一级页面标题区：中文衬线主标 + 英文斜体副标 + 导语（层级：label → h1 → lead） */
-export function PageHeader({ title, en, lead, eyebrow, children }: { title: string; en?: string; lead?: ReactNode; eyebrow?: string; children?: ReactNode }) {
+/** 一级页面标题：区块编号留在 data-block，正文直接说明能做什么。 */
+export function PageHeader({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="pt-14 pb-10 md:pt-20 md:pb-12">
-      {eyebrow && <p className="t-label mb-4">{eyebrow}</p>}
-      <h1 className="t-h1 enter">
-        {title}
-        {en && <span className="t-en ml-3 block text-[0.42em] md:ml-4 md:inline">{en}</span>}
-      </h1>
-      {lead && <p className="t-lead enter-2 mt-5 max-w-[42em]">{lead}</p>}
+    <div className="flex flex-wrap items-center justify-between gap-4 pt-8 pb-6 md:pt-11 md:pb-8">
+      <div>
+        <h1 className="t-h1 enter">{title}</h1>
+        {lead && <p className="enter-2 mt-2 max-w-[46em] text-[15px] text-ink-2">{lead}</p>}
+      </div>
       {children}
     </div>
   )
@@ -96,7 +94,7 @@ export function BackButton({ label, onClick }: { label: string; onClick: () => v
 }
 
 /** 图片署名：作品名 · 作者 · Wikimedia Commons · 许可（链接到许可） */
-export function Credit({ photo, className = '' }: { photo: Photo; className?: string }) {
+export function Credit({ photo, className = '' }: { photo: Pick<Photo, 'pageUrl' | 'work' | 'author' | 'license'> & { licenseUrl: string | null }; className?: string }) {
   return (
     <p className={`meta ${className}`}>
       <a href={photo.pageUrl} target="_blank" rel="noreferrer" className="hover:text-ink-2 hover:underline underline-offset-2">
@@ -105,21 +103,21 @@ export function Credit({ photo, className = '' }: { photo: Photo; className?: st
       {' · '}
       {photo.author}
       {' · '}Wikimedia Commons{' · '}
-      <a href={photo.licenseUrl} target="_blank" rel="noreferrer license" className="underline underline-offset-2 hover:text-ink-2">
-        {photo.license}
-      </a>
+      {photo.licenseUrl ? (
+        <a href={photo.licenseUrl} target="_blank" rel="noreferrer license" className="underline underline-offset-2 hover:text-ink-2">{photo.license}</a>
+      ) : photo.license}
     </p>
   )
 }
 
-/** 页内空状态 / 提示（无搜索结果、空收藏、对比项不足）：编辑型排版，不用图标圆片 */
+/** 页内空状态 / 提示（无搜索结果、空收藏、对比项不足） */
 export function EmptyState({ icon, title, children, actions }: { icon?: ReactNode; title: string; children?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="border-y border-line-strong py-12 md:py-16">
-      {icon && <div className="mb-5 text-ink-3 [&_svg]:size-6">{icon}</div>}
-      <h3 className="t-h2 max-w-[20em]">{title}</h3>
-      {children && <div className="t-lead mt-4 max-w-[38em]">{children}</div>}
-      {actions && <div className="mt-8 flex flex-wrap gap-2">{actions}</div>}
+    <div className="card flex flex-col items-center px-5 py-12 text-center md:py-16">
+      {icon && <div className="mb-5 grid size-14 place-items-center rounded-full bg-mint text-brand [&_svg]:size-6">{icon}</div>}
+      <h2 className="t-h3 max-w-[32em]">{title}</h2>
+      {children && <div className="mt-3 max-w-[38em] text-[15px] [&_ul]:justify-center">{children}</div>}
+      {actions && <div className="mt-7 flex flex-wrap justify-center gap-2.5">{actions}</div>}
     </div>
   )
 }

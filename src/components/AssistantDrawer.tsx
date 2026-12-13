@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ExternalLink, Info, Loader2, Send, Sparkles, X } from 'lucide-react'
+import { ArrowUpRight, ExternalLink, Loader2, Send, Sparkles, X } from 'lucide-react'
 import { answer, contextTitle, presetQuestions, type Answer } from '../lib/assistant'
 import { closeAssistant, uiStore } from '../lib/store'
 import { askApi, getApiStatus, type ApiCitation, type ApiStatus } from '../lib/assistantApi'
+import { Modal } from './Modal'
 
 interface Msg {
   role: 'user' | 'bot'
@@ -17,6 +18,8 @@ interface Msg {
 }
 
 const MODEL_LABEL: Record<string, string> = {
+  'deepseek-flash': 'DeepSeek Flash',
+  'deepseek-v4-pro': 'DeepSeek V4 Pro',
   'claude-haiku-5-5': 'Claude Haiku 5.5',
   'gemini-3.8-flash': 'Gemini 3.8 Flash',
   'gemini-3.7-flash': 'Gemini 3.7 Flash（免费层）',
@@ -25,14 +28,12 @@ const MODEL_LABEL: Record<string, string> = {
   '@cf/openai/gpt-oss-20b': 'gpt-oss-20b（Cloudflare Workers AI）',
 }
 
-/** G4 AI 助手侧边面板（P1、P2.1、P3.1）：服务端配置 AI 提供商（Workers AI / Gemini / Anthropic）时调用模型，只依据站内资料回答并给出引用；未配置时使用离线规则化回答。可随时退出 */
+/** G4：全站可打开；详情页读取对应对象，其他页面按旅行条件提问。 */
 export function AssistantDrawer() {
   const { assistant: ctx } = uiStore.use()
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [q, setQ] = useState('')
   const listRef = useRef<HTMLDivElement>(null)
-  const closeRef = useRef<HTMLButtonElement>(null)
-  const key = ctx ? JSON.stringify(ctx.kind === 'find' ? { k: 'find' } : ctx) : ''
   const [api, setApi] = useState<{ status: ApiStatus; model: string | null }>({ status: 'unknown', model: null })
   const busy = msgs.some((m) => m.pending)
 
@@ -46,22 +47,11 @@ export function AssistantDrawer() {
   }, [ctx])
 
   useEffect(() => {
-    setMsgs([])
-    setQ('')
-  }, [key])
-  useEffect(() => {
-    if (!ctx) return
-    const prev = document.activeElement as HTMLElement | null
-    closeRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeAssistant()
-    window.addEventListener('keydown', onKey)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      prev?.focus?.()
-    }
-  }, [ctx])
-  useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' })
+    const list = listRef.current
+    if (!list || !msgs.length) return
+    // 长回答从问题处开始读，避免一跳到底只看到引用。
+    const question = list.children[msgs.length - 2] as HTMLElement | undefined
+    list.scrollTo({ top: (question?.offsetTop ?? list.scrollHeight) - 16, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [msgs])
 
   if (!ctx) return null
@@ -69,12 +59,12 @@ export function AssistantDrawer() {
     const text = question.trim()
     if (!text || busy) return
     setQ('')
+    setMsgs((m) => [...m, { role: 'user', text }, { role: 'bot', pending: true }])
     const status = api.status === 'unknown' ? (await getApiStatus()).status : api.status
     if (status !== 'ready') {
-      setMsgs((m) => [...m, { role: 'user', text }, { role: 'bot', answer: answer(ctx, text) }])
+      setMsgs((m) => [...m.slice(0, -1), { role: 'bot', answer: answer(ctx, text) }])
       return
     }
-    setMsgs((m) => [...m, { role: 'user', text }, { role: 'bot', pending: true }])
     const r = await askApi(ctx, text)
     const reply: Msg =
       r.kind === 'ok'
@@ -90,54 +80,42 @@ export function AssistantDrawer() {
     ask(q)
   }
 
+  const questions = presetQuestions(ctx)
   return (
-    <div className="fixed inset-0 z-50" data-block="G4">
-      <div className="absolute inset-0 bg-ink/30" onClick={closeAssistant} aria-hidden="true" style={{ animation: 'fade-in 160ms ease-out' }} />
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="assistant-title"
-        className="absolute inset-y-0 right-0 flex w-full max-w-[440px] flex-col bg-surface shadow-2xl"
-        style={{ animation: 'drawer-in 220ms cubic-bezier(.22,1,.36,1)' }}
-      >
-        <header className="border-b border-line px-5 pt-4 pb-3">
+    <Modal titleId="assistant-title" close={closeAssistant} className="assistant-dialog">
+      <section data-block="G4" className="flex h-full flex-col">
+        <header className="border-b border-line px-5 py-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 id="assistant-title" className="flex items-center gap-2 t-h3 !text-[18px]">
-              <Sparkles size={18} aria-hidden="true" className="text-brand" />
-              AI 助手
-              {api.status !== 'ready' && <span className="rounded-full bg-mint px-2 py-0.5 text-[12px] font-semibold text-brand-900">离线演示</span>}
-            </h2>
-            <button ref={closeRef} type="button" onClick={closeAssistant} className="btn btn-secondary btn-sm">
-              <X size={16} aria-hidden="true" />
-              退出助手
+            <div className="flex items-center gap-3">
+              <span className="grid size-11 shrink-0 place-items-center rounded-md bg-brand text-white"><Sparkles size={22} aria-hidden="true" /></span>
+              <div>
+                <h2 id="assistant-title" className="text-lg">AI 旅行助手</h2>
+                <p className="meta">{contextTitle(ctx)}</p>
+              </div>
+            </div>
+            <button type="button" onClick={closeAssistant} className="icon-btn" aria-label="退出助手">
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
-          {api.status === 'ready' ? (
-            <p className="mt-2 flex gap-1.5 text-[12.5px] leading-snug text-ink-3">
-              <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
-              由 {MODEL_LABEL[api.model ?? ''] ?? api.model} 生成，只依据站内资料回答，资料里没有的会直接说明。回答附引用，请回到详情页或来源核对。
-            </p>
-          ) : (
-            <p className="mt-2 flex gap-1.5 rounded-md bg-accent-50 px-2.5 py-2 text-[12.5px] leading-snug text-accent-700" role="status">
-              <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
-              {api.status === 'not_configured'
-                ? 'AI 未配置（站点管理员未提供密钥或 AI 绑定），以下为离线演示回答：按站内资料规则化生成，附来源链接。'
-                : api.status === 'unavailable'
-                  ? 'AI 接口不可用，以下为离线演示回答：按站内资料规则化生成，附来源链接。'
-                  : '正在检查 AI 服务状态……'}
-            </p>
-          )}
-          <p className="mt-2 text-[13px] text-ink-2">
-            当前页面：<span className="font-semibold text-ink">{contextTitle(ctx)}</span>
-          </p>
         </header>
-
-        <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-5 py-4" aria-live="polite">
+        <p role="status" className="bg-mint/75 px-5 py-2.5 text-[13px] text-brand-900">
+          {api.status === 'ready'
+            ? `${MODEL_LABEL[api.model ?? ''] ?? api.model ?? 'AI'} · 基于站内资料回答，请核对引用。`
+            : api.status === 'unknown' ? '正在连接旅行助手…'
+              : `${api.status === 'unavailable' ? '服务暂不可用，' : ''}离线演示 · 按站内资料和预设规则回答。`}
+        </p>
+        <div ref={listRef} className="relative min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain bg-page px-5 py-6" aria-live="polite">
           {!msgs.length && (
-            <div className="rounded-lg bg-page p-4 text-[14px] text-ink-2">
-              {ctx.kind === 'find'
-                ? '条件表单仍是推荐的主要方式。你可以在这里问我推荐是怎么得出的，或者用一句话描述想去的地方。'
-                : '可以让我概括本页内容、说明分类，或者告诉你信息来自哪里。'}
+            <div>
+              <h3 className="font-display text-2xl">{ctx.kind === 'find' ? '想去什么样的地方？' : '想先了解什么？'}</h3>
+              <p className="mt-2 text-sm text-ink-2">{ctx.kind === 'find' ? '告诉我你的预算、假期或喜欢的风景，看看有哪些合适的目的地。' : '我可以整理本页的旅行信息，帮你找到相关资料和出处。'}</p>
+              <div className="mt-6 space-y-2.5">
+                {questions.map((p) => (
+                  <button key={p} type="button" onClick={() => ask(p)} className="flex min-h-12 w-full items-center justify-between gap-2 rounded-md border border-line bg-white px-4 text-left text-[15px] transition-colors hover:border-brand hover:text-brand">
+                    {p}<ArrowUpRight size={16} aria-hidden="true" className="text-brand" />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {msgs.map((m, i) =>
@@ -146,7 +124,7 @@ export function AssistantDrawer() {
                 {m.text}
               </p>
             ) : (
-              <div key={i} className="max-w-[95%] rounded-2xl rounded-bl-md border border-line bg-page px-4 py-3 text-[14.5px] leading-relaxed">
+              <div key={i} className="max-w-[96%] rounded-2xl rounded-bl-sm border border-line bg-white px-4 py-3.5 text-[15px] leading-relaxed">
                 {m.pending && (
                   <p className="flex items-center gap-2 text-ink-3">
                     <Loader2 size={15} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
@@ -228,27 +206,25 @@ export function AssistantDrawer() {
           )}
         </div>
 
-        <div className="border-t border-line px-5 pt-3 pb-4">
-          <p className="meta mb-2">常用问题</p>
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {presetQuestions(ctx).map((p) => (
-              <button key={p} type="button" disabled={busy} onClick={() => ask(p)} className="chip !min-h-8 !text-[13px]">
-                {p}
-              </button>
-            ))}
-          </div>
-          <form onSubmit={submit} className="flex gap-2">
+        <div className="border-t border-line px-4 pt-4 pb-[max(16px,env(safe-area-inset-bottom))]">
+          {msgs.length > 0 && (
+            <div className="scrollbar-none mb-3 flex gap-2 overflow-x-auto" role="group" aria-label="常用问题">
+              {questions.map((p) => (
+                <button key={p} type="button" disabled={busy} onClick={() => ask(p)} className="chip shrink-0 text-[13px] focus-visible:-outline-offset-4">{p}</button>
+              ))}
+            </div>
+          )}
+          <form onSubmit={submit} className="flex gap-2 rounded-md border border-line-strong bg-white p-1.5 focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/10">
             <label htmlFor="assistant-input" className="sr-only">
               向 AI 助手提问
             </label>
-            <input id="assistant-input" value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} className="field !h-11 flex-1" placeholder="输入问题，例如“几月去合适”" />
-            <button type="submit" disabled={busy} className="btn btn-primary !px-3.5" aria-label="提问">
-              <Send size={16} aria-hidden="true" />
-              提问
+            <input id="assistant-input" value={q} maxLength={500} onChange={(e) => setQ(e.target.value)} className="h-11 min-w-0 flex-1 px-2 outline-none" placeholder="输入你的旅行问题…" enterKeyHint="send" />
+            <button type="submit" disabled={busy || !q.trim()} className="btn btn-primary size-11 !px-0" aria-label="提问">
+              <Send size={18} aria-hidden="true" />
             </button>
           </form>
         </div>
       </section>
-    </div>
+    </Modal>
   )
 }

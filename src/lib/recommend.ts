@@ -13,6 +13,8 @@ export interface Reason {
   status: ReasonStatus
   label: string
   detail: string
+  /** 补充说明不进入推荐条件计数。 */
+  supplementary?: boolean
   evidence?: ThemeEvidence
   /** 数据来源说明（名称 + 链接） */
   source?: { name: string; url: string }
@@ -138,6 +140,7 @@ export function recommend(c: FindConditions): RecommendResult {
         if (counts) hits++
         reasons.push({
           status: 'hit',
+          supplementary: !counts,
           label: `住宿分档 · 每人每天预算约 ${fmt(Math.round(perDay))} 元`,
           detail: `可覆盖“${best.label}”档住宿（每晚约 ${fmt(best.price)} 元）；各档每晚中位数：${list}（原文价格按汇率换算，多为每间房价）${counts ? '' : '；仅作参考，不重复计分'}`,
           source,
@@ -146,6 +149,7 @@ export function recommend(c: FindConditions): RecommendResult {
         if (counts) misses++
         reasons.push({
           status: 'miss',
+          supplementary: !counts,
           label: `住宿分档 · 每人每天预算约 ${fmt(Math.round(perDay))} 元`,
           detail: `低于最便宜一档“${lt[0].label}”的住宿每晚中位数 ${fmt(lt[0].price)} 元；各档：${list}${counts ? '' : '；仅作参考，不重复计分'}`,
           source,

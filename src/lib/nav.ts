@@ -1,5 +1,5 @@
 // 返回来源（04 导航流程：详情页“返回”回到实际进入它的页面，面包屑表示结构位置，两者分别呈现）
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useEffect } from 'react'
 
 // 不直接引用数据模块（避免首页、页头为了一个返回标签加载全部数据）：
@@ -23,7 +23,6 @@ export function labelForPath(pathname: string): string {
   if (pathname === '/globe') return '地球仪'
   const known = titles.get(pathname)
   if (known) return known
-  if (/^\/destinations\/[^/]+\/diorama/.test(pathname)) return '3D 沙盘'
   if (pathname.startsWith('/destinations/')) return '目的地详情'
   if (pathname.startsWith('/attractions/')) return '景点详情'
   return '上一页'
@@ -33,6 +32,18 @@ export function labelForPath(pathname: string): string {
 export function useFromState(): FromState {
   const loc = useLocation()
   return { from: { path: loc.pathname + loc.search, label: labelForPath(loc.pathname) } }
+}
+
+/** 原页筛选不增加历史记录。连续操作时上一次导航可能还没渲染，合并到浏览器已更新的网址上。 */
+export function usePageQuery() {
+  const [params, setParams] = useSearchParams()
+  const update = (patch: Record<string, string | null>) => {
+    const next = new URLSearchParams(window.location.search)
+    for (const [k, v] of Object.entries(patch)) v ? next.set(k, v) : next.delete(k)
+    setParams(next, { replace: true })
+  }
+  const reset = () => setParams({}, { replace: true })
+  return { params, update, reset }
 }
 
 /** 详情页的返回：有来源时回到来源（history 返回，保留筛选、关键词、滚动位置），否则回到所属列表 */

@@ -187,10 +187,23 @@ export default function Compare() {
   const rows = useRows(basis.people, basis.days)
   const rest = destinations.filter((d) => !slugs.includes(d.slug))
   const insufficient = items.length < 2
+  const replaceControl = (d: Destination, mobile = false) => (
+    <select
+      id={`${mobile ? 'mobile-' : ''}rep-${d.slug}`}
+      aria-label={`替换${d.name}`}
+      value=""
+      onChange={(e) => e.target.value && replaceInCompare(d.slug, e.target.value)}
+      className="h-11 w-full min-w-0 rounded-sm border border-line-strong bg-surface px-1 text-[13px] font-medium text-ink-2 md:h-10 md:w-24 md:px-2"
+      disabled={!rest.length}
+    >
+      <option value="">替换为…</option>
+      {rest.map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}
+    </select>
+  )
 
   return (
     <div className="container-page">
-      <PageHeader eyebrow="P5 · Compare" title="目的地对比" en="Side by side" lead={`并排比较 2–${COMPARE_MAX} 个城市目的地，各列使用相同字段；缺数据的字段标为“未收录”；参考费用为估算，按“人数 × 天数”换算。景点不参加对比。`} />
+      <PageHeader title="目的地对比" lead={`选择 2–${COMPARE_MAX} 座城市，并排查看适宜月份、交通和景点。参考费用按人数和天数估算。`} />
 
       {/* P5-B1 对比对象管理与费用统一口径栏 */}
       <section data-block="P5-B1" aria-label="管理对比对象" className="card p-4 md:p-5">
@@ -239,11 +252,11 @@ export default function Compare() {
               )}
             </ul>
           </div>
-          <fieldset className="flex flex-wrap items-end gap-3">
+          <fieldset className="grid w-full max-w-[260px] grid-cols-[1fr_auto_1fr] items-end gap-3">
             <legend className="mb-2 text-[14px] font-semibold">费用口径</legend>
             <label className="text-[13px] text-ink-2">
               人数
-              <select value={basis.people} onChange={(e) => costBasisStore.set({ ...basis, people: Number(e.target.value) })} className="field mt-1 !h-10 !w-24 !text-[14px]">
+              <select value={basis.people} onChange={(e) => costBasisStore.set({ ...basis, people: Number(e.target.value) })} className="field mt-1 block text-sm">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={n}>
                     {n} 人
@@ -256,7 +269,7 @@ export default function Compare() {
             </span>
             <label className="text-[13px] text-ink-2">
               天数
-              <select value={basis.days} onChange={(e) => costBasisStore.set({ ...basis, days: Number(e.target.value) })} className="field mt-1 !h-10 !w-24 !text-[14px]">
+              <select value={basis.days} onChange={(e) => costBasisStore.set({ ...basis, days: Number(e.target.value) })} className="field mt-1 block text-sm">
                 {Array.from({ length: 14 }, (_, i) => i + 1).map((n) => (
                   <option key={n} value={n}>
                     {n} 天
@@ -266,7 +279,7 @@ export default function Compare() {
             </label>
           </fieldset>
         </div>
-        <p className="meta mt-3">统一口径后，参考费用一行按“每人每天估算 × 人数 × 天数”计算；住宿价格分档按“每晚中位数 × 晚数（= 天数）”计算，不按人数分摊。缺数据的目的地显示“未收录”，不做推算。</p>
+        <p className="meta mt-3">参考费用按每人每天的估算值计算。住宿按每晚价格中位数单独列出，晚数暂按旅行天数计算。</p>
       </section>
 
       {/* P5-B2 结构化并排对比表区（含对比项不足态） */}
@@ -291,7 +304,7 @@ export default function Compare() {
         ) : (
           <>
             {/* 桌面：并排表格 */}
-            <div className="hidden overflow-x-auto rounded-[3px] border border-line bg-surface md:block">
+            <div className="card hidden overflow-x-auto md:block">
               <table className="w-full table-fixed border-collapse text-left text-[14px] leading-relaxed">
                 <caption className="sr-only">目的地对比表</caption>
                 <colgroup>
@@ -306,30 +319,14 @@ export default function Compare() {
                     {items.map((d) => (
                       <th key={d.slug} scope="col" className="px-4 py-4 align-top">
                         <DestinationCover d={d} className="aspect-[16/9] rounded-[10px]" sizes="400px" />
-                        <div className="mt-3 flex items-start justify-between gap-2">
+                        <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
                           <div>
                             <span className="block t-h3 !text-[18px]">{d.name}</span>
                             <span className="meta font-normal">
                               {d.country} · {d.continent}
                             </span>
                           </div>
-                          <label className="sr-only" htmlFor={`rep-${d.slug}`}>
-                            替换{d.name}
-                          </label>
-                          <select
-                            id={`rep-${d.slug}`}
-                            value=""
-                            onChange={(e) => e.target.value && replaceInCompare(d.slug, e.target.value)}
-                            className="h-9 max-w-[96px] rounded-md border border-line-strong bg-surface px-2 text-[13px] font-normal text-ink-2"
-                            disabled={!rest.length}
-                          >
-                            <option value="">替换为…</option>
-                            {rest.map((r) => (
-                              <option key={r.slug} value={r.slug}>
-                                {r.name}
-                              </option>
-                            ))}
-                          </select>
+                          {replaceControl(d)}
                         </div>
                       </th>
                     ))}
@@ -375,15 +372,13 @@ export default function Compare() {
                 {items.map((d) => (
                   <li key={d.slug} className="card overflow-hidden">
                     <DestinationCover d={d} className="aspect-[4/3]" sizes="200px" />
-                    <div className="p-2.5">
-                      <p className="t-h3 !text-[18px]">{d.name}</p>
+                    <div className="p-2.5 max-[368px]:p-1.5">
+                      <p className="truncate text-base font-bold text-ink" title={d.name}>{d.name}</p>
                       <div className="mt-2 flex flex-col gap-1.5">
                         <Link to={`/destinations/${d.slug}`} state={from} className="btn btn-primary btn-sm !px-2 !text-[13px]">
                           查看详情
                         </Link>
-                        <button type="button" onClick={() => removeFromCompare(d.slug)} className="btn btn-secondary btn-sm !px-2 !text-[13px]">
-                          移除
-                        </button>
+                        {replaceControl(d, true)}
                       </div>
                     </div>
                   </li>

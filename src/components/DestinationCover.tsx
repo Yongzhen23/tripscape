@@ -3,8 +3,7 @@ import { photos } from '../data/photos'
 import { Photo } from './Photo'
 
 /**
- * 目的地封面：北京 / 罗马 / 悉尼借用关联景点照片（详情页标注作者与许可）；
- * 巴黎 / 新加坡没有图片素材，用品牌色排版封面（城市名 + 外文名 + 国家），不使用生成或来源不明的图片。
+ * 城市或关联景点照片（详情页标注作者与许可）；缺少照片时用城市名与国家排版。
  */
 export function DestinationCover({ d, className = '', sizes, eager }: { d: Destination; className?: string; sizes?: string; eager?: boolean }) {
   const photo = d.coverPhotoId ? photos[d.coverPhotoId] : null

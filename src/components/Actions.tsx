@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { Check, GitCompareArrows, Heart } from 'lucide-react'
 import { addToCompare, COMPARE_MAX, isFavorite, removeFromCompare, toggleFavorite, useCompare, useFavorites, type FavType } from '../lib/store'
@@ -14,9 +15,9 @@ export function FavoriteButton({ type, id, name, size = 'sm', iconOnly = false }
       aria-label={iconOnly ? (on ? `取消收藏${name}` : `收藏${name}`) : undefined}
       title={on ? '已收藏，点击取消' : '收藏到本机'}
       onClick={() => toggleFavorite(type, id)}
-      className={`btn btn-secondary ${size === 'sm' ? 'btn-sm' : ''} ${on ? '!border-accent !bg-accent-50 !text-ink' : ''}`}
+      className={iconOnly ? 'photo-favorite' : `btn btn-secondary ${size === 'sm' ? 'btn-sm' : ''} ${on ? '!border-accent !bg-accent-50 !text-ink' : ''}`}
     >
-      <Heart size={16} aria-hidden="true" className={on ? 'fill-accent text-accent' : ''} />
+      <Heart size={iconOnly ? 20 : 16} aria-hidden="true" className={on ? 'fill-accent text-accent' : ''} />
       {!iconOnly && (on ? '已收藏' : '收藏')}
     </button>
   )
@@ -45,10 +46,11 @@ export function CompareButton({ slug, size = 'sm' }: { slug: string; size?: 'sm'
         {on ? <Check size={16} aria-hidden="true" /> : <GitCompareArrows size={16} aria-hidden="true" />}
         {on ? '已加入对比' : '加入对比'}
       </button>
-      {full && (
-        <span role="status" className="absolute bottom-full left-0 z-20 mb-2 w-60 rounded-md bg-ink px-3 py-2 text-[13px] leading-snug text-white shadow-lg">
-          对比栏最多 {COMPARE_MAX} 个目的地，请先在底部对比栏移除一个。
-        </span>
+      {full && !on && list.length >= COMPARE_MAX && createPortal(
+        <span role="status" className="fixed bottom-24 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-md bg-ink px-4 py-3 text-sm text-white shadow-lg">
+          最多对比 {COMPARE_MAX} 个目的地，请先移除一个。<Link to="/compare" className="ml-1 underline underline-offset-4">查看对比</Link>
+        </span>,
+        document.body,
       )}
     </span>
   )

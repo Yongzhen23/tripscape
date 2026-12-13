@@ -2,7 +2,7 @@
 // 名称 = 标记表优选术语；变体 = 标记表“变体”列；景观类型 = 01 网站地图表格 6；
 // 旅行主题 = 09 元数据“主题”前半部分（R0016 起已登记），R0001–R0015 元数据待补充的，按概况正文判断（见 docs/CONTENT_NOTES.md）。
 // overview 为素材正文原文（R0001/R0004/…/R0043）；guide.tips 摘自同一正文；guide.booking 依据官方入口素材描述（R0003/…/R0045）。
-// 开放时间、门票价格等具体数字素材未收录，页面写“以官方页面为准”并链接官方入口。
+// 开放时间、票价等官网核对记录独立维护在 ../visits.ts，按 QID 与原稿合并。
 import type { GroupAttraction } from '../types'
 
 export const groupAttractions: GroupAttraction[] = [
