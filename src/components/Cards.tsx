@@ -48,7 +48,7 @@ function PlaceCard({ item, type, image, location, tags, story, extra, footer }: 
             <Link to={`/${type}s/${item.slug}`} state={from} className="tile-title after:absolute after:inset-0 after:rounded-lg after:content-['']">
               {item.name}
             </Link>
-            {latin && latin !== item.name && <span className="ml-2 text-sm font-medium text-ink-3">{latin}</span>}
+            {latin && latin !== item.name && <em lang="en" className="album-en ml-2 text-[0.98em]">{latin}</em>}
           </h3>
         </div>
         {!story && item.summary && <p className="t-small line-clamp-2">{item.summary}</p>}

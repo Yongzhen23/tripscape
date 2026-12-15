@@ -57,6 +57,8 @@ export function matchPlaces(query: string) {
     for (let start = available.indexOf(term); start >= 0; start = available.indexOf(term, start + term.length)) {
       const end = start + term.length
       if (term === '大峡谷' && q.slice(start - 2, start) === '西海') continue
+      // “英国博物馆”中的“国博”横跨国名和类别，不能当作中国国家博物馆的简称。
+      if (term === '国博' && (q.startsWith('物馆', end) || q.startsWith('物院', end))) continue
       if (latin && /[a-z]/.test((q[start - 1] ?? '') + (q[end] ?? ''))) continue
       available = available.slice(0, start) + ' '.repeat(term.length) + available.slice(end)
       if (!matches.some((m) => m.item === item)) matches.push({ item, input, start, end })

@@ -29,7 +29,7 @@ function Module({ id, block, no, title, en, children, className = '' }: { id: st
           <h2 id={`${id}-h`} className="t-h2">
             {title}
           </h2>
-          <p className="hidden text-sm text-ink-3 md:block">{en}</p>
+          <p lang="en" className="album-en hidden text-xl md:block">{en}</p>
         </div>
         {children}
       </div>
@@ -101,7 +101,7 @@ export default function DestinationDetail() {
         <div className="mt-auto pt-11">
           <p className="flex items-center gap-1.5 text-sm"><MapPin size={16} aria-hidden="true" />{d.country} · {d.continent}</p>
           <h1 className="t-display enter mt-2">
-            {d.name}{d.latin && d.latin !== d.name && <span className="ml-3 inline-block text-[.44em] font-medium">{d.latin}</span>}
+            {d.name}{d.latin && d.latin !== d.name && <em lang="en" className="ml-3 inline-block font-[family-name:var(--font-script)] text-[.54em] font-normal text-[#fff0ce] italic">{d.latin}</em>}
           </h1>
           {d.summary && <p className="mt-3 max-w-[38em] text-base">{d.summary}</p>}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/90">

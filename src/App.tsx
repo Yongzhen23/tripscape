@@ -8,6 +8,7 @@ function page<T extends ComponentType>(load: () => Promise<{ default: T }>) {
 }
 
 const Home = page(() => import('./pages/Home'))
+const Guide = page(() => import('./pages/Guide'))
 const Find = page(() => import('./pages/Find'))
 const FindResults = page(() => import('./pages/FindResults'))
 const Destinations = page(() => import('./pages/Destinations'))
@@ -27,6 +28,7 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} /> {/* P0 首页 */}
+        <Route path="guide" element={<Guide />} /> {/* 开场邀请与使用指南页 */}
         <Route path="find" element={<Find />} /> {/* P1 帮我找目的地 */}
         <Route path="find/results" element={<FindResults />} /> {/* P1.1 推荐结果 */}
         <Route path="destinations" element={<Destinations />} /> {/* P2 浏览目的地 */}

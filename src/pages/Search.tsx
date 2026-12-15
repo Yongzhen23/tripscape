@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom'
-import { ArrowRightLeft, Info, SearchX, X } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRightLeft, ChevronRight, Info, Search as SearchIcon, SearchX, X } from 'lucide-react'
 import { search, searchSuggestions } from '../lib/search'
 import { visitFields } from '../lib/attractionInfo'
 import { AttractionCard, DestinationCard } from '../components/Cards'
@@ -8,7 +9,8 @@ import { LoadMore } from '../components/ListControls'
 import { EmptyState } from '../components/ui'
 import { destinationBySlug, destinations } from '../data/destinations'
 import { attractions } from '../data/attractions'
-import { useDocumentTitle, usePageQuery } from '../lib/nav'
+import { photos } from '../data/photos'
+import { useDocumentTitle, useFromState, usePageQuery } from '../lib/nav'
 
 const PAGE = 18
 const guideReasons = new Set(['参观指南', '游览看点'])
@@ -17,7 +19,119 @@ function Reasons({ reasons }: { reasons: string[] }) {
   return <p className="meta">匹配：{reasons.join('、')}</p>
 }
 
-/** P4 搜索结果：由 G2 搜索框进入，分“目的地”“景点”两组；变体词提示映射到的优选术语 */
+function AlbumLookup() {
+  const navigate = useNavigate()
+  const from = useFromState()
+  const [draft, setDraft] = useState('')
+  const trimmed = draft.trim()
+  const live = trimmed ? search(trimmed) : null
+  const picks = live
+    ? [
+        ...live.destinations.slice(0, 4).map((d) => ({
+          key: `d:${d.item.slug}`,
+          to: `/destinations/${d.item.slug}`,
+          name: d.item.name,
+          sub: `${d.item.country} · 目的地`,
+          thumb: d.item.coverPhotoId ? photos[d.item.coverPhotoId]?.thumb : undefined,
+        })),
+        ...live.attractions.slice(0, 4).map((a) => ({
+          key: `a:${a.item.slug}`,
+          to: `/attractions/${a.item.slug}`,
+          name: a.item.name,
+          sub: `${a.item.country} · 景点`,
+          thumb: a.item.photoId ? photos[a.item.photoId]?.thumb : undefined,
+        })),
+      ].slice(0, 6)
+    : []
+
+  const starterCities = ['tokyo', 'paris', 'new-york-city']
+    .map((slug) => destinationBySlug[slug])
+    .filter(Boolean)
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault()
+    if (trimmed) navigate(`/search?q=${encodeURIComponent(trimmed)}`)
+  }
+
+  return (
+    <div className="pb-6">
+      <section data-block="P4-B1" className="lookup-section">
+        <p className="lookup-eyebrow" lang="en">
+          Somewhere in mind
+        </p>
+        <h1 className="lookup-title">心里的那一站，叫什么？</h1>
+        <form role="search" onSubmit={onSubmit} className="lookup-form">
+          <SearchIcon size={22} aria-hidden="true" className="shrink-0 text-ink-3" />
+          <input
+            type="search"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            maxLength={80}
+            autoFocus
+            autoComplete="off"
+            placeholder="输入城市、景点、国家或别称（如：紫禁城、圣托里尼）"
+            aria-label="输入城市、景点、国家或别称"
+          />
+          <button type="submit" className="btn btn-primary rounded-full px-7">
+            搜索
+          </button>
+        </form>
+
+        <div aria-live="polite">
+          {!trimmed ? (
+            <div className="quick-picks">
+              <span>试试</span>
+              {searchSuggestions.map((s) => (
+                <Link key={s} to={`/search?q=${encodeURIComponent(s)}`}>
+                  {s}
+                </Link>
+              ))}
+            </div>
+          ) : picks.length > 0 ? (
+            <div className="suggested-destinations">
+              {picks.map((p) => (
+                <Link key={p.key} to={p.to} state={from}>
+                  {p.thumb && <img src={p.thumb} alt="" />}
+                  <span>
+                    <strong className="font-semibold text-ink">{p.name}</strong>
+                    <small>{p.sub}</small>
+                  </span>
+                  <ChevronRight size={17} aria-hidden="true" className="ml-auto shrink-0 text-ink-3" />
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 text-sm text-ink-3">暂时没找到这个名字，试试邻近的城市、别称，或按回车查看完整检索。</p>
+          )}
+        </div>
+      </section>
+
+      {starterCities.length > 0 && (
+        <section className="mt-10" aria-labelledby="starter-cities">
+          <div className="chapter-head">
+            <h2 id="starter-cities">
+              <span>从这些地方出发</span>
+              <em lang="en">Explore</em>
+            </h2>
+            <Link to="/destinations" className="text-action">
+              <span>全部目的地</span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {starterCities.map((d) => (
+              <li key={d.slug}>
+                <DestinationCard d={d} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )
+}
+
+/** P4 搜索结果：由 G2 搜索框或开场指南进入，分“目的地”“景点”两组；变体词提示映射到的优选术语 */
 export default function Search() {
   const { params, update } = usePageQuery()
   const q = params.get('q') ?? ''
@@ -25,13 +139,20 @@ export default function Search() {
   const hits = search(q)
   const month = params.get('month')
   const theme = params.get('theme')
-  // 月份数据属于城市；景点按所属目的地的适宜月份过滤，不推断景点的开放时间。
   const matchesMonth = (slug?: string | null) => !month || !!(slug && destinationBySlug[slug]?.suitableMonths?.months.includes(Number(month)))
   const cities = hits.destinations.filter(({ item }) => matchesMonth(item.slug) && (!theme || item.themes.some((t) => t.theme === theme)))
   const sights = hits.attractions.filter(({ item }) => matchesMonth(item.destination) && (!theme || item.themes.some((t) => t === theme)))
   const r = { ...hits, destinations: cities, attractions: sights, total: cities.length + sights.length }
   const remove = (key: string) => update({ [key]: null, n: null })
   useDocumentTitle(q ? `搜索“${q}”` : '搜索')
+
+  if (!q && !month && !theme) {
+    return (
+      <div className="container-page">
+        <AlbumLookup />
+      </div>
+    )
+  }
 
   return (
     <div className="container-page">
@@ -85,20 +206,7 @@ export default function Search() {
         )}
       </section>
 
-      {!q ? (
-        <EmptyState title="输入国家、城市或景点名称">
-          <p>支持别称和外文名，例如：</p>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {searchSuggestions.map((s) => (
-              <li key={s}>
-                <Link to={`/search?q=${encodeURIComponent(s)}`} className="chip">
-                  {s}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </EmptyState>
-      ) : r.total === 0 ? (
+      {r.total === 0 ? (
         /* P4-B3 无结果态：目的地与景点两组都没有结果时显示 */
         <section data-block="P4-B3" aria-label="搜索结果">
           <EmptyState

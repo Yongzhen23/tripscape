@@ -69,6 +69,7 @@ const pick = [
   'san-francisco', 'new-york-city', 'toronto', 'los-angeles',
   'rio-de-janeiro', 'cusco', 'santiago', 'lima',
   'sydney', 'auckland', 'melbourne',
+  'tokyo', 'hong-kong', 'siem-reap', 'vancouver', 'chengdu', 'mexico-city', 'singapore',
 ]
 const covers = { kyoto: 'kiyomizu-dera', 'cape-town': 'table-bay', 'rio-de-janeiro': 'sugarloaf-mountain' }
 const homeCities = pick

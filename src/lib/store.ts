@@ -113,13 +113,23 @@ export function addFeedback(rec: FeedbackRecord) {
   feedbackStore.set((l) => [...l, rec])
 }
 
-// ---------- 界面状态（不持久化）：G4 AI 助手抽屉、G5 反馈弹窗 ----------
-export const uiStore = createStore<{ assistant: AssistantContext | null; feedback: { page: string } | null }>(
+// ---------- 界面状态（不持久化）：G4 AI 助手抽屉、G5 反馈弹窗、品牌短片与使用指南弹窗 ----------
+export interface UiState {
+  assistant: AssistantContext | null
+  feedback: { page: string } | null
+  film: boolean
+  manual: boolean
+}
+export const uiStore = createStore<UiState>(
   'tripscape:ui',
-  { assistant: null, feedback: null },
+  { assistant: null, feedback: null, film: false, manual: false },
   () => undefined,
 )
 export const openAssistant = (ctx: AssistantContext) => uiStore.set((s) => ({ ...s, assistant: ctx }))
 export const closeAssistant = () => uiStore.set((s) => ({ ...s, assistant: null }))
 export const openFeedback = (page: string) => uiStore.set((s) => ({ ...s, feedback: { page } }))
 export const closeFeedback = () => uiStore.set((s) => ({ ...s, feedback: null }))
+export const openFilm = () => uiStore.set((s) => ({ ...s, film: true }))
+export const closeFilm = () => uiStore.set((s) => ({ ...s, film: false }))
+export const openManual = () => uiStore.set((s) => ({ ...s, manual: true }))
+export const closeManual = () => uiStore.set((s) => ({ ...s, manual: false }))

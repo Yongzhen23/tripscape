@@ -3,6 +3,8 @@ import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Header } from './Header'
 import { Footer } from './Footer'
 import { FeedbackDialog } from './FeedbackDialog'
+import { FilmDialog } from './FilmDialog'
+import { ManualDialog } from './ManualDialog'
 import { LoadErrorState, PageErrorBoundary } from './LoadError'
 import { uiStore, useCompare } from '../lib/store'
 
@@ -10,9 +12,15 @@ import { uiStore, useCompare } from '../lib/store'
 const CompareBar = lazy(() => import('./CompareBar').then((m) => ({ default: m.CompareBar })))
 const AssistantDrawer = lazy(() => import('./AssistantDrawer').then((m) => ({ default: m.AssistantDrawer })))
 
-/** G3 对比栏只出现在 P1.1、P2、P2.1、P4、P6（P5 内用 P5-B1 管理对象） */
+/** G3 对比栏只出现在 P0（已选对比项时）、P1.1、P2、P2.1、P4、P6（P5 内用 P5-B1 管理对象） */
 function showsCompareBar(pathname: string) {
-  return pathname === '/find/results' || /^\/destinations(?:\/[^/]+)?\/?$/.test(pathname) || pathname === '/search' || pathname === '/favorites'
+  return (
+    pathname === '/' ||
+    pathname === '/find/results' ||
+    /^\/destinations(?:\/[^/]+)?\/?$/.test(pathname) ||
+    pathname === '/search' ||
+    pathname === '/favorites'
+  )
 }
 
 /** 滚动：新页面回到顶部；浏览器返回时恢复原位置；带 #锚点 时定位到对应模块 */
@@ -26,7 +34,6 @@ function useScrollManagement() {
     return () => window.removeEventListener('scroll', save)
   }, [loc.key])
   useLayoutEffect(() => {
-    // 筛选、排序或加载更多只替换查询参数，保留当前浏览位置。
     const samePage = lastPath.current === loc.pathname
     lastPath.current = loc.pathname
     if (nav === 'REPLACE' && samePage && !loc.hash) {
@@ -34,7 +41,6 @@ function useScrollManagement() {
       return
     }
     const saved = sessionStorage.getItem(`scroll:${loc.key}`)
-    // 直接打开的列表 key 为 default。首次加载以网址锚点为准，从详情返回时仍须恢复列表位置。
     if (nav === 'POP' && (!samePage || loc.key !== 'default') && saved !== null) {
       const t = window.setTimeout(() => window.scrollTo(0, Number(saved)), 30)
       return () => window.clearTimeout(t)
@@ -60,13 +66,14 @@ export function Layout() {
   const loc = useLocation()
   useScrollManagement()
   const compare = useCompare()
-  const { assistant } = uiStore.use()
-  const bar = showsCompareBar(loc.pathname) && compare.length > 0
+  const { assistant, film, manual } = uiStore.use()
+  const isGuide = loc.pathname === '/guide'
+  const bar = !isGuide && showsCompareBar(loc.pathname) && compare.length > 0
   // 演示：在任意页面地址后加 ?state=load-error 可查看“加载失败”页面状态
   const demoError = new URLSearchParams(loc.search).get('state') === 'load-error'
   return (
     <div className="flex min-h-svh flex-col">
-      <Header />
+      {!isGuide && <Header />}
       <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
         {demoError ? (
           <LoadErrorState />
@@ -78,7 +85,7 @@ export function Layout() {
           </PageErrorBoundary>
         )}
       </main>
-      <Footer />
+      {!isGuide && <Footer />}
       {bar && (
         <>
           <div className="h-[calc(68px+env(safe-area-inset-bottom))]" aria-hidden="true" />
@@ -92,6 +99,8 @@ export function Layout() {
           <AssistantDrawer />
         </Suspense>
       )}
+      {film && <FilmDialog />}
+      {manual && <ManualDialog />}
       <FeedbackDialog />
     </div>
   )

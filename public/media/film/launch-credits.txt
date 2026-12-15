@@ -1,0 +1,81 @@
+﻿便携分享版已将宣传片压缩至 720p、轮播压缩至 576p 或更高分辨率、随行音乐压缩为 112 kbps 立体声。下文保留原项目的技术参数与署名。
+
+此程 Tripscape ｜ 下一程，去哪里？
+36 秒品牌与功能短片 · 1920 × 1080 · 24 fps · 立体声
+
+画面导读
+00.00–04.80　下一程，去哪里？镜头掠过巴黎铁塔，品牌「此程 Tripscape」浮现。
+04.80–10.80　选择历史文化和美食，查看推荐结果。北京符合兴趣和十月出行的条件，建议游玩四天。
+10.80–15.60　只记得旧称？输入「紫禁城」，搜索结果显示故宫博物院。
+15.60–22.80　北京和罗马，同样玩四天，两个人要花多少？将人数改为两人，参考费用分别变为 4,480 元和 9,440 元。
+22.80–27.60　镜头转向悉尼港。点击北京城市卡片上的心形按钮，收藏北京。
+27.60–33.60　把心动，留给下一程。目的地明信片展开，接着出现黄山云海和大峡谷航拍。
+33.60–36.00　此程 Tripscape，选好下一站，就此启程。
+
+制作说明
+动态排版、指针、图形及交互动效使用脚本制作。推荐设置、匹配理由和城市收藏卡截取自此程网页。搜索和对比画面为方便阅读，按网站功能重新绘制。片中使用网站收录的人民币参考费用，北京每天每人 560 元，罗马每天每人 1,180 元，含当地交通、住宿、餐饮与景点门票，往返大交通另计。片中金额仅用于演示，请以实际预订价格为准。
+
+原创配乐与声音设计
+为本片编写 100 BPM 合成器、键盘、低音和打击乐段，叠加自制点击音与转场音效。音轨未使用现成歌曲或外部录音。
+
+实拍画面
+01.20–03.60　法国巴黎
+Mixkit · The Eiffel Tower and the buildings near it · 4145
+Mixkit Stock Video Free License · 节选、变速、裁切及文字叠加
+https://mixkit.co/free-stock-video/the-eiffel-tower-and-the-buildings-near-it-4145/
+https://mixkit.co/license/modal/videoFree/
+
+22.80–24.00　澳大利亚悉尼
+SandwichCafe · Sydney Opera House from Ferry video -1.webm
+CC BY 2.0 · 节选、裁切、调整速度及文字叠加
+https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_from_Ferry_video_-1.webm
+https://creativecommons.org/licenses/by/2.0/
+
+31.20–33.60　美国大峡谷
+NPS Video: Richard Burton · Grand Canyon National Park
+Public Domain · 节选、变速、调色及文字叠加。素材使用不代表美国国家公园管理局认可或推荐本产品。
+https://www.nps.gov/media/video/view.htm?id=C2A43648-155D-451F-6722A3EAFE93E679
+https://www.nps.gov/grca/learn/photosmultimedia/b-roll_hd_index.htm
+
+插画
+30.00–31.20 与影片封面的黄山意象取自本站 AI 生成的视觉素材 assets/editorial/huangshan.png，非实景记录。
+
+摄影作品
+摄影素材来自本项目的 Wikimedia Commons 图库。各作品按构图需要局部裁切、调整尺寸、以动效呈现或叠加文字与图形。下列 CC BY-SA 摄影作品的改编部分以 CC BY-SA 4.0 方式共享。
+https://creativecommons.org/licenses/by-sa/4.0/
+其他独立作品的授权条件分项列示。引用或转载时请一并保留相应署名、来源、修改说明和许可链接。
+
+北京 · Forbidden City, as viewed from Jingshan.jpg
+Picrazy2 · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Forbidden_City,_as_viewed_from_Jingshan.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+罗马 · Domes over the rooftops of Rome at sunset.jpg
+Wilfredo Rodríguez (Wilfredor) · CC0 1.0
+https://commons.wikimedia.org/wiki/File:Domes_over_the_rooftops_of_Rome_at_sunset.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+
+新加坡 · Singapore skyline at sunset viewed from Gardens by the Bay East - 20120426.jpg
+Chensiyuan · CC BY-SA 4.0
+https://commons.wikimedia.org/wiki/File:Singapore_skyline_at_sunset_viewed_from_Gardens_by_the_Bay_East_-_20120426.jpg
+https://creativecommons.org/licenses/by-sa/4.0/
+
+巴黎 · Eiffel Tower seen from Montparnasse Tower in the sunset, 8 July 2017.jpg
+Henrique Ferreira · CC BY 2.0
+https://commons.wikimedia.org/wiki/File:Eiffel_Tower_seen_from_Montparnasse_Tower_in_the_sunset,_8_July_2017.jpg
+https://creativecommons.org/licenses/by/2.0/
+
+罗马斗兽场 · Colosseum in Rome, Italy - April 2007.jpg
+Diliff（Wikimedia Commons） · CC BY-SA 2.5
+https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg
+https://creativecommons.org/licenses/by-sa/2.5
+
+九寨沟 · 九寨溝-五花海 Jiuzhaigou Five Flower Lake 1.jpg
+Culantor Lin（Wikimedia Commons） · CC BY-SA 2.0
+https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%AF%A8%E6%BA%9D-%E4%BA%94%E8%8A%B1%E6%B5%B7_Jiuzhaigou_Five_Flower_Lake_1.jpg
+https://creativecommons.org/licenses/by-sa/2.0
+
+马丘比丘 · Machu Picchu, Peru.jpg
+Pedro Szekely at https://www.flickr.com/photos/pedrosz/（Wikimedia Commons） · CC BY-SA 2.0
+https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru.jpg
+https://creativecommons.org/licenses/by-sa/2.0

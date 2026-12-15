@@ -1,185 +1,276 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, CalendarDays, Camera, ChevronDown, ChevronLeft, ChevronRight, Compass, Earth, MapPin, Pause, Plane, Play, Search, X } from 'lucide-react'
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Check, ChevronRight, Earth, Layers, Play, RefreshCw } from 'lucide-react'
 import home from '../data/generated/home.json'
 import { photos } from '../data/photos'
-import { monthNames, travelThemes } from '../data/vocabulary'
 import { FavoriteButton } from '../components/Actions'
-import { LiveMotionHero } from '../components/LiveMotionHero'
-import { Modal } from '../components/Modal'
+import { HeroStage, HERO_SLIDES } from '../components/HeroStage'
 import { Photo } from '../components/Photo'
 import { Credit } from '../components/ui'
+import { addToCompare, COMPARE_MAX, openFilm, openManual, removeFromCompare, useCompare } from '../lib/store'
 import { useDocumentTitle, useFromState } from '../lib/nav'
 import './Home.css'
 
-// 首页只读取精选索引和小组图片记录，不加载整库。新封面与 Commons 原作一一对应。
-const oia = {
-  work: 'Oia Santorini 2023.jpg',
-  author: 'Skigo Wedding Stories',
-  pageUrl: 'https://commons.wikimedia.org/wiki/File:Oia_Santorini_2023.jpg',
-  license: 'CC BY 4.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-}
-const covers = [
+const DOORS = [
   {
-    name: '圣托里尼', country: '希腊', to: '/destinations/santorini', credit: oia,
-    image: { src: '/images/oia-1920.webp', srcSet: '/images/oia-960.webp 960w, /images/oia-1920.webp 1920w', alt: '希腊圣托里尼岛伊亚的蓝顶教堂与海湾', focus: '65% 47%' },
+    title: '帮我找目的地',
+    summary: '把假期和心愿告诉此程，看看哪里适合你。',
+    to: '/find',
+    art: 'art-0',
   },
   {
-    name: '皇后镇', country: '新西兰', to: '/destinations/queenstown', credit: home.cities.find((c) => c.slug === 'queenstown')!.image,
-    image: { src: '/images/queenstown-1920.webp', srcSet: '/images/queenstown-960.webp 960w, /images/queenstown-1920.webp 1920w', alt: '从山上俯瞰皇后镇与瓦卡蒂普湖', focus: '52% 53%' },
+    title: '浏览目的地',
+    summary: '沿着一片海岸，或循着一种味道，挑一座城。',
+    to: '/destinations',
+    art: 'art-1',
   },
   {
-    name: '黄山风景区', country: '中国', to: '/attractions/huangshan', credit: photos.R0026,
-    image: { src: photos.R0026.src, srcSet: `${photos.R0026.thumb} 800w, ${photos.R0026.src} 1600w`, alt: photos.R0026.alt, focus: '55% 47%' },
+    title: '浏览景点',
+    summary: '从山野到街巷，找一处愿意为它停留的风景。',
+    to: '/attractions',
+    art: 'art-2',
   },
-]
-const sights = [
-  { slug: 'machu-picchu', name: '马丘比丘', detail: '秘鲁 · 古城遗址', photo: photos.R0011 },
-  { slug: 'palace-museum', name: '故宫博物院', detail: '中国 · 宫殿建筑', photo: photos.R0017 },
-  { slug: 'jiuzhaigou', name: '九寨沟', detail: '中国 · 湖泊景观、瀑布景观', photo: photos.R0023 },
-  { slug: 'colosseum', name: '罗马斗兽场', detail: '意大利 · 遗址遗迹', photo: photos.R0005 },
+  {
+    title: '收藏与对比',
+    summary: '收下心动的地点，比一比旅费和出行时节。',
+    to: '/favorites',
+    art: 'art-3',
+  },
+] as const
+
+const EDITS: { title: string; slugs: string[] }[] = [
+  { title: '有风吹过的城', slugs: ['paris', 'kyoto', 'cape-town'] },
+  { title: '去海边走走', slugs: ['singapore', 'santorini', 'sydney'] },
+  { title: '沿古街看日落', slugs: ['rome', 'siem-reap', 'cusco'] },
+  { title: '夜色正好', slugs: ['hong-kong', 'new-york-city', 'tokyo'] },
+  { title: '在山与湖之间', slugs: ['vancouver', 'queenstown', 'hangzhou'] },
+  { title: '这一站，吃点什么', slugs: ['chengdu', 'bangkok', 'mexico-city'] },
 ]
 
-function DiscoverForm() {
-  const navigate = useNavigate()
-  const [q, setQ] = useState('')
-  const [month, setMonth] = useState('')
-  const [theme, setTheme] = useState('')
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const params = new URLSearchParams()
-    if (q.trim()) params.set('q', q.trim())
-    if (month) params.set('month', month)
-    if (theme) params.set('theme', theme)
-    navigate({ pathname: q.trim() ? '/search' : '/destinations', search: params.toString() })
-  }
+const CITY_NOTES: Record<string, string> = {
+  paris: '塞纳河光影、奥斯曼街区与日常烘焙美学。',
+  kyoto: '古寺石阶与四季风物，适合放慢脚步穿行街巷。',
+  'cape-town': '一半是桌山的平顶，一半是大西洋与印度洋的弧线。',
+  singapore: '多元文化街区、小贩中心烟火与热带花园绿意。',
+  santorini: '爱琴海悬崖上的白墙蓝顶，把黄昏留给海湾与落日。',
+  sydney: '港湾白帆、轮渡水线与松弛自在的海岸步道。',
+  rome: '古罗马拱券、文艺复兴广场与街角小馆同城叠印。',
+  'siem-reap': '热带林海掩映高棉石刻，破晓莲池映出千年塔影。',
+  cusco: '安第斯山谷里的印加石墙与通往云端古城的起点。',
+  'hong-kong': '维港渡轮剪开夜色，山海缆车与街市霓虹彼此交织。',
+  'new-york-city': '天际线灯火、世界级博物馆与昼夜不息的多元街区。',
+  tokyo: '海湾夜色、高效轨道与安静巷弄里的四季日常。',
+  vancouver: '雪山、海湾与温带雨林环抱的海岸宜居之城。',
+  queenstown: '瓦卡蒂普湖水映着南阿尔卑斯山影，四季皆宜户外探索。',
+  hangzhou: '西湖烟柳、茶山竹径与江南水岸的温润慢行。',
+  chengdu: '街巷茶馆、川味烟火与千年水利孕育的闲适步调。',
+  bangkok: '湄南河船影、金顶寺院与夜色里热气腾腾的街头风味。',
+  'mexico-city': '高原阳光下的古老广场、壁画艺术与丰沛的市集滋味。',
+  beijing: '沿中轴线读懂明清皇城格局、山地长城与胡同烟火。',
+  lisbon: '七丘坡道上的黄色电车、瓷砖外墙与大西洋海风。',
+  marrakech: '红砂城墙、庭院光影与香料市集交织的北非门户。',
+  cairo: '尼罗河畔千年都市，连接吉萨金字塔群与历史街区。',
+  luxor: '尼罗河东西两岸神庙与帝王谷并立的露天古埃及画卷。',
+  'san-francisco': '海雾掠过金门海峡，起伏街坡串联海湾与人文社区。',
+  toronto: '安大略湖畔的多元都会，博物馆、岛屿与街区生机盎然。',
+  'los-angeles': '太平洋海岸落日、山顶天文台与阳光充沛的艺术街区。',
+  'rio-de-janeiro': '山海相拥的弧形海滩、花岗岩奇峰与热情的南美节拍。',
+  santiago: '安第斯雪峰脚下的智利首都，连接山谷酒乡与历史街区。',
+  lima: '太平洋悬崖海风、历史城区阳台与享誉世界的秘鲁风味。',
+  auckland: '双港帆影与火山锥绿地相伴的南太平洋门户城市。',
+  melbourne: '涂鸦巷弄、咖啡香气与海岸公路交汇的文化之都。',
+}
+
+const LANDMARKS = [
+  {
+    slug: 'machu-picchu',
+    name: '马丘比丘',
+    en: 'Machu Picchu',
+    country: '秘鲁',
+    type: '古城遗址',
+    theme: '历史文化',
+    note: '云从梯田间升起，石砌的印加古城在安第斯山脊上浮现。',
+    photo: photos.R0011,
+  },
+  {
+    slug: 'jiuzhaigou',
+    name: '九寨沟',
+    en: 'Jiuzhaigou',
+    country: '中国',
+    type: '湖泊景观、瀑布景观',
+    theme: '自然风光',
+    note: '山林在岸上映出层次，钙华水色却藏着一抹清冽的蓝。',
+    photo: photos.R0023,
+  },
+  {
+    slug: 'palace-museum',
+    name: '故宫博物院',
+    en: 'The Palace Museum',
+    country: '中国',
+    type: '宫殿建筑',
+    theme: '历史文化',
+    note: '沿中轴线次第展开的殿宇与院落，红墙琉璃间读懂百年光阴。',
+    photo: photos.R0017,
+  },
+  {
+    slug: 'sydney-opera-house',
+    name: '悉尼歌剧院',
+    en: 'Sydney Opera House',
+    country: '澳大利亚',
+    type: '现代建筑',
+    theme: '城市漫步',
+    note: '海港风起，白色壳体屋顶像一列将要出发的风帆停在岸边。',
+    photo: photos.R0014,
+  },
+] as const
+
+function shortAuthor(author: string) {
+  return author
+    .replace(/（Wikimedia Commons.*$/u, '')
+    .replace(/\s*from\s+[^,]+,\s*[^,]+$/i, '')
+    .split(' at https:')[0]
+    .trim()
+}
+
+function CardCompareToggle({ slug }: { slug: string }) {
+  const list = useCompare()
+  const [full, setFull] = useState(false)
+  const on = list.includes(slug)
   return (
-    <form role="search" aria-label="直接搜索与发现" onSubmit={submit} className="discover-form">
-      <label className="discover-field place-field">
-        <MapPin aria-hidden="true" />
-        <span>目的地</span>
-        <input type="search" aria-label="搜索国家、城市或景点" value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜索国家、城市或景点" enterKeyHint="search" />
-      </label>
-      <label className="discover-field month-field">
-        <CalendarDays aria-hidden="true" />
-        <span>出行月份</span>
-        <select aria-label="出行月份" value={month} onChange={(e) => setMonth(e.target.value)}>
-          <option value="">不限月份</option>
-          {monthNames.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-        </select>
-        <ChevronDown aria-hidden="true" />
-      </label>
-      <label className="discover-field theme-field">
-        <Compass aria-hidden="true" />
-        <span>旅行主题</span>
-        <select aria-label="旅行主题" value={theme} onChange={(e) => setTheme(e.target.value)}>
-          <option value="">不限主题</option>
-          {travelThemes.map((t) => <option key={t}>{t}</option>)}
-        </select>
-        <ChevronDown aria-hidden="true" />
-      </label>
-      <button type="submit" className="btn btn-primary">
-        <Search size={19} aria-hidden="true" />直接搜索
+    <>
+      <button
+        type="button"
+        aria-pressed={on}
+        onClick={() => {
+          if (on) removeFromCompare(slug)
+          else if (!addToCompare(slug)) {
+            setFull(true)
+            window.setTimeout(() => setFull(false), 3200)
+          }
+        }}
+        className={`album-compare-btn ${on ? 'is-active' : ''}`}
+      >
+        {on ? <Check size={15} aria-hidden="true" /> : <Layers size={15} aria-hidden="true" />}
+        <span>{on ? '已入对比' : '加入对比'}</span>
       </button>
-    </form>
-  )
-}
-
-function Cover() {
-  const from = useFromState()
-  const [index, setIndex] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [creditOpen, setCreditOpen] = useState(false)
-  const slide = covers[index]
-  useEffect(() => {
-    if (!playing) return
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % covers.length), 7000)
-    return () => window.clearInterval(timer)
-  }, [playing])
-  const change = (step: number) => {
-    setPlaying(false)
-    setIndex((i) => (i + step + covers.length) % covers.length)
-  }
-  return (
-    <LiveMotionHero block="P0-B1" image={slide.image} className="home-hero">
-      <div className="cover-copy">
-        <div className="relative w-fit">
-          <h1>下一程，去哪里？</h1>
-          <span className="flight-path" aria-hidden="true">
-            <svg viewBox="0 0 160 72" fill="none">
-              <path d="M2 67C36 67 93 59 88 32C82 5 46 26 64 44C82 62 125 36 151 12" stroke="currentColor" strokeWidth="1.8" strokeDasharray="5 6" strokeLinecap="round" />
-            </svg>
-            <Plane size={33} strokeWidth={1.6} />
-          </span>
-        </div>
-        <p className="cover-intro">探索 {home.counts.cities} 座城市与 {home.counts.attractions} 处景点<span className="hidden sm:inline">，找到适合你的旅行目的地。</span></p>
-        <DiscoverForm />
-        <div className="cover-suggest">
-          <span>还没想好去哪？</span>
-          <Link to="/find">帮我找目的地 <ArrowRight size={16} aria-hidden="true" /></Link>
-        </div>
-      </div>
-      <div className="cover-toolbar" data-block="P0-B2" role="group" aria-label="景观图片轮播">
-        <div className="cover-controls">
-          <button type="button" aria-label="上一张封面" onClick={() => change(-1)}><ChevronLeft size={19} /></button>
-          <button type="button" aria-label="下一张封面" onClick={() => change(1)}><ChevronRight size={19} /></button>
-          <span className="cover-progress" aria-hidden="true">
-            0{index + 1}<span><i style={{ width: `${(index + 1) / covers.length * 100}%` }} /></span>0{covers.length}
-          </span>
-          <button type="button" aria-label={playing ? '暂停播放' : '自动播放'} onClick={() => setPlaying(!playing)}>
-            {playing ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-          </button>
-        </div>
-        <div className="cover-location" aria-live={playing ? 'off' : 'polite'}>
-          <Link to={slide.to} state={from}>
-            <MapPin size={16} aria-hidden="true" />{slide.name}，{slide.country}<ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
-          <button type="button" aria-label="查看封面署名与许可" onClick={() => { setPlaying(false); setCreditOpen(true) }}><Camera size={17} /></button>
-        </div>
-      </div>
-      {creditOpen && (
-        <Modal titleId="cover-credit" className="credit-dialog" close={() => setCreditOpen(false)}>
-          <div className="mb-3 flex items-center justify-between gap-4">
-            <h2 id="cover-credit" className="t-h3">{slide.name} · 封面摄影</h2>
-            <button className="icon-btn" type="button" aria-label="关闭图片署名" onClick={() => setCreditOpen(false)}><X size={20} /></button>
-          </div>
-          <Credit photo={slide.credit} />
-          <p className="meta mt-2">照片已缩放、转换为 WebP，并根据屏幕比例裁切展示。</p>
-        </Modal>
-      )}
-    </LiveMotionHero>
-  )
-}
-
-function FeaturedCities() {
-  const [continent, setContinent] = useState('')
-  const from = useFromState()
-  const cities = home.cities.filter((c) => !continent || c.continent === continent).slice(0, 4)
-  return (
-    <section data-block="P0-B3" aria-labelledby="home-cities" className="container-page home-section">
-      <div className="section-heading">
-        <h2 id="home-cities" className="t-h2">精选目的地</h2>
-        <div role="group" aria-label="按大洲切换精选目的地" className="region-tabs scrollbar-none">
-          {['', ...home.continents].map((c) => (
-            <button type="button" key={c} aria-pressed={continent === c} onClick={() => setContinent(c)}>{c || '全部'}</button>
-          ))}
-        </div>
-        <Link className="link-arrow" to={continent ? `/destinations?continent=${encodeURIComponent(continent)}` : '/destinations'}>
-          <span>查看全部<span className="sr-only">{continent}目的地</span></span><ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
-      <ul className="postcards scrollbar-none" key={continent}>
-        {cities.map((c) => (
-          <li key={c.slug} className="postcard">
-            <Link to={`/destinations/${c.slug}`} state={from} className="tile-link">
-              <img className="zoom-img" src={c.image.thumb} alt={c.image.alt} style={{ objectPosition: c.slug === 'paris' ? '33% center' : c.slug === 'kyoto' ? '12% center' : undefined }} />
-              <div>
-                <h3>{c.name} <span>{c.nameEn}</span></h3>
-                <p><MapPin size={15} aria-hidden="true" />{c.country} <span>·</span> {c.attractions} 处景点</p>
-              </div>
+      {full &&
+        !on &&
+        list.length >= COMPARE_MAX &&
+        createPortal(
+          <span
+            role="status"
+            className="fixed bottom-24 left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-md bg-ink px-4 py-3 text-sm text-white shadow-lg"
+          >
+            最多对比 {COMPARE_MAX} 个目的地，请先移除一个。
+            <Link to="/compare" className="ml-1 underline underline-offset-4">
+              查看对比
             </Link>
-            <FavoriteButton type="destination" id={c.slug} name={c.name} iconOnly />
+          </span>,
+          document.body,
+        )}
+    </>
+  )
+}
+
+function FeaturedDestinations() {
+  const [continent, setContinent] = useState('')
+  const [editIdx, setEditIdx] = useState(0)
+  const from = useFromState()
+
+  const cityBySlug = Object.fromEntries(home.cities.map((c) => [c.slug, c]))
+  const currentEdit = EDITS[editIdx]
+  const cities = continent
+    ? home.cities.filter((c) => c.continent === continent).slice(0, 3)
+    : currentEdit.slugs.map((s) => cityBySlug[s]).filter(Boolean)
+
+  const headingTitle = continent ? `${continent}精选` : currentEdit.title
+
+  return (
+    <section data-block="P0-B3" aria-labelledby="home-cities" className="container-page home-collection">
+      <div className="chapter-head">
+        <h2 id="home-cities">
+          <span>{headingTitle}</span>
+          <em lang="en">Destinations</em>
+        </h2>
+        <div className="roam-actions">
+          {!continent && (
+            <button
+              type="button"
+              className="text-action divide-action"
+              onClick={() => setEditIdx((i) => (i + 1) % EDITS.length)}
+            >
+              <RefreshCw size={14} aria-hidden="true" />
+              <span>换一组</span>
+            </button>
+          )}
+          <Link
+            className="text-action"
+            to={continent ? `/destinations?continent=${encodeURIComponent(continent)}` : '/destinations'}
+          >
+            <span>全部目的地</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+
+      <div role="group" aria-label="按主题或大洲切换精选目的地" className="region-tabs scrollbar-none mb-6">
+        <button type="button" aria-pressed={continent === ''} onClick={() => setContinent('')}>
+          主题策展
+        </button>
+        {home.continents.map((c) => (
+          <button type="button" key={c} aria-pressed={continent === c} onClick={() => setContinent(c)}>
+            {c}
+          </button>
+        ))}
+      </div>
+
+      <ul className="album-grid-3" key={`${continent}-${editIdx}`} aria-live="polite">
+        {cities.map((c) => (
+          <li key={c.slug} className="album-card enter">
+            <div className="album-card-media">
+              <Link to={`/destinations/${c.slug}`} state={from} className="album-card-photo" aria-label={`查看${c.name}详情`}>
+                <img
+                  className="zoom-img"
+                  src={c.image.thumb}
+                  alt={c.image.alt}
+                  loading="lazy"
+                  style={{
+                    objectPosition:
+                      c.slug === 'paris' ? '56% 32%' : c.slug === 'kyoto' ? '12% center' : undefined,
+                  }}
+                />
+              </Link>
+              <FavoriteButton type="destination" id={c.slug} name={c.name} iconOnly />
+              <div className="photo-source">
+                <a href={c.image.pageUrl} target="_blank" rel="noreferrer">
+                  {shortAuthor(c.image.author)}
+                </a>
+                {' · '}
+                <a href={c.image.licenseUrl} target="_blank" rel="noreferrer license">
+                  {c.image.license}
+                </a>
+              </div>
+            </div>
+            <div className="album-card-body">
+              <div className="card-kicker">
+                {c.country} / {c.continent} · {c.attractions} 处景点
+              </div>
+              <h3>
+                <Link to={`/destinations/${c.slug}`} state={from}>
+                  {c.name}
+                  {c.nameEn && <em lang="en">{c.nameEn}</em>}
+                </Link>
+              </h3>
+              <p>{CITY_NOTES[c.slug] ?? `探索${c.country}${c.name}的城市风貌、景点与实用出行资料。`}</p>
+              <div className="album-card-foot">
+                <Link to={`/destinations/${c.slug}`} state={from} className="text-action">
+                  <span>查看详情</span>
+                  <ChevronRight size={15} aria-hidden="true" />
+                </Link>
+                <CardCompareToggle slug={c.slug} />
+              </div>
+            </div>
           </li>
         ))}
       </ul>
@@ -190,54 +281,170 @@ function FeaturedCities() {
 export default function Home() {
   useDocumentTitle('')
   const from = useFromState()
+
   return (
     <>
-      <Cover />
-      <FeaturedCities />
-      <section data-block="P0-B4" aria-labelledby="home-sights" className="container-page home-section">
-        <div className="section-heading">
-          <h2 id="home-sights" className="t-h2">代表景点</h2>
-          <Link to="/attractions" className="link-arrow">浏览景点 <ArrowRight size={17} aria-hidden="true" /></Link>
+      <HeroStage />
+
+      {/* 从心动到出发：手绘水彩四门入口 */}
+      <section className="guide-section container-page" aria-labelledby="home-plan">
+        <div className="chapter-head">
+          <h2 id="home-plan">
+            <span>从心动到出发</span>
+            <em lang="en">Plan your trip</em>
+          </h2>
+          <div className="flex items-center gap-4">
+            <button type="button" onClick={openManual} className="text-action hidden sm:inline-flex">
+              <span>快速说明</span>
+            </button>
+            <Link to="/guide" className="text-action">
+              <span>使用指南</span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-        <ul className="sight-list">
-          {sights.map((s) => (
-            <li key={s.slug}>
-              <Link to={`/attractions/${s.slug}`} state={from} className="tile-link">
-                <Photo photo={s.photo} className="aspect-[5/4] rounded-md" sizes="(min-width: 768px) 160px, 114px" />
-                <div>
-                  <h3 className="tile-title t-h3">{s.name}</h3>
-                  <p className="mt-1 text-sm text-ink-3">{s.detail}</p>
+        <div className="guide-doors">
+          {DOORS.map(({ title, summary, to, art }) => (
+            <Link key={to} to={to} className="door">
+              <span className={`desk-art ${art}`} aria-hidden="true" />
+              <span className="door-text">
+                <strong>
+                  <span>{title}</span>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </strong>
+                <span>{summary}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* P0-B3 精选目的地 */}
+      <FeaturedDestinations />
+
+      {/* P0-B4 风景图鉴 / 代表景点 */}
+      <section data-block="P0-B4" aria-labelledby="home-sights" className="container-page home-collection">
+        <div className="chapter-head">
+          <h2 id="home-sights">
+            <span>风景图鉴</span>
+            <em lang="en">Landmarks</em>
+          </h2>
+          <Link to="/attractions" className="text-action">
+            <span>全部景点</span>
+            <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        <ul className="album-grid-4">
+          {LANDMARKS.map((s) => (
+            <li key={s.slug} className="album-card">
+              <div className="album-card-media">
+                <Link to={`/attractions/${s.slug}`} state={from} className="album-card-photo" aria-label={`查看${s.name}详情`}>
+                  <Photo photo={s.photo} className="h-full w-full" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" />
+                </Link>
+                <FavoriteButton type="attraction" id={s.slug} name={s.name} iconOnly />
+                <div className="photo-source">
+                  <a href={s.photo.pageUrl} target="_blank" rel="noreferrer">
+                    {shortAuthor(s.photo.author)}
+                  </a>
+                  {' · '}
+                  <a href={s.photo.licenseUrl} target="_blank" rel="noreferrer license">
+                    {s.photo.license}
+                  </a>
                 </div>
-                <ArrowUpRight aria-hidden="true" size={21} />
-              </Link>
+              </div>
+              <div className="album-card-body">
+                <div className="card-kicker">
+                  {s.country} / {s.type}
+                </div>
+                <h3>
+                  <Link to={`/attractions/${s.slug}`} state={from}>
+                    {s.name}
+                  </Link>
+                </h3>
+                <p>{s.note}</p>
+                <div className="album-card-foot">
+                  <Link to={`/attractions/${s.slug}`} state={from} className="text-action">
+                    <span>景点详情</span>
+                    <ChevronRight size={15} aria-hidden="true" />
+                  </Link>
+                  <span className="text-[13px] text-ink-3">{s.theme}</span>
+                </div>
+              </div>
             </li>
           ))}
         </ul>
       </section>
-      <section data-block="P0-B5" aria-labelledby="home-globe" className="container-page home-section">
+
+      {/* P0-B5 3D 地球仪 & 品牌发布短片横幅 */}
+      <section data-block="P0-B5" aria-labelledby="home-globe" className="container-page home-collection space-y-6">
         <div className="globe-feature dark-section">
           <div>
-            <h2 id="home-globe" className="t-h2">转动地球，遇见一座城</h2>
+            <p className="globe-eyebrow" lang="en">
+              Interactive Globe · {home.counts.cities} Cities & {home.counts.attractions} Landmarks
+            </p>
+            <h2 id="home-globe" className="t-h2">
+              转动地球，遇见一座城
+            </h2>
             <p>点选国家或城市，查看当地景点、适宜月份和参考费用。</p>
-            <Link to="/globe" className="btn btn-light"><Earth size={17} aria-hidden="true" />打开地球仪</Link>
+            <Link to="/globe" className="btn btn-light">
+              <Earth size={17} aria-hidden="true" />
+              打开地球仪
+            </Link>
           </div>
           <Link to="/globe" aria-label="在地球仪上查找城市" className="tile-link">
             <img src="/maps/globe-poster.webp" alt="" className="zoom-img" loading="lazy" />
           </Link>
         </div>
+
+        <button type="button" className="film-banner dark-section" onClick={openFilm}>
+          <span>
+            <Play size={22} fill="currentColor" aria-hidden="true" />
+          </span>
+          <span>
+            从一句想去，到选好下一站
+            <small>观看此程发布短片 · 00:36</small>
+          </span>
+        </button>
       </section>
+
+      {/* P0-B6 资料来源与署名 */}
       <section data-block="P0-B6" aria-label="资料来源" className="container-page home-sources">
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
           <p>此程提供中立的旅行资料，不做商业推广。资料检索于 {home.retrievedAt}。</p>
-          <Link to="/about#sources" className="link-arrow">来源核实与更新原则 <ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link to="/about#sources" className="link-arrow">
+            来源核实与更新原则 <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </div>
         <details>
-          <summary>首页图片署名与许可</summary>
-          <ul className="mt-2 grid gap-3 sm:grid-cols-2">
-            {[...covers.map((s) => s.credit), ...home.cities.map((c) => c.image), ...sights.map((s) => s.photo)]
-              .filter((item, i, list) => list.findIndex((x) => x.pageUrl === item.pageUrl) === i)
-              .map((item) => <li key={item.pageUrl}><Credit photo={item} /></li>)}
-          </ul>
+          <summary>首页视频、插画与摄影署名许可</summary>
+          <div className="mt-3 space-y-3">
+            <p className="text-[13px] text-ink-2">
+              轮播实拍片段：{HERO_SLIDES.filter((s) => s.creditUrl).map((s, i) => (
+                <span key={s.id}>
+                  {i > 0 && '；'}
+                  {s.title}（
+                  <a href={s.creditUrl} target="_blank" rel="noreferrer" className="link">
+                    {s.creditAuthor}
+                  </a>
+                  ，
+                  <a href={s.licenseUrl} target="_blank" rel="noreferrer license" className="link">
+                    {s.license}
+                  </a>
+                  ）
+                </span>
+              ))}
+              。黄山云海意象与四门手绘水彩插画由 AI 创作；短片底图取自吴哥寺日出（R0032）。
+            </p>
+            <ul className="grid gap-2.5 sm:grid-cols-2">
+              {[...home.cities.slice(0, 12).map((c) => c.image), ...LANDMARKS.map((s) => s.photo)]
+                .filter((item, i, list) => list.findIndex((x) => x.pageUrl === item.pageUrl) === i)
+                .map((item) => (
+                  <li key={item.pageUrl}>
+                    <Credit photo={item} />
+                  </li>
+                ))}
+            </ul>
+          </div>
         </details>
       </section>
     </>

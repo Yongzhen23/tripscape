@@ -7,7 +7,7 @@ import { areaGuide } from '../data/visits'
 import type { Attraction, Destination } from '../data/types'
 import { historicalBackground, milestoneText, visitInfo } from './attractionInfo'
 import { normalizeName as norm } from './attractionNames'
-import { fieldQuery, guideTopics, heritageResults, questionPlaces } from './assistantQuery'
+import { fieldQuery, guideTopics, heritageResults, questionPlaces, regionOf } from './assistantQuery'
 
 export interface VariantMapping {
   input: string // 用户输入中命中的变体
@@ -35,6 +35,24 @@ export interface SearchResult {
   total: number
 }
 
+// 单独搜地名或当地列表时，只按地理归属查找。解读、年表里的地名不代表所在地。
+function regionalHits(places: ReturnType<typeof questionPlaces>) {
+  if (places.named.length || places.scopes.length || places.projects.length) return
+  const { level, rest, matches } = regionOf(places)
+  if (!level) return
+  const text = rest.replace(/[\s，、,？?。]/g, '')
+  const list = /^(?:请问)?(?:的|有哪些|有什么|哪些)?(?:旅游)?(景点|城市|目的地)(?:有哪些|推荐)?$/.exec(text)?.[1]
+  if (text && !list) return
+
+  const reason = level === 'country' ? '国家/地区' : level === 'continent' ? '大洲' : '所属目的地'
+  const cities = list === '景点' ? [] : destinations.filter(matches).map((item) => {
+    const byName = [item.name, item.latin].some((name) => name && places.query.includes(norm(name)))
+    return { item, reasons: [level === 'city' ? (byName ? '名称' : '别名') : reason] }
+  })
+  const sights = list && list !== '景点' ? [] : attractions.filter(matches).map((item) => ({ item, reasons: [reason] }))
+  return { destinations: cities, attractions: sights, total: cities.length + sights.length }
+}
+
 export function search(raw: string): SearchResult {
   const query = raw.trim()
   const q = norm(query)
@@ -43,6 +61,8 @@ export function search(raw: string): SearchResult {
 
   // 1. 变体 → 优选术语（完全相同，或检索词包含变体）
   const places = questionPlaces(query)
+  const region = regionalHits(places)
+  if (region) return { ...empty, ...region }
   const { named, sights, scopes } = places
   const mappings = named.filter(({ item, input }) => input !== item.name)
     .map(({ item, input }) => ({ input, preferred: item.name, slug: item.slug }))
@@ -51,6 +71,7 @@ export function search(raw: string): SearchResult {
   const notes = scopes.map((n) => n.note)
   const areas = scopes.flatMap((s) => s.area ? [areaGuide(s.area, guideTopics(places.remaining))] : [])
   if (!named.length && scopes.length && scopes.every((s) => !s.targets.length)) return { ...empty, notes }
+
   const byField = fieldQuery(places)
   if (byField) {
     const reasons: string[] = byField.fields.map((field) => field.label)
@@ -66,6 +87,8 @@ export function search(raw: string): SearchResult {
   if (heritage && !heritage.items.size) return { ...empty, notes, areas }
 
   const mappedSlugs = new Set(mappings.map((m) => m.slug))
+  // 精确命中景点全名或别名时，其他景点对它的引用也不作为搜索结果。
+  const fullText = q.length >= 2 && !named.some(({ input }) => norm(input) === q)
   const attrHits: AttractionHit[] = []
   for (const a of attractions) {
     if (heritage && !heritage.items.has(a)) continue
@@ -103,7 +126,7 @@ export function search(raw: string): SearchResult {
       if ((topics.hours && info.hours) || (topics.fee && info.fee) || (topics.booking && info.booking) ||
         (topics.transport && (info.directions || info.address)) || topics.guide) reasons.push('参观指南')
     }
-    if (!reasons.length && !heritage && q.length >= 2) {
+    if (!reasons.length && !heritage && fullText) {
       const story = a.details?.story
       const info = visitInfo(a)
       if (info.milestones && (norm(info.milestones).includes(q.replace(/\s/g, '')) || a.details?.milestones?.some((m) => m.date === q))) reasons.push('历史节点')
@@ -146,7 +169,7 @@ export function search(raw: string): SearchResult {
     if (d.food && q.length >= 2 && (norm(d.food.name).includes(q) || q.includes(norm(d.food.name)))) reasons.push(`特色美食：${d.food.name}`)
     if (
       !reasons.length &&
-      q.length >= 2 &&
+      fullText &&
       ((d.overview ?? []).join('') + (d.transport?.paragraphs.join('') ?? '') + (d.food?.paragraphs.join('') ?? '') + (d.wiki?.text ?? '')).toLowerCase().includes(q)
     )
       reasons.push('正文提及')

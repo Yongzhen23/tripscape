@@ -1,5 +1,6 @@
 import { attractionBySlug, attractions, continentOf } from '../data/attractions'
 import { continents, destinations } from '../data/destinations'
+import { genCities } from '../data/generated'
 import { sources } from '../data/sources'
 import type { Attraction, Destination, Heritage } from '../data/types'
 import { heritageText, historicalBackground, milestoneText, visitFields, visitInfo } from './attractionInfo'
@@ -150,6 +151,14 @@ const cityNames = destinations.flatMap((city) => {
     .filter((term) => term.length > 1).map((term) => ({ city, term }))
 }).sort((a, b) => b.term.length - a.term.length)
 
+// 英文地名和缩写按整词匹配，避免把其他单词中的 uk 等片段当成国家。
+function regionIndex(text: string, term: string) {
+  const start = text.indexOf(term)
+  if (start < 0) return -1
+  if (/[a-z]/.test(term) && /[a-z]/.test((text[start - 1] ?? '') + (text[start + term.length] ?? ''))) return -1
+  return start
+}
+
 /** 点名的景点优先于城市和当前页。“长城”等范围词只在侧别、分段明确时给出相应示例。 */
 export function questionPlaces(text: string) {
   const { named: matches, scopes, remaining, query } = matchPlaces(text)
@@ -170,9 +179,8 @@ export function questionPlaces(text: string) {
       for (const { terms } of projects) for (const term of terms) rest = rest.replaceAll(term, '世界遗产关联')
     }
     for (const { city, term } of cityNames) {
-      const start = rest.indexOf(term)
+      const start = regionIndex(rest, term)
       if (start < 0) continue
-      if (/[a-z]/.test(term) && /[a-z]/.test((rest[start - 1] ?? '') + (rest[start + term.length] ?? ''))) continue
       if (!cities.some((x) => x.city === city)) cities.push({ city, start })
       rest = rest.replaceAll(term, ' '.repeat(term.length))
     }
@@ -245,23 +253,33 @@ const projectGroups = [...projects.values()].map((g) => ({
   ...g, terms: [normalizeName(g.entry.title), ...(projectAliases[g.entry.id] ?? [])],
 }))
 const countryNames = new Map([...attractions, ...destinations].map(({ country }) => [normalizeName(country), country]))
+for (const { country } of genCities) {
+  if (country?.nameEn) countryNames.set(normalizeName(country.nameEn), country.name)
+  if (country?.iso3) countryNames.set(normalizeName(country.iso3), country.name)
+}
 countryNames.set('韩国', '大韩民国').set('阿联酋', '阿拉伯联合酋长国').set('澳洲', '澳大利亚')
 countryNames.set('义大利', '意大利').set('纽西兰', '新西兰')
+countryNames.set('uk', '英国').set('u.k.', '英国').set('us', '美国').set('china', '中国').set('uae', '阿拉伯联合酋长国')
 
 /** 已识别的城市从 remaining 中移除，国家和大洲继续限制结果。 */
 export function regionOf({ remaining, cities }: ReturnType<typeof questionPlaces>) {
   let rest = remaining
   const countries = new Set<string>()
   for (const [name, country] of countryNames) {
-    if (!name || !rest.includes(name)) continue
+    if (!name || regionIndex(rest, name) < 0) continue
     countries.add(country)
     rest = rest.replaceAll(name, '')
   }
   const regions = continents.filter((name) => rest.includes(name))
   for (const name of regions) rest = rest.replaceAll(name, '')
-  const matches = (a: Attraction) => (!cities.length || cities.some((c) => c.slug === a.destination)) &&
-    (!countries.size || countries.has(a.country)) && (!regions.length || regions.some((name) => continentOf(a) === name))
-  return { rest, matches, specific: !!(cities.length || countries.size || regions.length) }
+  const level = cities.length ? 'city' : countries.size ? 'country' : regions.length ? 'continent' : null
+  const matches = (item: Attraction | Destination) => {
+    if (countries.size && !countries.has(item.country)) return false
+    const city = 'destination' in item ? item.destination : item.slug
+    if (cities.length && !cities.some((c) => c.slug === city)) return false
+    return !regions.length || regions.some((name) => name === ('continent' in item ? item.continent : continentOf(item)))
+  }
+  return { rest, matches, level, specific: !!level }
 }
 
 function heritageCategory(text: string): Heritage['category'] | undefined {

@@ -1,0 +1,45 @@
+﻿便携分享版已将宣传片压缩至 720p、轮播压缩至 576p 或更高分辨率、随行音乐压缩为 112 kbps 立体声。下文保留原项目的技术参数与署名。
+
+此程 Tripscape · 轮播实拍视频来源
+
+2026-12-14 核对来源与许可。各片按原比例截取、转码为 H.264 无声循环片段，用于本网站。原始素材及其许可分别列出。
+
+巴黎 · assets/motion/paris.mp4
+The Eiffel Tower and the buildings near it
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/the-eiffel-tower-and-the-buildings-near-it-4145/
+原片　https://assets.mixkit.co/videos/4145/4145-1080.mp4
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
+剪辑说明　00:00–00:08.80 节选，0.80 秒交叉淡化，1920×1080，30 fps，8.00 秒。原页未列出个人作者。 同名 JPG 封面选自原片 1.80 秒处，沿用该片署名及许可。
+
+大峡谷国家公园 · assets/motion/canyon.mp4
+Over the Rim, Into the Eastern End of Grand Canyon — B-roll Video
+署名　Richard Burton / NPS
+作品页　https://www.nps.gov/media/video/view.htm?id=C2A43648-155D-451F-6722A3EAFE93E679
+原片　https://www.nps.gov/nps-audiovideo/audiovideo/8a4df399-52b3-47b3-8189-776528c39e4a1080p.mp4
+许可　Public Domain　https://www.nps.gov/grca/learn/photosmultimedia/b-roll_hd_index.htm
+剪辑说明　00:39–00:50 节选，移除音轨，0.75 秒交叉淡化，1920×1080，23.976 fps，10.22 秒。美国国家公园管理局 Grand Canyon B-Roll 视频库标明为公共领域。使用素材不代表该机构认可或推荐本网站。 同名 JPG 封面选自原片 43.30 秒处，沿用该片署名及许可。
+
+悉尼歌剧院 · assets/motion/sydney.mp4
+Sydney Opera House from Ferry video #1
+署名　SandwichCafe
+作品页　https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_from_Ferry_video_-1.webm
+原片　https://upload.wikimedia.org/wikipedia/commons/transcoded/d/dd/Sydney_Opera_House_from_Ferry_video_-1.webm/Sydney_Opera_House_from_Ferry_video_-1.webm.1080p.vp9.webm
+许可　CC BY 2.0　https://creativecommons.org/licenses/by/2.0/
+剪辑说明　原作者于 2024-01-23 拍摄，在 Flickr 发布，Wikimedia Commons 存档。取 00:10.20–00:13.77 ，从 1920×1080 裁至 1280×720，移除音轨，正向与反向衔接，30 fps，7.13 秒。 同名 JPG 封面选自原片 12.78 秒处，沿用该片署名及许可。
+
+伦敦 · assets/motion/london.mp4
+Tower Bridge in London during sunset
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/tower-bridge-in-london-during-sunset-4457/
+原片　https://assets.mixkit.co/videos/4457/4457-1080.mp4
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
+剪辑说明　00:01.50–00:13.90 节选，0.95 秒交叉淡化，1920×1080，30 fps，11.47 秒。原页未列出个人作者。 同名 JPG 封面选自原片 12.35 秒处，沿用该片署名及许可。
+
+东京 · assets/motion/tokyo.mp4
+City of Tokyo at night
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/city-of-tokyo-at-night-4383/
+原片　https://assets.mixkit.co/videos/4383/4383-1080.mp4
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
+剪辑说明　00:02.60–00:13.40 节选，0.80 秒交叉淡化，1920×1080，30 fps，10.00 秒。原页未列出个人作者。 同名 JPG 封面选自原片 5.92 秒处，沿用该片署名及许可。
