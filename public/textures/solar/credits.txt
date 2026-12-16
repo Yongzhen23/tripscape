@@ -1,0 +1,76 @@
+此程 Tripscape · 地球仪与太阳系贴图来源
+检索日期：2026-12-16（UTC+8）。均为 Solar System Scope 发布的行星贴图，经 Wikimedia Commons 存档下载，许可 CC BY 4.0（https://creativecommons.org/licenses/by/4.0/）。本站对其做了缩放、转码（WebP/JPEG）及灰度化处理，未改动内容。
+作者／来源：Solar System Scope（https://www.solarsystemscope.com/textures/）。据 Solar System Scope 说明，地球、月球等贴图基于 NASA 公共领域影像（如 Blue Marble）制作。
+
+8k stars milky way.jpg（原始 8192×4096）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_stars_milky_way.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+8k earth normal map.tif（原始 8192×4096）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_normal_map.tif
+署名　Solar System Scope · 许可　CC BY 4.0
+
+8k earth clouds.jpg（原始 8192×4096）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_clouds.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+8k earth daymap.jpg（原始 8192×4096）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k neptune.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_neptune.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k uranus.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_uranus.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k earth nightmap.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_earth_nightmap.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k jupiter.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_jupiter.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k mars.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_mars.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k mercury.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_mercury.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k moon.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_moon.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k saturn.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_saturn.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k sun.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_sun.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k venus atmosphere.jpg（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_venus_atmosphere.jpg
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k saturn ring alpha.png（原始 2048×125）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_saturn_ring_alpha.png
+署名　Solar System Scope · 许可　CC BY 4.0
+
+2k earth specular map.tif（原始 2048×1024）
+作品页　https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_earth_specular_map.tif
+署名　Solar System Scope · 许可　CC BY 4.0
+
+本站文件对应：earth-day-{8k,4k,2k}.webp ← 8k earth daymap；earth-clouds-{4k,2k}.jpg ← 8k earth clouds；earth-specular-2k.jpg ← 2k earth specular map；earth-night-2k.jpg ← 2k earth nightmap；sun/mercury/venus/moon/mars/jupiter/saturn/uranus/neptune-2k.jpg、moon-1k.jpg ← 对应 2k 贴图（金星为 venus atmosphere）；saturn-ring-2k.png ← 2k saturn ring alpha；stars-milky-way-{4k,2k}.jpg ← 8k stars milky way。
+
+
+地形起伏（bump）贴图：earth-bump-{4k,2k}.jpg ← Srtm ramp2.world.21600x10800.jpg
+NASA Visible Earth「Topography」（SRTM 等数据制作的全球地形灰度图），公共领域（Public domain）
+作品页　https://commons.wikimedia.org/wiki/File:Srtm_ramp2.world.21600x10800.jpg
+原始来源　http://visibleearth.nasa.gov/view.php?id=73934
+检索日期 2026-12-16（UTC+8）；本站缩放为 4096×2048 / 2048×1024 灰度 JPEG。使用 NASA 素材不代表 NASA 认可本网站。

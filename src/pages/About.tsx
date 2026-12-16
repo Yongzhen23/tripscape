@@ -5,7 +5,7 @@ import { attractions } from '../data/attractions'
 import { photos } from '../data/photos'
 import { sources } from '../data/sources'
 import { PageHeader, SectionTitle } from '../components/ui'
-import { credits } from '../data/credits'
+import { GLOBE_TEXTURE_CREDITS, credits } from '../data/credits'
 import { EDITORIAL_CREDITS, HERO_SLIDES } from '../data/heroSlides'
 import { visitFields, visitInfo } from '../lib/attractionInfo'
 import { useDocumentTitle } from '../lib/nav'
@@ -207,7 +207,7 @@ export default function About() {
       {/* 首页十景视频与封面配图署名（以 media/motion/sources.txt 与 media/editorial/credits.txt 为准） */}
       <section id="media" className="mt-16 scroll-mt-24">
         <SectionTitle
-          title="首页视频与封面配图署名"
+          title="首页视频、封面配图与地球仪贴图署名"
           sub="十段轮播统一转码为 1280×720 H.264 无声循环片段，静帧转为 1280 宽 AVIF；原始剪辑参数见来源说明文件。"
         />
         <ul className="card divide-y divide-line">
@@ -226,7 +226,7 @@ export default function About() {
               </a>
             </li>
           ))}
-          {EDITORIAL_CREDITS.map((c) => (
+          {[...EDITORIAL_CREDITS, ...GLOBE_TEXTURE_CREDITS].map((c) => (
             <li key={c.name} className="grid gap-1 px-5 py-3 text-[14px] md:grid-cols-[180px_1fr_auto] md:items-center md:gap-4">
               <span className="font-medium">{c.name}</span>
               <span className="text-ink-2">
@@ -257,6 +257,10 @@ export default function About() {
           ；
           <a href="/media/editorial/credits.txt" target="_blank" rel="noreferrer" className="link">
             封面配图说明
+          </a>
+          ；
+          <a href="/textures/solar/credits.txt" target="_blank" rel="noreferrer" className="link">
+            地球仪贴图来源与许可
           </a>
           。使用公共领域素材不代表相关机构认可或推荐本网站。
         </p>

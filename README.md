@@ -67,7 +67,7 @@
 
 ## 地球仪与景点阅读
 
-**地球仪。** 使用 three.js、@react-three/fiber 和 @react-three/drei，贴图与国家轮廓来自 Natural Earth。拖动旋转、滚轮或双指缩放；点选国家查看城市和景点，点选城市查看适宜月份、参考费用、照片及详情链接。支持减少动态效果；WebGL 2 不可用时可用相同筛选条件浏览城市列表。
+**地球仪。** 使用 three.js、@react-three/fiber 和 @react-three/drei。地球为真彩日间贴图（桌面 8k/4k，手机 2k，先显示 2k 再换高清），另有缓慢转动的半透明云层、地形起伏、海面高光、背光面夜灯和蓝色大气辉光（自定义着色器），光照方向与背景里的太阳一致。背景是银河星空和太阳、水星、金星、月球、火星、木星、土星（带光环）、天王星、海王星，只求构图，不按真实比例；点一下天体，镜头会飞过去放大，用“回到地球”、Esc、再点一次或点空白处返回。贴图来自 Solar System Scope（CC BY 4.0，经 Wikimedia Commons）和 NASA Visible Earth（公共领域），见 `public/textures/solar/credits.txt`；国家轮廓来自 Natural Earth。拖动可 360° 旋转，滚轮或双指缩放；点选国家查看城市和景点，点选城市查看适宜月份、参考费用、照片及详情链接。支持减少动态效果（飞行改为直接切换，自转与云层停止）；WebGL 2 不可用时可用相同筛选条件浏览城市列表。
 
 **阅读景点。** `/attractions?info=story` 直接展开中文解读，每次加载 18 处。可叠加历史节点（`info=story,milestones`）、世界遗产关联（`heritage`）和参观资料。详情页提供百科原文节选、修订版链接与核对日期。
 
@@ -94,7 +94,9 @@
 | Open-Meteo Historical Weather API（ERA5） | 2015–2024 月均气温与降水 → 适宜月份（规则：月均温 10–26°C 且月降水 ≤ 120 毫米） | CC BY 4.0 |
 | World Bank Open Data（PA.NUS.PPP ÷ PA.NUS.FCRF；PA.NUS.FCRF） | 价格水平比 → 参考费用估算（公式写在页面上）；官方汇率 → 原文价格换算人民币 | CC BY 4.0 |
 | OpenStreetMap（Overpass API） | 城市中心 2.5 公里内住宿点名称、类型、星级（无价格） | ODbL 1.0，© OpenStreetMap contributors |
-| Natural Earth | 地球仪贴图与国家轮廓 | 公有领域 |
+| Natural Earth | 地球仪国家轮廓、首页地球仪静态图 | 公有领域 |
+| Solar System Scope（经 Wikimedia Commons，检索于 2026-12-16） | 地球仪真彩地球、云层、高光、夜灯，太阳、月球与行星，土星光环，银河星空 | CC BY 4.0 |
+| NASA Visible Earth「Topography」（经 Wikimedia Commons，检索于 2026-12-16） | 地球仪地形起伏（bump）贴图 | 公共领域 |
 | UNESCO 世界遗产中心、场馆与管理部门 | 名录项目与范围、历史和参观政策 | 整理事实，逐项链接来源 |
 | 小组素材 R0001–R0060 | 5 个目的地与 15 处景点的整理内容（显示时优先） | 各素材许可，见 P7 |
 
@@ -112,7 +114,7 @@ npm run data:fetch:attractions -- --review-history  # 增量获取百科全文�
 npm run data:build:attractions # 校验复核记录，生成景点补充数据并更新报告
 npm run data:fetch:photos     # 获取已选定且许可明确的景点补图、缩略图与署名
 npm run data:report           # 用已发布数据核对来源、图片与各字段覆盖，无需联网
-npm run maps                  # 从 Natural Earth 生成地球仪贴图和国家轮廓
+npm run maps                  # 从 Natural Earth 生成国家轮廓（同时生成的旧版平面配色贴图 maps/globe-*.webp 已不再用于 3D 地球）
 ```
 
 - 礼貌抓取：按主机限速（Wikimedia ≥ 1 秒）、并发 ≤ 2、超时与指数退避、带联系方式的 User-Agent；缓存在 `scripts/data/.cache/`（不入库）。
@@ -175,7 +177,7 @@ npm run preview   # 预览 dist/（3500）
 src/
   pages/           编号页面（P0–P8 及对应二级页面）+ 404
   components/      G1–G6、卡片、Logo、城市要点（CityFacts：适宜月份条、气候小图）、来源表等
-  three/globe/     地球仪场景（GlobeScene）
+  three/globe/     地球仪场景（GlobeScene）、地球着色器（earthMaterials）、太阳系与星空布景（solar）
   data/            小组内容、生成数据（generated/）、受控词表、署名清单（credits.ts）
   lib/             搜索、推荐、导航、本机存储、geo（投影/WebGL/偏好）、practical（按需加载实用信息）
   server/          AI 助手核心（检索、提供商、限流）
@@ -184,7 +186,8 @@ public/
   brand/           小组原版 Logo（裁切自作业 1 docx）
   data/practical/  每城完整实用信息（按需请求）
   images/          小组照片与爬取图片（webp）
-  maps/            地球仪贴图、国家轮廓、首页地球仪静态图
+  maps/            国家轮廓、首页地球仪静态图、旧版平面配色贴图
+  textures/solar/  地球仪真彩地球与太阳系贴图及 credits.txt（来源与许可）
 scripts/           data/（采集、复核、生成与报告）、build-maps.mjs、test-assistant.mjs
 docs/              DATA_REPORT.md、CONTENT_NOTES.md、screenshots/、dev-notes/
 ```

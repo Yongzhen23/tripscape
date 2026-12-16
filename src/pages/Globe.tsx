@@ -11,7 +11,7 @@ import { Photo } from '../components/Photo'
 import { MonthStrip, costText } from '../components/CityFacts'
 import { hasWebGL2, useMediaQuery, useReducedMotion } from '../lib/geo'
 import { useDocumentTitle, useFromState, usePageQuery } from '../lib/nav'
-import type { GlobeCountry } from '../three/globe/GlobeScene'
+import type { BodyId, GlobeCountry } from '../three/globe/GlobeScene'
 
 const GlobeScene = lazy(() => import('../three/globe/GlobeScene'))
 
@@ -213,6 +213,8 @@ export default function Globe() {
   const selected = params.get('city')
   const countryParam = params.get('country')
   const setParam = (k: string, v: string | null) => update({ [k]: v })
+  // 聚焦的背景天体（月球、行星、太阳）；不写入地址，刷新后回到地球
+  const [body, setBody] = useState<BodyId | null>(null)
   // 国家多边形（Natural Earth 1:110m，约 160 KB）只在地球仪页面加载
   const [countries, setCountries] = useState<GlobeCountry[]>([])
   useEffect(() => {
@@ -227,7 +229,10 @@ export default function Globe() {
   }, [])
   // 选中城市时高亮其所属国家；只选国家时显示国家面板
   const highlight = selected ? iso3BySlug[selected] ?? null : countryParam
-  const pickCity = (slug: string | null) => update({ city: slug, country: null })
+  const pickCity = (slug: string | null) => {
+    setBody(null)
+    update({ city: slug, country: null })
+  }
   const selCountry = !selected && countryParam ? countries.find((c) => c.a3 === countryParam) ?? null : null
   const match = (d: Destination) => (!continent || d.continent === continent) && (!theme || d.themes.some((t) => t.theme === theme))
   const shown = destinations.filter(match)
@@ -242,13 +247,16 @@ export default function Globe() {
     if (mobile && panelOpen) window.scrollTo(0, 0)
   }, [mobile, panelOpen])
   useEffect(() => {
-    if (!panelOpen) return
+    if (!panelOpen && !body) return
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) pickCity(null)
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return
+      // 先从天体回到地球，再关面板
+      if (body) setBody(null)
+      else pickCity(null)
     }
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [panelOpen, pickCity])
+  }, [panelOpen, body, pickCity])
   useEffect(() => {
     if (sel && !match(sel)) setParam('city', null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -282,31 +290,55 @@ export default function Globe() {
   return (
     <>
       {/* P8-B1 地球仪与筛选 */}
-      <section data-block="P8-B1" aria-labelledby="globe-h" className={`relative flex flex-col justify-center overflow-hidden bg-[radial-gradient(ellipse_at_70%_55%,#fff,#e2f0ed)] ${gl ? 'nav:h-[clamp(510px,calc(100svh-var(--header-height)),62vw)]' : 'py-10'}`}>
-        <div className={`container-page pointer-events-none relative z-10 pt-6 nav:pt-0 ${gl && panelOpen ? 'sr-only' : ''}`}>
+      <section data-block="P8-B1" aria-labelledby="globe-h" className={`dark-section relative flex flex-col justify-center overflow-hidden bg-[#02050c] text-white ${gl ? 'nav:h-[clamp(510px,calc(100svh-var(--header-height)),62vw)]' : 'py-10'}`}>
+        <div
+          inert={!mobile && !!body}
+          className={`container-page pointer-events-none relative z-10 pt-6 transition-opacity duration-500 nav:pt-0 ${gl && panelOpen && !body ? 'sr-only' : ''} ${body ? 'nav:opacity-0' : ''}`}
+        >
           <div className="max-w-md nav:max-w-[32%]">
             <h1 id="globe-h" className="t-h1 enter">探索地球仪</h1>
-            <p hidden={gl && panelOpen} className="enter-2 mt-3 text-[15px]">
-              {gl ? '拖动旋转，滚轮或双指缩放。点选国家查看收录的城市和景点，点选城市查看旅行资料。' : '当前浏览器无法显示地球仪，可以筛选下方的城市列表。'}
+            <p hidden={gl && panelOpen} className="enter-2 mt-3 text-[15px] text-white/80">
+              {gl ? '拖动旋转，滚轮或双指缩放。点选国家查看收录的城市和景点，点选城市查看旅行资料；点背景里的月球和行星，可以飞过去看一眼。' : '当前浏览器无法显示地球仪，可以筛选下方的城市列表。'}
             </p>
             <div hidden={gl && panelOpen} className="pointer-events-auto mt-5">{filters}</div>
             <div hidden={gl && panelOpen} className="mt-2 flex items-center justify-between gap-2">
-              <p className="meta" aria-live="polite">显示 <span className="num text-ink">{shown.length}</span> / {destinations.length} 座城市</p>
-              <a href="#globe-list" className="link-arrow pointer-events-auto">城市列表 <ArrowDown size={15} aria-hidden="true" /></a>
+              <p className="meta !text-white/65" aria-live="polite">显示 <span className="num text-white">{shown.length}</span> / {destinations.length} 座城市</p>
+              <a href="#globe-list" className="link-arrow pointer-events-auto !text-[#9fe0c8]">城市列表 <ArrowDown size={15} aria-hidden="true" /></a>
             </div>
           </div>
         </div>
 
         {gl && (
-          <div className={`relative nav:absolute nav:inset-0 nav:h-full ${panelOpen ? 'h-[calc(100svh-var(--header-height))] pb-[60svh] nav:pb-0' : 'h-[min(96vw,60svh)]'}`}>
-            <Suspense fallback={<div className="grid h-full place-items-center text-ink-3">正在加载地球仪…</div>}>
-              <GlobeScene cities={cities} selected={selected} onSelect={pickCity} countries={countries} country={highlight} onCountry={(a3) => update({ city: null, country: a3 })} reducedMotion={reduced} hi={!mobile} shift={mobile ? 0 : panelOpen ? -0.16 : 0.17} />
+          <div className={`relative nav:absolute nav:inset-0 nav:h-full ${panelOpen && !body ? 'h-[calc(100svh-var(--header-height))] pb-[60svh] nav:pb-0' : 'h-[min(96vw,60svh)]'}`}>
+            <Suspense fallback={<div className="grid h-full place-items-center text-white/60">正在加载地球仪…</div>}>
+              <GlobeScene
+                cities={cities}
+                selected={selected}
+                onSelect={pickCity}
+                countries={countries}
+                country={highlight}
+                onCountry={(a3) => update({ city: null, country: a3 })}
+                reducedMotion={reduced}
+                hi={!mobile}
+                shift={mobile ? 0 : panelOpen ? -0.16 : 0.17}
+                body={body}
+                onBody={setBody}
+              />
             </Suspense>
+            {/* 贴图署名（完整来源见关于页 #media 与 credits.txt） */}
+            <a
+              href="/textures/solar/credits.txt"
+              target="_blank"
+              rel="noreferrer"
+              className={`absolute right-3 bottom-1 z-10 text-[11px] leading-8 text-white/40 hover:text-white/75 ${panelOpen && !body ? 'hidden' : ''} ${body ? 'max-nav:hidden' : ''}`}
+            >
+              贴图 Solar System Scope · CC BY 4.0 / NASA
+            </a>
           </div>
         )}
 
-        {sel && <CityPanel d={sel} mobile={mobile} onClose={() => pickCity(null)} onCity={pickCity} />}
-        {selCountry && <CountryPanel c={selCountry} mobile={mobile} onClose={() => setParam('country', null)} onCity={pickCity} />}
+        {!body && sel && <CityPanel d={sel} mobile={mobile} onClose={() => pickCity(null)} onCity={pickCity} />}
+        {!body && selCountry && <CountryPanel c={selCountry} mobile={mobile} onClose={() => setParam('country', null)} onCity={pickCity} />}
       </section>
 
       {/* P8-B2 城市列表（按大洲；WebGL 不可用时即为主要浏览方式） */}
