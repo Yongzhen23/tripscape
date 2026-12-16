@@ -1,0 +1,18 @@
+﻿本版十段轮播和配套静帧均沿用前端源码包内的文件，其中九段为 1080p，悉尼为 720p。宣传片为 720p，随行音乐为 112 kbps 立体声。下文保留原项目的技术参数与署名。
+
+此程 Tripscape · 蓝白海岸版封面说明
+
+希腊蓝白海岸（santorini.png）为圣托里尼意象，由 AI 辅助生成，不作实景记录。
+行李箱与玻璃地球（carry-on.png）依据此程品牌标志创作。玻璃定位针（tidemark.png）为原创概念图。两幅图像均由 AI 辅助生成。
+双屏封面展示本站界面截图，按设备比例缩放呈现。屏幕内的两处旅行画面沿用各自许可。
+
+平板界面　巴黎 · 埃菲尔铁塔
+The Eiffel Tower and the buildings near it / Mixkit，实拍选段静帧与站内文字叠加
+https://mixkit.co/free-stock-video/the-eiffel-tower-and-the-buildings-near-it-4145/
+Mixkit Free　https://mixkit.co/license/modal/videoFree/
+
+手机界面　圣托里尼 · 伊亚小镇
+Oia sunset - panoramio (2).jpg / TomasEE，经裁切、缩放并叠加页面文字
+https://commons.wikimedia.org/wiki/File:Oia_sunset_-_panoramio_(2).jpg
+CC BY 3.0　https://creativecommons.org/licenses/by/3.0/
+

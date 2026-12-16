@@ -1,4 +1,4 @@
-﻿便携分享版已将宣传片压缩至 720p、轮播压缩至 576p 或更高分辨率、随行音乐压缩为 112 kbps 立体声。下文保留原项目的技术参数与署名。
+本站十段轮播统一转码为 1280×720 H.264（CRF 26）无声循环片段，静帧转为 1280 宽 AVIF。下文保留原项目的技术参数与署名。
 
 此程 Tripscape · 轮播实拍视频来源
 
@@ -43,3 +43,46 @@ City of Tokyo at night
 原片　https://assets.mixkit.co/videos/4383/4383-1080.mp4
 许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
 剪辑说明　00:02.60–00:13.40 节选，0.80 秒交叉淡化，1920×1080，30 fps，10.00 秒。原页未列出个人作者。 同名 JPG 封面选自原片 5.92 秒处，沿用该片署名及许可。
+
+2026-12-15 补充实拍，以下选段及封面用于此程网站，许可随各片列出。
+
+黄山风景区 · assets/motion/huangshan.mp4
+Green mountain valley in Huangshan, China
+署名　HealingNatureRetreat / Pixabay
+作品页　https://pixabay.com/videos/mountain-cloud-forest-tree-foliage-236366/
+原片　https://cdn.pixabay.com/video/2024/10/15/236366_large.mp4
+许可　Pixabay Content License　https://pixabay.com/service/license-summary/
+剪辑说明　原片 00:02.00–00:07.04 节选，往返循环，1920×1080，29.97 fps，10.08 秒。同名 JPG 封面选自原片 2.00 秒处，沿用该片署名及许可。2026-12-15 核对，供此程网站内展示，不作独立素材分发。
+
+纽约 · assets/motion/nyc.mp4
+Manhattan city, time-lapse
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/manhattan-city-time-lapse-4341/
+原片　https://assets.mixkit.co/videos/4341/4341-1080.mp4
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
+剪辑说明　00:00–00:09.867，约 0.67 秒交叉淡化，1920×1080，30 fps，9.20 秒。原页未列出个人作者。同名 JPG 封面取自循环片段首帧，沿用该片署名及许可。
+
+威尼斯 · assets/motion/venice.mp4
+Venice central canal at night
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/venice-central-canal-at-night-4646/
+原片　https://assets.mixkit.co/videos/4646/4646-1080.mp4
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
+剪辑说明　00:04.80–00:15.00 节选，0.48 秒交叉淡化，1920×1080，25 fps，9.72 秒。原页未列出个人作者。同名 JPG 封面取自循环片段首帧，沿用该片署名及许可。
+
+开普敦 · assets/motion/capetown.mp4
+Cape Town under the clouds
+署名　Jan.niederhumer
+作品页　https://commons.wikimedia.org/wiki/File:Cape_Town_under_the_clouds.webm
+原片　https://upload.wikimedia.org/wikipedia/commons/7/73/Cape_Town_under_the_clouds.webm
+许可　CC BY-SA 4.0　https://creativecommons.org/licenses/by-sa/4.0/
+剪辑说明　2014 年 10 月 11 日拍摄于南非开普敦。以原片首个有效画面为零点，节选 00:00–00:11.50，去除音轨，转码为 1920×1080、30 fps，首尾交叉淡化 1.20 秒，成片时长 10.30 秒。同名 JPG 取自成片首帧。剪辑版和封面均沿用 CC BY-SA 4.0 许可。
+
+巴厘岛 · assets/motion/bali.mp4
+Aerial views of Lovina Beach, Bali, Indonesia
+署名　GG DuaBelas
+作品页　https://commons.wikimedia.org/wiki/File:Aerial_views_of_Lovina_Beach,_Bali,_Indonesia.webm
+首发　Daily Flight | Morning View at Lovina Beach　https://www.youtube.com/watch?v=WnfY26NAQQA
+原片　https://upload.wikimedia.org/wikipedia/commons/a/a0/Aerial_views_of_Lovina_Beach%2C_Bali%2C_Indonesia.webm
+许可　CC BY 3.0　https://creativecommons.org/licenses/by/3.0/
+剪辑说明　节选 00:00–00:04.60 的洛维纳海滩航拍画面，调整亮度与色彩，将 60 fps 以 24 fps 慢放，转码为 1920×1080 无声片段，首尾交叉淡化 0.625 秒，成片时长 10.88 秒。同名 JPG 取自成片 0.75 秒处。剪辑版和封面均沿用 CC BY 3.0 许可。

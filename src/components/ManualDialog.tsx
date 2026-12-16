@@ -36,7 +36,7 @@ export function ManualDialog() {
         <details open>
           <summary>还没想好去哪里？</summary>
           <p>
-            点<Link to="/" onClick={closeManual}>自由浏览</Link>，从首页的山海与灯火出发；打开
+            点<Link to="/" onClick={closeManual}>还没定好去哪</Link>，从首页的十处实拍风景出发；打开
             <Link to="/destinations" onClick={closeManual}>浏览目的地</Link>或
             <Link to="/globe" onClick={closeManual}>3D 地球仪</Link>，按地区、气候与主题寻找灵感；也可以打开
             <Link to="/find" onClick={closeManual}>帮我找目的地</Link>，按预算、天数、出行月份与兴趣匹配适合你的候选城市。
@@ -51,13 +51,13 @@ export function ManualDialog() {
         <details>
           <summary>怎样看风景轮播与短片？</summary>
           <p>
-            在<Link to="/" onClick={closeManual}>首页封面</Link>可左右滑动、按方向键或点击底部缩略图切换风景。点击“暂停”留住当前画面，右上角可切换“静帧 / 动态漫游”或全屏查看高清原图。在开场页和首页都能随时点播 36 秒发布短片，片下按钮可直达对应功能。
+            进入<Link to="/" onClick={closeManual}>首页</Link>，点「播放短片」观看 36 秒发布短片，关上短片就接上十处实拍风景；也可以点「直接看风景」。左右滑动、按方向键或点缩略图换景，点「静帧」停下来欣赏照片，右上角可全屏查看大图。想再看一遍，点「回看此程短片」，片下按钮可直达对应功能。
           </p>
         </details>
         <details>
           <summary>想听音乐，或者安静逛逛？</summary>
           <p>
-            <Link to="/guide" onClick={closeManual}>开场指南</Link>左下角的「入站音乐」决定进入站点时是否响起《沿海慢行》。浏览途中点击顶部导航栏的声波图标即可暂停或恢复，悬停或展开可调节音量。观看短片或切到后台标签页时，随行音乐会自动停下。{' '}
+            <Link to="/guide" onClick={closeManual}>开场指南</Link>底部的「入站音乐」决定进入站点时是否响起《沿海慢行》。浏览途中点击顶部导航栏的声波图标即可暂停或恢复，悬停或展开可调节音量。观看短片或切到后台标签页时，随行音乐会自动停下。{' '}
             <a href="/media/music/credits.txt" target="_blank" rel="noreferrer">配乐手记</a>
           </p>
         </details>

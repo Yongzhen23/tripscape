@@ -1,145 +1,34 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Compass, Film, Image as ImageIcon, Info, MapPin, Maximize2, Pause, Play, X } from 'lucide-react'
-import { openFilm, uiStore } from '../lib/store'
+import { HERO_SLIDES, type HeroSlide } from '../data/heroSlides'
+import { heroStageMemory, openFilm, uiStore } from '../lib/store'
 import { useFromState } from '../lib/nav'
 
-export interface HeroSlide {
-  id: string
-  title: string
-  en: string
-  place: string
-  line: string
-  to: string
-  action: string
-  image: string
-  video?: string
-  illustration?: boolean
-  focus: string
-  creditAuthor: string
-  creditUrl?: string
-  license?: string
-  licenseUrl?: string
+const DURATION_MS = 8500
+const COUNT = HERO_SLIDES.length
+const pad2 = (n: number) => String(n).padStart(2, '0')
+const wrap = (n: number) => ((n % COUNT) + COUNT) % COUNT
+/** 当前场景与前后相邻场景才挂载海报与视频地址 */
+const isNear = (i: number, index: number) => {
+  const d = Math.abs(i - index)
+  return Math.min(d, COUNT - d) <= 1
 }
 
-export const HERO_SLIDES: HeroSlide[] = [
-  {
-    id: 'london',
-    title: '伦敦',
-    en: 'London',
-    place: '英国 · 泰晤士河',
-    line: '在河边等一等，等这座城为你亮灯。',
-    to: '/attractions/tower-bridge',
-    action: '探索景点',
-    image: '/media/motion/london.avif',
-    video: '/media/motion/london.mp4',
-    focus: '56% 58%',
-    creditAuthor: 'Mixkit',
-    creditUrl: 'https://mixkit.co/free-stock-video/tower-bridge-in-london-during-sunset-4457/',
-    license: 'Mixkit Free',
-    licenseUrl: 'https://mixkit.co/license/modal/videoFree/',
-  },
-  {
-    id: 'canyon',
-    title: '大峡谷',
-    en: 'Grand Canyon',
-    place: '美国 · 亚利桑那州',
-    line: '沿着河流的弯，读一读大地的年轮。',
-    to: '/attractions/grand-canyon',
-    action: '探索景点',
-    image: '/media/motion/canyon.avif',
-    video: '/media/motion/canyon.mp4',
-    focus: '60% 50%',
-    creditAuthor: 'Richard Burton / NPS',
-    creditUrl: 'https://www.nps.gov/media/video/view.htm?id=C2A43648-155D-451F-6722A3EAFE93E679',
-    license: 'Public Domain',
-    licenseUrl: 'https://www.nps.gov/grca/learn/photosmultimedia/b-roll_hd_index.htm',
-  },
-  {
-    id: 'paris',
-    title: '巴黎',
-    en: 'Paris',
-    place: '法国 · 塞纳河畔',
-    line: '云影越过屋顶，风从塞纳河吹来。',
-    to: '/destinations/paris',
-    action: '探索城市',
-    image: '/media/motion/paris.avif',
-    video: '/media/motion/paris.mp4',
-    focus: '88% 24%',
-    creditAuthor: 'Mixkit',
-    creditUrl: 'https://mixkit.co/free-stock-video/the-eiffel-tower-and-the-buildings-near-it-4145/',
-    license: 'Mixkit Free',
-    licenseUrl: 'https://mixkit.co/license/modal/videoFree/',
-  },
-  {
-    id: 'huangshan',
-    title: '黄山',
-    en: 'Huangshan',
-    place: '中国 · 安徽',
-    line: '在松与石之间，等一场云海日出。',
-    to: '/attractions/huangshan',
-    action: '探索景点',
-    image: '/media/editorial/huangshan.avif',
-    illustration: true,
-    focus: '78% 31%',
-    creditAuthor: 'AI 创作 · 黄山意象',
-  },
-  {
-    id: 'tokyo',
-    title: '东京',
-    en: 'Tokyo',
-    place: '日本 · 东京湾',
-    line: '桥上的车灯，把星光一路送进海里。',
-    to: '/destinations/tokyo',
-    action: '探索城市',
-    image: '/media/motion/tokyo.avif',
-    video: '/media/motion/tokyo.mp4',
-    focus: '34% 53%',
-    creditAuthor: 'Mixkit',
-    creditUrl: 'https://mixkit.co/free-stock-video/city-of-tokyo-at-night-4383/',
-    license: 'Mixkit Free',
-    licenseUrl: 'https://mixkit.co/license/modal/videoFree/',
-  },
-  {
-    id: 'sydney',
-    title: '悉尼',
-    en: 'Sydney',
-    place: '澳大利亚 · 悉尼港',
-    line: '跟着渡轮的白浪，去看海上的风帆。',
-    to: '/attractions/sydney-opera-house',
-    action: '探索景点',
-    image: '/media/motion/sydney.avif',
-    video: '/media/motion/sydney.mp4',
-    focus: '48% 76%',
-    creditAuthor: 'SandwichCafe',
-    creditUrl: 'https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_from_Ferry_video_-1.webm',
-    license: 'CC BY 2.0',
-    licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
-  },
-]
-
-const DURATION_MS = 8500
-const pad2 = (n: number) => String(n).padStart(2, '0')
+type StageMode = typeof heroStageMemory.mode
+/** 离开首页再回来沿用上次的封面/轮播状态与场景；进入使用指南时重置（与 HTML 版 stageState 一致） */
+const memory = heroStageMemory
 
 function SlideCredit({ slide }: { slide: HeroSlide }) {
-  if (!slide.creditUrl) return <span>{slide.creditAuthor}</span>
   return (
     <>
       <a href={slide.creditUrl} target="_blank" rel="noreferrer">
         {slide.creditAuthor}
       </a>
-      {slide.license && (
-        <>
-          {' · '}
-          {slide.licenseUrl ? (
-            <a href={slide.licenseUrl} target="_blank" rel="noreferrer license">
-              {slide.license}
-            </a>
-          ) : (
-            slide.license
-          )}
-        </>
-      )}
+      {' · '}
+      <a href={slide.licenseUrl} target="_blank" rel="noreferrer license">
+        {slide.license}
+      </a>
     </>
   )
 }
@@ -185,35 +74,112 @@ function LightboxDialog({ slide, onClose }: { slide: HeroSlide; onClose: () => v
   )
 }
 
-/** P0-B1 & P0-B2：首页全屏画册级实拍视频与黄山云海视差轮播舞台 */
+/** 短片封面首屏：平板 + 手机样机、标题与两个入口（播放短片 / 直接看风景） */
+function FilmCover({ onPlay, onScenes }: { onPlay: () => void; onScenes: () => void }) {
+  return (
+    <div className="film-intro" data-cover="c">
+      <div className="container-page premiere">
+        <div className="film-copy">
+          <div className="film-kicker">
+            此程短片 <i aria-hidden="true" /> <em lang="en">Tripscape Film</em>
+          </div>
+          <h1>
+            从一眼心动<span>到一路风景</span>
+          </h1>
+          <p>
+            <span className="promise-first">不卖票、无推广，</span>用可核实的资料帮你看清下一座城。
+          </p>
+          <div className="film-actions">
+            <button type="button" className="start-film" onClick={onPlay} aria-label="播放此程短片，36 秒">
+              <Play size={18} fill="currentColor" aria-hidden="true" />
+              播放短片 <span aria-hidden="true">00:36</span>
+            </button>
+            <button type="button" className="pass-film" onClick={onScenes}>
+              直接看风景
+              <ChevronRight size={17} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div className="product-preview" aria-hidden="true">
+          <div className="devices">
+            <div className="device tablet">
+              <img src="/media/editorial/tablet.avif" alt="" fetchPriority="high" />
+            </div>
+            <div className="device phone">
+              <img src="/media/editorial/phone.avif" alt="" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** P0-B1 & P0-B2：首页短片封面 → 十景实拍视频轮播舞台 */
 export function HeroStage() {
   const from = useFromState()
   const ui = uiStore.use()
   const reducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  const [index, setIndex] = useState(0)
+  const [mode, setModeState] = useState<StageMode>(memory.mode)
+  const [index, setIndex] = useState(memory.index)
   const [paused, setPaused] = useState(reducedMotion)
   const [photoMode, setPhotoMode] = useState(reducedMotion)
   const [inView, setInView] = useState(true)
   const [hidden, setHidden] = useState(false)
   const [lightbox, setLightbox] = useState<HeroSlide | null>(null)
   const [playingVideos, setPlayingVideos] = useState<Record<string, boolean>>({})
+  /** 已经显示过的场景保留海报，避免切回时闪烁 */
+  const [visited, setVisited] = useState<Set<number>>(() => new Set([memory.index]))
 
   const rootRef = useRef<HTMLElement>(null)
   const progressRef = useRef<HTMLElement>(null)
+  const stripRef = useRef<HTMLDivElement>(null)
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
   const elapsedRef = useRef(0)
   const swipeRef = useRef<{ x: number; y: number } | null>(null)
+  const focusOnEnterRef = useRef(false)
 
+  // 点「直接看风景」后被点的按钮随封面卸载，焦点移到轮播的第一个操作上（与 HTML 版一致）
+  useEffect(() => {
+    if (mode !== 'scenes' || !focusOnEnterRef.current) return
+    focusOnEnterRef.current = false
+    rootRef.current?.querySelector<HTMLElement>('.story-actions a, .story-actions button')?.focus({ preventScroll: true })
+  }, [mode])
+
+  const scenes = mode === 'scenes'
   const blocked = Boolean(ui.assistant || ui.feedback || ui.film || ui.manual || lightbox)
-  const activePlaying = inView && !paused && !photoMode && !blocked && !hidden
+  const activePlaying = scenes && inView && !paused && !photoMode && !blocked && !hidden
   const slide = HERO_SLIDES[index]
+
+  const setMode = useCallback((next: StageMode) => {
+    memory.mode = next
+    setModeState(next)
+  }, [])
 
   const goTo = useCallback((next: number) => {
     elapsedRef.current = 0
     if (progressRef.current) progressRef.current.style.transform = 'scaleX(0)'
-    setIndex(((next % HERO_SLIDES.length) + HERO_SLIDES.length) % HERO_SLIDES.length)
+    const i = wrap(next)
+    memory.index = i
+    setIndex(i)
+    setVisited((v) => (v.has(i) ? v : new Set(v).add(i)))
   }, [])
+
+  const enterScenes = useCallback(() => {
+    focusOnEnterRef.current = true
+    setMode('scenes')
+    const root = rootRef.current
+    if (root && root.getBoundingClientRect().top < -40) {
+      root.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })
+    }
+  }, [reducedMotion, setMode])
+
+  // 与 HTML 版一致：播放短片时，片尾（关闭短片）回到舞台即接上十处实拍风景
+  const playFilm = useCallback(() => {
+    setMode('scenes')
+    openFilm()
+  }, [setMode])
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -233,52 +199,64 @@ export function HeroStage() {
   useEffect(() => {
     const el = rootRef.current
     if (!el) return
-    const obs = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.12 },
-    )
+    const obs = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.12 })
     obs.observe(el)
     return () => obs.disconnect()
   }, [])
 
   useEffect(() => {
+    if (!scenes) return
     const onKey = (e: KeyboardEvent) => {
       if (!inView || blocked || e.altKey || e.metaKey || e.ctrlKey) return
       const target = e.target as HTMLElement | null
       if (target?.closest('input, textarea, select, dialog, [contenteditable="true"]')) return
-      if (e.key === 'ArrowRight') {
-        e.preventDefault()
-        goTo(index + 1)
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault()
-        goTo(index - 1)
-      }
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+      e.preventDefault()
+      goTo(index + (e.key === 'ArrowRight' ? 1 : -1))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [inView, blocked, index, goTo])
+  }, [scenes, inView, blocked, index, goTo])
 
-  // 控制当前页静音视频按需加载与播放
+  // 缩略图条横向滚动时，让当前场景保持居中可见（十景在窄屏需横向滑动）
   useEffect(() => {
+    if (!scenes) return
+    const strip = stripRef.current
+    const item = strip?.children[index] as HTMLElement | undefined
+    if (!strip || !item || strip.scrollWidth <= strip.clientWidth) return
+    const left = item.offsetLeft + (item.offsetWidth - strip.clientWidth) / 2
+    strip.scrollTo({ left, behavior: reducedMotion ? 'auto' : 'smooth' })
+  }, [scenes, index, reducedMotion])
+
+  // 视频按需加载：当前场景播放；下一场景仅预取元数据；其余场景不设地址，离开相邻范围即释放
+  useEffect(() => {
+    if (!scenes) return
     videoRefs.current.forEach((video, i) => {
       if (!video) return
       const s = HERO_SLIDES[i]
-      if (i !== index || !activePlaying || !s.video) {
-        video.pause()
+      const current = i === index
+      if (current && activePlaying) {
+        video.preload = 'auto'
+        if (video.getAttribute('src') !== s.video) video.src = s.video
+        if (video.paused) video.play().catch(() => {})
         return
       }
-      if (!video.getAttribute('src')) {
-        video.src = s.video
-      }
-      if (video.paused) {
-        video.play().catch(() => {})
+      video.pause()
+      const next = i === wrap(index + 1)
+      if (next && activePlaying) {
+        video.preload = 'metadata'
+        if (video.getAttribute('src') !== s.video) video.src = s.video
+      } else if (!current && !isNear(i, index) && video.getAttribute('src')) {
+        video.removeAttribute('src')
+        video.load()
+        setPlayingVideos((p) => (p[s.id] ? { ...p, [s.id]: false } : p))
       }
     })
-  }, [index, activePlaying])
+  }, [scenes, index, activePlaying])
 
   // 8.5s 帧级平滑进度条与自动轮播
   useEffect(() => {
-    if (paused || blocked || !inView || hidden) return
+    if (!scenes || paused || blocked || !inView || hidden) return
     let frame = 0
     let prev = performance.now()
     const tick = (now: number) => {
@@ -295,18 +273,19 @@ export function HeroStage() {
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [paused, blocked, inView, hidden, index, goTo])
+  }, [scenes, paused, blocked, inView, hidden, index, goTo])
 
   return (
     <>
       <section
         ref={rootRef}
         data-block="P0-B1"
-        aria-roledescription="轮播"
-        aria-label="此程风景精选"
-        className={`journey dark-section ${photoMode ? 'still' : ''} ${paused || blocked || !inView ? 'frozen' : ''}`}
+        data-mode={mode}
+        aria-roledescription={scenes ? '轮播' : undefined}
+        aria-label="此程短片与风景精选"
+        className={`journey ${scenes ? 'dark-section' : ''} ${photoMode ? 'still' : ''} ${paused || blocked || !inView ? 'frozen' : ''}`}
         onPointerDown={(e) => {
-          if (e.button !== 0 || (e.target as HTMLElement).closest('button, a')) return
+          if (!scenes || e.button !== 0 || (e.target as HTMLElement).closest('button, a, .scene-strip')) return
           swipeRef.current = { x: e.clientX, y: e.clientY }
         }}
         onPointerUp={(e) => {
@@ -323,7 +302,7 @@ export function HeroStage() {
           swipeRef.current = null
         }}
         onPointerMove={(e) => {
-          if (paused || photoMode || e.pointerType !== 'mouse' || !rootRef.current) return
+          if (!scenes || paused || photoMode || e.pointerType !== 'mouse' || !rootRef.current) return
           const rect = rootRef.current.getBoundingClientRect()
           const sx = (0.5 - (e.clientX - rect.left) / rect.width) * 16
           const sy = (0.5 - (e.clientY - rect.top) / rect.height) * 9
@@ -331,165 +310,154 @@ export function HeroStage() {
           rootRef.current.style.setProperty('--shift-y', `${sy.toFixed(1)}px`)
         }}
       >
-        <div className="journey-layers">
-          {HERO_SLIDES.map((s, i) => (
-            <div
-              key={s.id}
-              aria-hidden="true"
-              className={`landscape scene-${i} ${s.video ? 'live-view' : ''} ${i === index ? 'is-current' : ''}`}
-              style={{ ['--focus' as string]: s.focus }}
-            >
-              <div className="landscape-motion">
-                <img
-                  className="vista"
-                  src={s.image}
-                  alt=""
-                  fetchPriority={i === 0 ? 'high' : 'low'}
-                />
-                {s.video && (
-                  <video
-                    ref={(el) => {
-                      videoRefs.current[i] = el
-                    }}
-                    muted
-                    loop
-                    playsInline
-                    disablePictureInPicture
-                    preload="none"
-                    poster={s.image}
-                    className={playingVideos[s.id] ? 'playing' : ''}
-                    onPlaying={() => setPlayingVideos((p) => (p[s.id] ? p : { ...p, [s.id]: true }))}
-                    onError={() => setPlayingVideos((p) => ({ ...p, [s.id]: false }))}
-                  />
-                )}
-                {s.illustration && (
-                  <>
-                    <div className="mist-bank" />
-                    <img className="near-peak" src={s.image} alt="" />
-                  </>
-                )}
-              </div>
+        {!scenes ? (
+          <FilmCover onPlay={playFilm} onScenes={enterScenes} />
+        ) : (
+          <div className="scene-gallery" role="group" aria-label="旅行风景">
+            <div className="journey-layers">
+              {HERO_SLIDES.map((s, i) => {
+                const mounted = visited.has(i) || isNear(i, index)
+                return (
+                  <div
+                    key={s.id}
+                    aria-hidden="true"
+                    className={`landscape scene-${i} live-view ${i === index ? 'is-current' : ''}`}
+                    style={{ ['--focus' as string]: s.focus }}
+                  >
+                    <div className="landscape-motion">
+                      {mounted && (
+                        <img className="vista" src={s.image} alt="" fetchPriority={i === index ? 'high' : 'low'} />
+                      )}
+                      <video
+                        ref={(el) => {
+                          videoRefs.current[i] = el
+                        }}
+                        muted
+                        loop
+                        playsInline
+                        disablePictureInPicture
+                        preload="none"
+                        className={playingVideos[s.id] ? 'playing' : ''}
+                        onPlaying={() => setPlayingVideos((p) => (p[s.id] ? p : { ...p, [s.id]: true }))}
+                        onError={() => setPlayingVideos((p) => (p[s.id] === false ? p : { ...p, [s.id]: false }))}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
             </div>
-          ))}
-        </div>
 
-        <div className="journey-shade" aria-hidden="true" />
+            <div className="journey-shade" aria-hidden="true" />
 
-        <div className="journey-inner container-page">
-          <div className="journey-story">
-            <div key={slide.id} className="story-copy enter" aria-live={paused ? 'polite' : 'off'} aria-atomic="true">
-              <div className="story-place">
-                <MapPin size={17} aria-hidden="true" />
-                <span>{slide.place}</span>
-              </div>
-              <h1 className={`story-title ${slide.title.length > 2 ? 'long-name' : ''}`}>
-                <span>{slide.title}</span>
-                <em lang="en">{slide.en}</em>
-              </h1>
-              <p>{slide.line}</p>
-            </div>
-            <div className="story-actions">
-              <Link
-                to={slide.to}
-                state={from}
-                className="explore-spot"
-                aria-label={`${slide.action} · ${slide.title}`}
-              >
-                <Compass size={18} aria-hidden="true" />
-                <span>{slide.action}</span>
-              </Link>
-              <button type="button" className="watch-film" onClick={openFilm}>
-                <span>
-                  <Play size={14} fill="currentColor" aria-hidden="true" />
-                </span>
-                观看此程短片
-              </button>
-            </div>
-          </div>
-
-          <div className="journey-bar" data-block="P0-B2" role="group" aria-label="风景轮播控制">
-            <div className="scene-nav">
-              <button type="button" className="circle-action" aria-label="上一幅" onClick={() => goTo(index - 1)}>
-                <ChevronLeft size={19} />
-              </button>
-              <button type="button" className="circle-action" aria-label="下一幅" onClick={() => goTo(index + 1)}>
-                <ChevronRight size={19} />
-              </button>
-              <div className="scene-meter" aria-hidden="true">
-                <span className="current-number">{pad2(index + 1)}</span>
-                <div className="time-track">
-                  <i ref={progressRef} style={{ transform: 'scaleX(0)' }} />
+            <div className="journey-inner container-page">
+              <div className="journey-story">
+                <div key={slide.id} className="story-copy enter" aria-live={activePlaying ? 'off' : 'polite'} aria-atomic="true">
+                  <div className="story-place">
+                    <MapPin size={17} aria-hidden="true" />
+                    <span>{slide.place}</span>
+                  </div>
+                  <h1 className={`story-title ${slide.title.length > 2 ? 'long-name' : ''}`}>
+                    <span>{slide.title}</span>
+                    <em lang="en">{slide.en}</em>
+                  </h1>
+                  <p>{slide.line}</p>
                 </div>
-                <span>{pad2(HERO_SLIDES.length)}</span>
+                <div className="story-actions">
+                  {slide.to && slide.action && (
+                    <Link to={slide.to} state={from} className="explore-spot" aria-label={`${slide.action} · ${slide.title}`}>
+                      <Compass size={18} aria-hidden="true" />
+                      <span>{slide.action}</span>
+                    </Link>
+                  )}
+                  <button type="button" className="watch-film" onClick={openFilm}>
+                    <span>
+                      <Play size={14} fill="currentColor" aria-hidden="true" />
+                    </span>
+                    回看此程短片
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                className="circle-action bare"
-                aria-label={paused ? '播放轮播' : '暂停轮播'}
-                title={paused ? '播放轮播' : '暂停轮播'}
-                onClick={() => {
-                  if (photoMode) {
-                    setPhotoMode(false)
-                    setPaused(false)
-                  } else {
-                    setPaused((p) => !p)
-                  }
-                }}
-              >
-                {paused ? <Play size={16} fill="currentColor" /> : <Pause size={16} fill="currentColor" />}
-              </button>
-            </div>
 
-            <div className="scene-strip" role="group" aria-label="选择风景">
-              {HERO_SLIDES.map((s, i) => (
+              <div className="journey-bar" data-block="P0-B2" role="group" aria-label="风景轮播控制">
+                <div className="scene-nav">
+                  <button type="button" className="circle-action" aria-label="上一站" onClick={() => goTo(index - 1)}>
+                    <ChevronLeft size={19} />
+                  </button>
+                  <button type="button" className="circle-action" aria-label="下一站" onClick={() => goTo(index + 1)}>
+                    <ChevronRight size={19} />
+                  </button>
+                  <div className="scene-meter" aria-hidden="true">
+                    <span className="current-number">{pad2(index + 1)}</span>
+                    <div className="time-track">
+                      <i ref={progressRef} style={{ transform: 'scaleX(0)' }} />
+                    </div>
+                    <span>{pad2(COUNT)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="circle-action bare"
+                    aria-label={paused ? '播放轮播' : '暂停轮播'}
+                    title={paused ? '播放轮播' : '暂停轮播'}
+                    onClick={() => {
+                      if (photoMode) {
+                        setPhotoMode(false)
+                        setPaused(false)
+                      } else {
+                        setPaused((p) => !p)
+                      }
+                    }}
+                  >
+                    {paused ? <Play size={16} fill="currentColor" /> : <Pause size={16} fill="currentColor" />}
+                  </button>
+                </div>
+
+                <div ref={stripRef} className="scene-strip" role="group" aria-label="选择风景">
+                  {HERO_SLIDES.map((s, i) => (
+                    <button
+                      type="button"
+                      key={s.id}
+                      className="scene-choice"
+                      aria-pressed={i === index}
+                      aria-label={`切换到${s.title}`}
+                      title={s.title}
+                      onClick={() => goTo(i)}
+                    >
+                      <img src={s.image} style={{ objectPosition: s.focus }} alt="" loading="lazy" decoding="async" />
+                      <span>{s.title}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <Link to="/guide" className="guide-jump">
+                <Info size={16} aria-hidden="true" />
+                <span>使用指南 →</span>
+              </Link>
+
+              <div className="image-tools">
                 <button
                   type="button"
-                  key={s.id}
-                  className="scene-choice"
-                  aria-pressed={i === index}
-                  aria-label={`切换到${s.title}`}
-                  title={s.title}
-                  onClick={() => goTo(i)}
+                  title={photoMode ? '切换为动态漫游' : '切换为静帧画廊'}
+                  onClick={() => {
+                    const nextPhoto = !photoMode
+                    setPhotoMode(nextPhoto)
+                    setPaused(nextPhoto)
+                  }}
                 >
-                  <img src={s.image} style={{ objectPosition: s.focus }} alt="" />
-                  <span>{s.title}</span>
+                  {photoMode ? <Film size={14} aria-hidden="true" /> : <ImageIcon size={14} aria-hidden="true" />}
+                  <span>{photoMode ? '动态漫游' : '静帧'}</span>
                 </button>
-              ))}
+                <button type="button" aria-label="查看大图" title="查看大图" onClick={() => setLightbox(slide)}>
+                  <Maximize2 size={14} aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="story-credit">
+                <SlideCredit slide={slide} />
+              </div>
             </div>
           </div>
-
-          <Link to="/guide" className="guide-jump">
-            <Info size={16} aria-hidden="true" />
-            <span>使用指南 →</span>
-          </Link>
-
-          <div className="image-tools">
-            <button
-              type="button"
-              title={photoMode ? '切换为动态漫游' : '切换为静帧画廊'}
-              onClick={() => {
-                const nextPhoto = !photoMode
-                setPhotoMode(nextPhoto)
-                setPaused(nextPhoto)
-              }}
-            >
-              {photoMode ? <Film size={14} aria-hidden="true" /> : <ImageIcon size={14} aria-hidden="true" />}
-              <span>{photoMode ? '动态漫游' : '静帧'}</span>
-            </button>
-            <button
-              type="button"
-              aria-label="查看大图"
-              title="查看大图"
-              onClick={() => setLightbox(slide)}
-            >
-              <Maximize2 size={14} aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="story-credit">
-            <SlideCredit slide={slide} />
-          </div>
-        </div>
+        )}
       </section>
 
       {lightbox && <LightboxDialog slide={lightbox} onClose={() => setLightbox(null)} />}

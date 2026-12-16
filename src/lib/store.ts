@@ -133,3 +133,10 @@ export const openFilm = () => uiStore.set((s) => ({ ...s, film: true }))
 export const closeFilm = () => uiStore.set((s) => ({ ...s, film: false }))
 export const openManual = () => uiStore.set((s) => ({ ...s, manual: true }))
 export const closeManual = () => uiStore.set((s) => ({ ...s, manual: false }))
+
+// ---------- 首页舞台记忆（不持久化）：离开首页再回来沿用封面/轮播状态与场景；进入使用指南时重置为封面 ----------
+export const heroStageMemory: { mode: 'cover' | 'scenes'; index: number } = { mode: 'cover', index: 0 }
+export function resetHeroStage() {
+  heroStageMemory.mode = 'cover'
+  heroStageMemory.index = 0
+}

@@ -1,28 +1,30 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, Info, Play, X } from 'lucide-react'
+import { ArrowRight, BookOpen, ChevronRight, Play, X } from 'lucide-react'
+import home from '../data/generated/home.json'
 import { Logo } from '../components/Logo'
 import { SoundWave } from '../components/SoundPlayer'
 import { enterSiteWithSound, toggleSound, useSound } from '../lib/sound'
-import { openFilm, openManual, uiStore } from '../lib/store'
+import { openFilm, openManual, resetHeroStage, uiStore } from '../lib/store'
 import { useDocumentTitle } from '../lib/nav'
 
+// 文案取自小组「十景高清预览」HTML 指南页；城市与地标数量按本站实际数据显示（原稿为该版本的 60 城 / 135 处）
 const CHOICES = [
   {
-    title: '自由浏览',
-    hint: '从首页出发，去看山海与灯火。',
+    title: '还没定好去哪',
+    hint: `先逛遍六大洲 ${home.counts.cities} 座城与 ${home.counts.attractions} 处地标，或按预算、天数和时节筛出候选地。`,
     to: '/',
     art: 'art-0',
   },
   {
-    title: '已有目的地',
-    hint: '搜一座城，看看怎么去、怎么玩。',
+    title: '心里已有目标',
+    hint: '直接搜一座城或一处景点，核实交通、花销与官方入口。',
     to: '/search',
     art: 'art-2',
   },
 ] as const
 
-/** 开场双栏邀请与使用指南页（/guide）：左栏水彩入口与入站音乐开关，右栏海岸画意与 36 秒发布短片 */
+/** 开场双栏邀请与使用指南页（/guide）：左栏指南入口、两条去路与入站音乐开关，右栏圣托里尼画意与 36 秒发布短片 */
 export default function Guide() {
   useDocumentTitle('使用指南')
   const navigate = useNavigate()
@@ -30,6 +32,9 @@ export default function Guide() {
   const ui = uiStore.use()
   const blocked = Boolean(ui.film || ui.manual || ui.assistant || ui.feedback)
   const armed = enabled && !failed
+
+  // 与 HTML 版一致：经过指南页后，首页重新从短片封面开始
+  useEffect(resetHeroStage, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -52,19 +57,19 @@ export default function Guide() {
         </div>
 
         <div className="invitation">
-          <div className="guide-label">
-            <span aria-hidden="true" />
-            使用指南
-            <em lang="en">Travel Guide</em>
-          </div>
+          <button type="button" className="help-open" aria-haspopup="dialog" onClick={openManual}>
+            <BookOpen size={21} strokeWidth={1.6} aria-hidden="true" />
+            <span>使用指南</span>
+            <em aria-hidden="true" lang="en">
+              Travel Guide
+            </em>
+            <ChevronRight size={17} aria-hidden="true" />
+          </button>
           <h1 id="arrival-title">
-            下一程，<span>去哪里？</span>
+            旅行者，<span>你好。</span>
           </h1>
-          <p>
-            按季节、天数和预算，挑一个适合你的目的地。
-            <br className="letter-break" />
-            点亮爱心，收藏沿途的风景。选两三座城，比比花费。
-          </p>
+          <p>出发前最耗神的，往往不是买票，是在广告和零散攻略里挑出真正想去的地方。</p>
+          <p className="welcome-promise">此程只做一件事：把一座城的时节、花销、交通和可靠出处理清楚，剩下的交给你决定。</p>
           <div className="entry-choices">
             {CHOICES.map(({ title, hint, to, art }) => (
               <Link key={to} to={to} onClick={enterSiteWithSound} className="entry-row">
@@ -80,10 +85,6 @@ export default function Guide() {
         </div>
 
         <div className="letter-foot">
-          <button type="button" className="help-open" onClick={openManual}>
-            <Info size={16} aria-hidden="true" />
-            <span>查看详细说明</span>
-          </button>
           <button
             type="button"
             className={`music-choice ${playing ? 'sounding' : ''}`}
@@ -101,8 +102,8 @@ export default function Guide() {
       <div className="arrival-visual dark-section">
         <img
           className="coast"
-          src="/media/editorial/coast.avif"
-          alt="海湾与山城的旅行插画，由 AI 创作"
+          src="/media/editorial/santorini.avif"
+          alt="希腊圣托里尼的蓝顶白屋、海湾与帆船，AI 创作"
           fetchPriority="high"
         />
         <button type="button" className="play-launch" onClick={openFilm} aria-label="观看此程发布短片">
@@ -116,7 +117,7 @@ export default function Guide() {
             </small>
           </span>
         </button>
-        <small className="cover-note">海岸意象 · AI 创作</small>
+        <small className="cover-note">圣托里尼 · AI 创作</small>
       </div>
 
       <Link

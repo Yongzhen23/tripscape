@@ -515,21 +515,32 @@
   padding: clamp(28px, 5vh, 68px) clamp(34px, 5.8vw, 122px) clamp(26px, 4.4vh, 60px);
   display: flex; flex-direction: column; justify-content: space-between;
 }
-.welcome-brand, .letter-foot, .entry-row, .guide-label, .letter-foot button, .play-launch, .launch-caption small {
+.welcome-brand, .letter-foot, .entry-row, .letter-foot button, .play-launch, .launch-caption small {
   display: flex; align-items: center;
 }
-.invitation { padding-block: clamp(28px, 4.5vh, 80px); }
-.guide-label { gap: 12px; font-size: 15px; font-weight: 600; color: #326453; letter-spacing: .1em; }
-.guide-label span { width: 34px; height: 1.5px; background: #a58b58; }
-.guide-label em { font: italic 500 21px var(--font-script); letter-spacing: .02em; color: #877147; }
+.invitation { padding-block: clamp(22px, 3.4vh, 56px); }
+/* 使用指南入口放在两条去路之前，首屏可见 */
+.help-open {
+  display: inline-flex; vertical-align: top; align-items: center; gap: 10px; min-height: 48px;
+  padding: 8px 17px 8px 19px; border-radius: 40px; border: 1px solid #124f40;
+  background: #125b49; color: white; box-shadow: 0 4px 12px rgb(23 61 50 / .08);
+  font: 600 16px/1.3 var(--font-sans); letter-spacing: .06em;
+  transition: background-color .2s, transform .2s var(--ease-out-soft);
+}
+.help-open em { color: #ffe4b6; font: italic 500 20px/1 var(--font-script); letter-spacing: .01em; }
+.help-open > svg:last-child { transition: transform .2s var(--ease-out-soft); }
+.help-open:hover { background: #0a4538; }
+.help-open:hover > svg:last-child { transform: translateX(3px); }
+.help-open:active { box-shadow: none; transform: scale(.98); }
 .invitation h1 {
-  font: 600 clamp(40px, 4.1vw, 80px)/1.3 var(--font-serif);
-  letter-spacing: .02em; margin: clamp(14px, 2vh, 28px) 0 14px; white-space: nowrap;
+  font: 600 clamp(42px, 4.15vw, 87px)/1.32 var(--font-serif);
+  letter-spacing: .025em; margin: clamp(14px, 2.1vh, 33px) 0 15px; white-space: nowrap;
 }
-.invitation h1 span { color: #165e4c; margin-left: -.16em; }
+.invitation h1 span { color: #165e4c; margin-left: -.19em; }
 .invitation > p {
-  font-size: clamp(15px, 1.08vw, 19px); line-height: 1.92; margin: 0; color: #47625a; text-wrap: pretty;
+  font-size: clamp(14px, 1.02vw, 17.5px); line-height: 1.82; margin: 0; color: #425d55; text-wrap: pretty;
 }
+.invitation > p.welcome-promise { margin-top: 10px; color: #18473b; }
 .entry-choices { margin-top: clamp(22px, 4.2vh, 58px); }
 .entry-row {
   padding: clamp(14px, 1.9vh, 26px) 0; gap: clamp(16px, 1.6vw, 34px);
@@ -544,11 +555,10 @@
 .entry-row:hover .desk-art { transform: rotate(-5deg) scale(1.08); }
 .entry-row:hover strong { color: #9f4d28; }
 
-.letter-foot { justify-content: space-between; gap: 12px; }
+.letter-foot { justify-content: flex-end; gap: 12px; }
 .letter-foot button {
   font: 500 clamp(14px, .98vw, 16.5px) var(--font-sans); color: #285848; gap: 8px; padding: 6px 0;
 }
-.letter-foot .help-open:hover { text-decoration: underline; text-underline-offset: 4px; }
 .letter-foot .music-choice { gap: 10px; }
 .letter-foot .music-choice:hover { color: var(--color-brand); }
 
@@ -556,6 +566,10 @@
 .arrival-visual .coast, .arrival-visual::after {
   width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; z-index: -2;
 }
+.arrival-visual .coast { object-position: 54% 44%; }
+.arrival-visual .play-launch { text-shadow: 0 1px 12px rgb(0 31 61 / .44); }
+.arrival-visual .seal-play, .arrival .skip-guide { background: rgb(7 52 75 / .3); }
+.arrival-visual .cover-note { color: rgb(255 255 255 / .86); text-shadow: 0 1px 5px #041724; }
 .arrival-visual::after {
   content: ''; z-index: -1;
   background: linear-gradient(0deg, rgb(2 35 30 / .88) 0%, rgb(3 47 40 / .26) 26%, transparent 55%);
@@ -587,7 +601,6 @@
 
 @media (max-width: 1160px) {
   .letter { padding-inline: 4.2vw; }
-  .letter-break { display: none; }
 }
 @media (max-width: 940px) {
   .arrival { grid-template-columns: 57% 43%; }
@@ -597,7 +610,7 @@
   .arrival { display: flex; flex-direction: column; }
   .letter { display: contents; }
   .arrival-visual { order: 1; min-height: 220px; height: clamp(220px, 36svh, 360px); }
-  .arrival-visual .coast { object-position: 50% 58%; }
+  .arrival-visual .coast { object-position: 55% 37%; }
   .arrival-visual::after { background: linear-gradient(rgb(12 35 31 / .62), transparent 44%, rgb(8 40 32 / .72)); }
   .welcome-brand { position: absolute; top: 18px; left: 5.5vw; z-index: 2; }
   .welcome-brand .brand-mark { color: white; }
@@ -607,11 +620,11 @@
   .launch-caption strong { font-size: 19px; }
   .launch-caption small { font-size: 16px; gap: 8px; }
   .cover-note { right: 5vw; bottom: 9px; font-size: 10.5px; }
-  .invitation { order: 2; padding: clamp(20px, 3vh, 34px) 5.5vw 18px; }
-  .guide-label { font-size: 13px; gap: 9px; }
-  .guide-label em { font-size: 18px; }
-  .invitation h1 { font-size: clamp(30px, 8.8vw, 44px); margin: 8px 0 10px; }
-  .invitation > p { font-size: 14.5px; line-height: 1.8; }
+  .invitation { order: 2; padding: clamp(18px, 3vh, 34px) 5.5vw 18px; }
+  .help-open { min-height: 44px; font-size: 15px; gap: 8px; padding: 7px 13px 7px 15px; }
+  .help-open em { font-size: 18px; }
+  .invitation h1 { font-size: clamp(29px, 8.9vw, 46px); margin: 8px 0 10px; }
+  .invitation > p { font-size: 14px; line-height: 1.8; }
   .entry-choices { margin-top: 18px; }
   .entry-row { padding: 14px 0; gap: 14px; }
   .entry-row .desk-art { width: 52px; }

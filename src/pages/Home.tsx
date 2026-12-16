@@ -5,7 +5,8 @@ import { ArrowRight, Check, ChevronRight, Earth, Layers, Play, RefreshCw } from 
 import home from '../data/generated/home.json'
 import { photos } from '../data/photos'
 import { FavoriteButton } from '../components/Actions'
-import { HeroStage, HERO_SLIDES } from '../components/HeroStage'
+import { HeroStage } from '../components/HeroStage'
+import { EDITORIAL_CREDITS, HERO_SLIDES } from '../data/heroSlides'
 import { Photo } from '../components/Photo'
 import { Credit } from '../components/ui'
 import { addToCompare, COMPARE_MAX, openFilm, openManual, removeFromCompare, useCompare } from '../lib/store'
@@ -419,7 +420,7 @@ export default function Home() {
           <summary>首页视频、插画与摄影署名许可</summary>
           <div className="mt-3 space-y-3">
             <p className="text-[13px] text-ink-2">
-              轮播实拍片段：{HERO_SLIDES.filter((s) => s.creditUrl).map((s, i) => (
+              十景实拍片段：{HERO_SLIDES.map((s, i) => (
                 <span key={s.id}>
                   {i > 0 && '；'}
                   {s.title}（
@@ -433,7 +434,27 @@ export default function Home() {
                   ）
                 </span>
               ))}
-              。黄山云海意象与四门手绘水彩插画由 AI 创作；短片底图取自吴哥寺日出（R0032）。
+              。短片封面中的平板与手机画面为本站界面截图：平板画面含巴黎实拍静帧（
+              <a href={EDITORIAL_CREDITS[1].url} target="_blank" rel="noreferrer" className="link">
+                Mixkit
+              </a>
+              ，
+              <a href={EDITORIAL_CREDITS[1].licenseUrl} target="_blank" rel="noreferrer license" className="link">
+                {EDITORIAL_CREDITS[1].license}
+              </a>
+              ），手机画面含伊亚小镇照片（
+              <a href={EDITORIAL_CREDITS[2].url} target="_blank" rel="noreferrer" className="link">
+                TomasEE
+              </a>
+              ，
+              <a href={EDITORIAL_CREDITS[2].licenseUrl} target="_blank" rel="noreferrer license" className="link">
+                {EDITORIAL_CREDITS[2].license}
+              </a>
+              ）。四门手绘水彩插画由 AI 创作；短片底图取自吴哥寺日出（R0032）。完整来源见
+              <Link to="/about#media" className="link">
+                关于此程 · 多媒体署名
+              </Link>
+              。
             </p>
             <ul className="grid gap-2.5 sm:grid-cols-2">
               {[...home.cities.slice(0, 12).map((c) => c.image), ...LANDMARKS.map((s) => s.photo)]

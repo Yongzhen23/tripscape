@@ -6,6 +6,7 @@ import { photos } from '../data/photos'
 import { sources } from '../data/sources'
 import { PageHeader, SectionTitle } from '../components/ui'
 import { credits } from '../data/credits'
+import { EDITORIAL_CREDITS, HERO_SLIDES } from '../data/heroSlides'
 import { visitFields, visitInfo } from '../lib/attractionInfo'
 import { useDocumentTitle } from '../lib/nav'
 
@@ -201,6 +202,64 @@ export default function About() {
           })}
         </ul>
         <p className="meta mt-3">北京、罗马、悉尼的目的地封面借用其关联景点照片；其余城市使用 Wikimedia Commons 城市图片，署名见各详情页。</p>
+      </section>
+
+      {/* 首页十景视频与封面配图署名（以 media/motion/sources.txt 与 media/editorial/credits.txt 为准） */}
+      <section id="media" className="mt-16 scroll-mt-24">
+        <SectionTitle
+          title="首页视频与封面配图署名"
+          sub="十段轮播统一转码为 1280×720 H.264 无声循环片段，静帧转为 1280 宽 AVIF；原始剪辑参数见来源说明文件。"
+        />
+        <ul className="card divide-y divide-line">
+          {HERO_SLIDES.map((s) => (
+            <li key={s.id} className="grid gap-1 px-5 py-3 text-[14px] md:grid-cols-[180px_1fr_auto] md:items-center md:gap-4">
+              <span className="font-medium">{s.title} · 实拍视频</span>
+              <span className="text-ink-2">
+                <a href={s.creditUrl} target="_blank" rel="noreferrer" className="hover:underline" lang="en">
+                  {s.work}
+                </a>{' '}
+                · {s.creditAuthor}
+              </span>
+              <a href={s.licenseUrl} target="_blank" rel="noreferrer license" className="link inline-flex items-center gap-1 text-[13px]">
+                {s.license}
+                <ExternalLink size={12} aria-label="（站外链接）" />
+              </a>
+            </li>
+          ))}
+          {EDITORIAL_CREDITS.map((c) => (
+            <li key={c.name} className="grid gap-1 px-5 py-3 text-[14px] md:grid-cols-[180px_1fr_auto] md:items-center md:gap-4">
+              <span className="font-medium">{c.name}</span>
+              <span className="text-ink-2">
+                {'url' in c ? (
+                  <a href={c.url} target="_blank" rel="noreferrer" className="hover:underline">
+                    {c.note}
+                  </a>
+                ) : (
+                  c.note
+                )}
+              </span>
+              {'licenseUrl' in c ? (
+                <a href={c.licenseUrl} target="_blank" rel="noreferrer license" className="link inline-flex items-center gap-1 text-[13px]">
+                  {c.license}
+                  <ExternalLink size={12} aria-label="（站外链接）" />
+                </a>
+              ) : (
+                <span className="text-[13px] text-ink-3">{c.license}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p className="meta mt-3">
+          完整来源、原片地址与剪辑说明：
+          <a href="/media/motion/sources.txt" target="_blank" rel="noreferrer" className="link">
+            视频来源与许可
+          </a>
+          ；
+          <a href="/media/editorial/credits.txt" target="_blank" rel="noreferrer" className="link">
+            封面配图说明
+          </a>
+          。使用公共领域素材不代表相关机构认可或推荐本网站。
+        </p>
       </section>
 
       <section id="assets" className="mt-16 scroll-mt-24">
