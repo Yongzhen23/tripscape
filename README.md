@@ -1,6 +1,6 @@
 # 此程 Tripscape
 
-> **English summary.** Tripscape (此程) is an ad-free travel guide by Group 5 of *Information Architecture Design and Practice* at Peking University. Explore **59 cities and 302 sights** using faceted search, name variants or the interactive globe (`/globe`). Each sight has a Chinese introduction, highlights, a short illustrated guide and a sourced timeline. Visitor information is checked against official publications. The assistant defaults to **DeepSeek Flash** (`deepseek-flash`, low reasoning effort) and supports an offline demo. Built with Vite, React and TypeScript. Local port: 3500.
+> **English summary.** Tripscape (此程) is an ad-free travel guide by Group 5 of *Information Architecture Design and Practice* at Peking University. Explore **59 cities and 302 sights** using faceted search, name variants or the interactive globe (`/globe`). Each sight has a Chinese introduction, highlights, a short illustrated guide and a sourced timeline. Visitor information is checked against official publications. The assistant defaults to the **Google Gemini free tier** (`gemini-3.5-flash-lite`, falling back to `gemini-3.7-flash`), can optionally use DeepSeek, Workers AI or Anthropic, and supports an offline demo. Built with Vite, React and TypeScript. Local port: 3500.
 
 此程 Tripscape 是一个中立、无广告的旅行目的地发现与信息查阅网站。小组最初的 5 个目的地、15 处景点（60 项素材，R0001–R0060）已扩展为 **59 个城市目的地、302 处景点**。可以用地球仪查找城市、比较出行条件，也可以直接阅读景点解读、历史年表和参观指南。资料注明来源、许可与检索日期；缺失字段隐藏或标为“未收录”。网站不提供预订交易；收藏、对比与推荐条件只保存在本机浏览器。
 
@@ -130,18 +130,20 @@ npm run maps                  # 从 Natural Earth 生成地球仪贴图和国家
 
 核心逻辑在 `src/server/`（`assistant-core.ts` 限流/校验/引用，`providers.ts` 提供商适配，`retrieval.ts` BM25 检索，当前页面对象优先），由 `functions/api/assistant.ts`（Cloudflare Pages Functions）与 `server/vite-plugin.ts`（本地 3500）共用。
 
-本地默认使用 **DeepSeek Flash**。在项目根目录的 `.env.local` 中填入 [DeepSeek 开放平台](https://platform.deepseek.com/api_keys) 的密钥，启动或重启 `npm run dev`：
+默认使用 **Google Gemini 免费层**（`AI_PROVIDER` 未设置时同样默认 Gemini）。在项目根目录的 `.env.local` 中填入 [Google AI Studio](https://aistudio.google.com/apikey) 的密钥，启动或重启 `npm run dev`：
 
 ```dotenv
-DEEPSEEK_API_KEY=替换为你的密钥
+GEMINI_API_KEY=替换为你的密钥
 ```
 
-密钥也可通过环境变量或 `.dev.vars` 设置。若已有 `AI_PROVIDER=gemini`，改为 `AI_PROVIDER=deepseek` 或删除该行。运行 `npm run test:assistant -- --provider deepseek` 核对提供商：配置密钥后会实际提问两次并检查中文回答与引用；未配置时只检查离线状态。
+密钥也可通过环境变量或 `.dev.vars` 设置。若之前设置过 `AI_PROVIDER=deepseek`，改为 `AI_PROVIDER=gemini` 或删除该行。运行 `npm run test:assistant -- --provider gemini` 核对提供商（省略 `--provider` 时跟随本地 `AI_PROVIDER`）：配置密钥后会实际提问两次并检查中文回答与引用；未配置时只检查离线状态。
+
+DeepSeek 仍可作为可选提供商：设置 `AI_PROVIDER=deepseek` 并提供 `DEEPSEEK_API_KEY`。
 
 | `AI_PROVIDER` | 需要 | 默认模型（可覆盖） |
 |---|---|---|
-| **`deepseek`（默认）** | `DEEPSEEK_API_KEY` | `deepseek-flash`（`DEEPSEEK_MODEL`）；使用 [Chat Completions](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)，开启[思考模式](https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/)（`reasoning_effort: low`），按 [Token 用量](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) 计费 |
-| `gemini` | Secret `GEMINI_API_KEY`（Google AI Studio 免费层） | `gemini-3.5-flash-lite`（`GEMINI_MODEL`）；主模型返回 429/5xx 时依次尝试 `GEMINI_FALLBACK_MODELS`（默认 `gemini-3.7-flash`）。Generative Language API `models/{model}:generateContent`，密钥只放在 `x-goog-api-key` 请求头，`thinkingLevel: low` |
+| **`gemini`（默认）** | Secret `GEMINI_API_KEY`（Google AI Studio 免费层） | `gemini-3.5-flash-lite`（`GEMINI_MODEL`）；主模型返回 429/5xx 时依次尝试 `GEMINI_FALLBACK_MODELS`（默认 `gemini-3.7-flash`）。Generative Language API `models/{model}:generateContent`，密钥只放在 `x-goog-api-key` 请求头，`thinkingLevel: low` |
+| `deepseek` | Secret `DEEPSEEK_API_KEY` | `deepseek-flash`（`DEEPSEEK_MODEL`）；使用 [Chat Completions](https://api-docs.deepseek.com/zh-cn/api/create-chat-completion/)，开启[思考模式](https://api-docs.deepseek.com/zh-cn/guides/thinking_mode/)（`reasoning_effort: low`），按 [Token 用量](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/) 计费 |
 | `workers-ai` | Pages 的 AI 绑定（`wrangler.toml` 中 `[ai] binding = "AI"`）；本地可用 `WORKERS_AI_ACCOUNT_ID` + `WORKERS_AI_API_TOKEN` | `@cf/google/gemma-4-26b-a4b-it`（`WORKERS_AI_MODEL`，未实测，见 docs/dev-notes/AI_MODEL_TEST.md） |
 | `anthropic` | `ANTHROPIC_API_KEY` | `claude-haiku-5-5`（`ANTHROPIC_MODEL`） |
 
@@ -152,9 +154,9 @@ DEEPSEEK_API_KEY=替换为你的密钥
 ### Cloudflare Pages 部署说明（本仓库不执行部署）
 
 1. 构建命令 `npm run build`，输出目录 `dist`，Functions 目录 `functions/`（`/api/assistant`）。`public/_redirects` 让前端路由生效。
-2. 环境变量：`AI_PROVIDER=deepseek`（`wrangler.toml` 的 `[vars]` 已设置）；可选 `DEEPSEEK_MODEL`。
-3. **`DEEPSEEK_API_KEY` 作为 Secret**：控制台 Settings → Variables and Secrets 添加加密变量，或 `wrangler pages secret put DEEPSEEK_API_KEY`。不要写进 `wrangler.toml` 或提交到仓库。
-4. 可选：绑定 KV 命名空间 `RATE_LIMIT` 做跨实例限流；改用 Workers AI 时保留 `[ai]` 绑定并设 `AI_PROVIDER=workers-ai`。
+2. 环境变量：`AI_PROVIDER=gemini`（`wrangler.toml` 的 `[vars]` 已设置）；可选 `GEMINI_MODEL`、`GEMINI_FALLBACK_MODELS`。
+3. **`GEMINI_API_KEY` 作为 Secret**：控制台 Settings → Variables and Secrets 添加加密变量，或 `wrangler pages secret put GEMINI_API_KEY`。不要写进 `wrangler.toml` 或提交到仓库。
+4. 可选：改用 DeepSeek 时设 `AI_PROVIDER=deepseek`，并把 `DEEPSEEK_API_KEY` 同样作为 Secret 添加（可选 `DEEPSEEK_MODEL`）；改用 Workers AI 时保留 `[ai]` 绑定并设 `AI_PROVIDER=workers-ai`；绑定 KV 命名空间 `RATE_LIMIT` 做跨实例限流。
 
 ## 安装与运行
 

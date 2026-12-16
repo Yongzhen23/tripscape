@@ -1,4 +1,4 @@
-// AI 提供商适配层：AI_PROVIDER = deepseek（默认）| gemini | workers-ai | anthropic
+// AI 提供商适配层：AI_PROVIDER = gemini（默认，免费层）| deepseek | workers-ai | anthropic
 // 每个提供商把同一份 system + user（检索上下文）转成各自的请求，统一返回 { ok, text, truncated, usage }。
 // 只用 Web 标准 API，可在 Cloudflare Pages Functions 与 Node（Vite 中间件）中运行。
 
@@ -267,10 +267,11 @@ function anthropic(env: ProviderEnv): Provider {
 
 export function resolveProvider(env: ProviderEnv): Provider {
   const id = env.AI_PROVIDER?.trim().toLowerCase()
-  if (id === 'gemini') return gemini(env)
+  if (id === 'deepseek') return deepseek(env)
   if (id === 'workers-ai') return workersAI(env)
   if (id === 'anthropic') return anthropic(env)
-  return deepseek(env)
+  // 未设置或无法识别时默认 Gemini 免费层（与 wrangler.toml 的 AI_PROVIDER 一致）
+  return gemini(env)
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

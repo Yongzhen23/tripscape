@@ -1,6 +1,6 @@
 // G4 AI 助手服务端核心逻辑（Cloudflare Pages Functions 与本地 Vite 中间件共用）。
 // 只用 Web 标准 API（fetch / Request / Response），不依赖 Node 或 Workers 专有接口。
-// 提供商可插拔：环境变量 AI_PROVIDER = deepseek（默认）| gemini | workers-ai | anthropic，见 ./providers.ts。
+// 提供商可插拔：环境变量 AI_PROVIDER = gemini（默认，免费层）| deepseek | workers-ai | anthropic，见 ./providers.ts。
 // 同一套检索上下文（≈4k tokens）、每 IP 每小时 20 次限流、问题 ≤ 500 字、
 // 未配置时返回 status: "not_configured"（前端改用离线演示回答）。
 import { buildContext, setPracticalLookup, type Doc, type PageRef } from './retrieval'
