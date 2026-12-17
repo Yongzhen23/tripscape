@@ -51,9 +51,16 @@ export function ManualDialog() {
           </p>
         </details>
         <details>
+          <summary>怎样展开城市资料？</summary>
+          <p>
+            在城市页点一下标题或右侧的加号，就能展开概况、景点、美食等内容。可以同时展开好几栏，再点标题即可收起。也可以用页内目录直接跳到想看的地方。试试
+            <Link to="/destinations/paris#attractions" onClick={closeManual}>巴黎的精选景点</Link>。
+          </p>
+        </details>
+        <details>
           <summary>怎样看风景轮播与短片？</summary>
           <p>
-            进入<Link to="/" onClick={closeManual}>首页</Link>，点「播放短片」观看 36 秒发布短片，关上短片就接上十处实拍风景；也可以点「直接看风景」。左右滑动、按方向键或点缩略图换景，点「静帧」停下来欣赏照片，右上角可全屏查看大图。想再看一遍，点「回看此程短片」，片下按钮可直达对应功能。
+            进入<Link to="/" onClick={closeManual}>首页</Link>，点「播放短片」在页内观看 36 秒发布短片，片下的六个入口可以直达对应功能。想先逛逛，可以点「直接看风景」。左右滑动、按方向键或点缩略图换景，点「静帧」停下来欣赏照片，右上角可全屏查看大图。想再看一遍，点「回看此程短片」。
           </p>
         </details>
         <details>

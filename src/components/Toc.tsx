@@ -3,8 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 export function jumpToSection(id: string) {
   const el = document.getElementById(id)
   if (!el) return
+  if (el instanceof HTMLDetailsElement) el.open = true
   el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-  el.focus({ preventScroll: true })
+  const target = el.querySelector<HTMLElement>(':scope > summary') ?? el
+  target.focus({ preventScroll: true })
   history.replaceState(history.state, '', `#${id}`)
 }
 
@@ -21,17 +23,32 @@ export function SectionLink({ id, className = 'link', children }: { id: string; 
 
 /** 页内锚点目录（P2.1-B2）：横向吸顶，只列出有内容的模块，高亮当前阅读的模块。 */
 export function Toc({ items }: { items: { id: string; label: string }[] }) {
-  const [active, setActive] = useState(items[0]?.id)
+  const [active, setActive] = useState<string>()
   const listRef = useRef<HTMLUListElement>(null)
   useEffect(() => {
-    const els = items.map((i) => document.getElementById(i.id)).filter(Boolean) as HTMLElement[]
-    const io = new IntersectionObserver(([entry]) => {
-      const line = entry.rootBounds?.top ?? 145
-      const section = els.find((el) => el.getBoundingClientRect().bottom >= line)
-      setActive((section ?? els.at(-1))?.id ?? '')
-    }, { rootMargin: '-145px 0px 0px' })
-    els.forEach((el) => io.observe(el))
-    return () => io.disconnect()
+    const panels = items.map((i) => document.getElementById(i.id))
+      .filter((el): el is HTMLDetailsElement => el instanceof HTMLDetailsElement)
+    const update = () => {
+      const line = (listRef.current?.getBoundingClientRect().bottom ?? 132) + 12
+      const open = panels.filter((panel) => panel.open)
+      const current = open.find((panel) => panel.getBoundingClientRect().bottom > line)
+      setActive((current ?? open.at(-1))?.id)
+    }
+    const toggled = (ev: Event) => {
+      const panel = ev.currentTarget as HTMLDetailsElement
+      const target = document.getElementById(location.hash.slice(1))
+      if (!panel.open && target && panel.contains(target)) {
+        history.replaceState(history.state, '', location.pathname + location.search)
+      }
+      update()
+    }
+    update()
+    panels.forEach((panel) => panel.addEventListener('toggle', toggled))
+    window.addEventListener('scroll', update, { passive: true })
+    return () => {
+      panels.forEach((panel) => panel.removeEventListener('toggle', toggled))
+      window.removeEventListener('scroll', update)
+    }
   }, [items])
   useEffect(() => {
     const list = listRef.current
@@ -47,7 +64,11 @@ export function Toc({ items }: { items: { id: string; label: string }[] }) {
           <li key={i.id} className="shrink-0">
             <a
               href={`#${i.id}`}
-                onClick={(e) => { e.preventDefault(); jumpToSection(i.id) }}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                e.preventDefault()
+                jumpToSection(i.id)
+              }}
               aria-current={active === i.id ? 'true' : undefined}
               className={`flex h-14 items-center border-b-[3px] pt-1 text-[15px] whitespace-nowrap transition-colors focus-visible:-outline-offset-4 ${
                 active === i.id ? 'border-brand font-bold text-brand' : 'border-transparent text-ink-2 hover:text-brand'
