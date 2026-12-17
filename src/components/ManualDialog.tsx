@@ -1,11 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Play, X } from 'lucide-react'
-import { closeManual, openFilm } from '../lib/store'
+import { FILM_SECTION_ID, scrollToInlineFilm } from '../lib/film'
+import { closeManual } from '../lib/store'
 
 /** 此程使用指南弹窗：手风琴式快速说明，连接各核心功能入口 */
 export function ManualDialog() {
   const ref = useRef<HTMLDialogElement>(null)
+  const navigate = useNavigate()
 
   useLayoutEffect(() => {
     const dialog = ref.current
@@ -84,7 +86,11 @@ export function ManualDialog() {
           className="btn btn-secondary"
           onClick={() => {
             closeManual()
-            openFilm()
+            window.setTimeout(() => {
+              if (!scrollToInlineFilm(true)) {
+                navigate(`/#${FILM_SECTION_ID}`, { state: { autoplayFilm: true } })
+              }
+            }, 40)
           }}
         >
           <Play size={15} fill="currentColor" aria-hidden="true" />

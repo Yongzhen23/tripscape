@@ -178,20 +178,20 @@
   font-weight: 500;
   color: white;
 }
-.watch-film > span, .circle-action, .film-banner > span:first-child {
+.watch-film > span, .circle-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
 }
-.watch-film > span, .film-banner > span:first-child {
+.watch-film > span {
   border: 1px solid rgb(255 255 255 / .76);
   border-radius: 50%;
   width: 38px;
   height: 38px;
   transition: background-color .24s, color .24s;
 }
-.watch-film:hover > span, .film-banner:hover > span:first-child {
+.watch-film:hover > span {
   background: white;
   color: var(--color-brand);
 }
@@ -459,7 +459,7 @@
 .album-compare-btn:hover { color: var(--color-brand); }
 .album-compare-btn.is-active { color: #a84b1c; font-weight: 600; }
 
-/* ---------- P0-B5 3D 地球仪 & 品牌发布短片横幅 ---------- */
+/* ---------- P0-B5 3D 地球仪 ---------- */
 .globe-feature {
   position: relative;
   overflow: hidden;
@@ -476,43 +476,6 @@
 }
 .globe-feature p:not(.globe-eyebrow) { margin: 12px 0 24px; font-size: 15px; color: #d0dce2; }
 .globe-feature .tile-link { position: absolute; top: 7%; right: 3%; width: 41%; }
-
-.film-banner {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  gap: 22px;
-  justify-content: center;
-  align-items: center;
-  color: white;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  width: 100%;
-  min-height: 220px;
-  padding: 28px 24px;
-  text-align: left;
-  background: #172e28 url('/media/editorial/film-banner.avif') center 58% / cover no-repeat;
-}
-.film-banner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgb(6 27 27 / .42);
-  z-index: -1;
-  transition: background-color .28s;
-}
-.film-banner:hover::before { background: rgb(6 27 27 / .3); }
-.film-banner > span:first-child { width: 62px; height: 62px; }
-.film-banner > span:last-child {
-  font: 600 clamp(22px, 2.25vw, 33px)/1.35 var(--font-serif);
-  color: white;
-}
-.film-banner small {
-  font: 400 14.5px var(--font-sans);
-  color: rgb(255 255 255 / .86);
-  margin-top: 8px;
-  display: block;
-}
 
 .home-sources { padding-block: 36px 46px; font-size: 14px; }
 .home-sources details { margin-top: 6px; color: var(--color-ink-3); }
@@ -594,11 +557,6 @@
   .globe-feature { padding: 28px 22px 162px; }
   .globe-feature > div { width: auto; }
   .globe-feature .tile-link { top: auto; bottom: -146px; width: 296px; right: calc(50% - 148px); }
-
-  .film-banner { min-height: 168px; gap: 14px; padding: 22px 18px; }
-  .film-banner > span:first-child { width: 46px; height: 46px; }
-  .film-banner > span:last-child { font-size: 20px; }
-  .film-banner small { font-size: 13.5px; }
 }
 
 /* ==========================================================================
@@ -751,6 +709,8 @@ body:has(.journey[data-mode="cover"]) .site-header.is-cover:not(.is-scrolled) .h
   background: var(--color-brand); border-color: transparent; backdrop-filter: none;
 }
 body:has(.journey[data-mode="cover"]) .site-header.is-cover:not(.is-scrolled) .header-assistant:hover { background: #0a4f3d; }
+body:has(.journey[data-mode="cover"]) .site-header.is-cover:not(.is-scrolled) .top-links a,
+body:has(.journey[data-mode="cover"]) .site-header.is-cover:not(.is-scrolled) .saved-link { color: #123830; }
 body:has(.journey[data-mode="cover"]) .site-header.is-cover:not(.is-scrolled) .top-links a:is([aria-current], :hover),
 body:has(.journey[data-mode="cover"]) .site-header.is-cover:not(.is-scrolled) .saved-link:is([aria-current], :hover) { color: var(--color-brand); }
 body:has(.journey[data-mode="cover"]) .site-header.is-cover:not(.is-scrolled) .top-links a::after { background: var(--color-brand); }

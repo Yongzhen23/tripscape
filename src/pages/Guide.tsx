@@ -1,12 +1,14 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, BookOpen, ChevronRight, Play, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, BookOpen, ChevronRight, Play, X } from 'lucide-react'
 import home from '../data/generated/home.json'
 import { Logo } from '../components/Logo'
 import { SoundWave } from '../components/SoundPlayer'
 import { TravelEmblem, type EmblemKind } from '../components/TravelEmblem'
+import { FilmShowcase } from '../components/FilmShowcase'
+import { scrollToInlineFilm } from '../lib/film'
 import { enterSiteWithSound, toggleSound, useSound } from '../lib/sound'
-import { openFilm, openManual, resetHeroStage, uiStore } from '../lib/store'
+import { openManual, resetHeroStage, uiStore } from '../lib/store'
 import { useDocumentTitle } from '../lib/nav'
 
 // 文案取自小组「十景高清预览」HTML 指南页；城市与地标数量按本站实际数据显示（原稿为该版本的 60 城 / 135 处）
@@ -31,7 +33,7 @@ export default function Guide() {
   const navigate = useNavigate()
   const { enabled, requested, playing, failed } = useSound()
   const ui = uiStore.use()
-  const blocked = Boolean(ui.film || ui.manual || ui.assistant || ui.feedback || ui.auth)
+  const blocked = Boolean(ui.manual || ui.assistant || ui.feedback || ui.auth)
   const armed = enabled && !failed
 
   // 与 HTML 版一致：经过指南页后，首页重新从短片封面开始
@@ -49,7 +51,8 @@ export default function Guide() {
   }, [blocked, navigate])
 
   return (
-    <section className="arrival" aria-labelledby="arrival-title">
+    <div className="guide-page">
+      <section className="arrival" aria-labelledby="arrival-title">
       <div className="letter">
         <div className="welcome-brand">
           <Link to="/" onClick={enterSiteWithSound} aria-label="此程 Tripscape 首页" className="brand-link">
@@ -107,7 +110,12 @@ export default function Guide() {
           alt="希腊圣托里尼的蓝顶白屋、海湾与帆船，AI 创作"
           fetchPriority="high"
         />
-        <button type="button" className="play-launch" onClick={openFilm} aria-label="观看此程发布短片">
+        <button
+          type="button"
+          className="play-launch"
+          onClick={() => scrollToInlineFilm(true)}
+          aria-label="下滑观看此程发布短片"
+        >
           <span className="seal-play">
             <Play size={22} fill="currentColor" aria-hidden="true" />
           </span>
@@ -116,6 +124,10 @@ export default function Guide() {
             <small lang="en">
               Tripscape Film <i aria-hidden="true" /> 00:36
             </small>
+            <span className="launch-scroll-hint">
+              <span>下滑观看</span>
+              <ArrowDown size={13} aria-hidden="true" />
+            </span>
           </span>
         </button>
         <small className="cover-note">圣托里尼 · AI 创作</small>
@@ -131,5 +143,8 @@ export default function Guide() {
         <X size={20} />
       </Link>
     </section>
+
+    <FilmShowcase variant="guide" onNavigate={enterSiteWithSound} />
+    </div>
   )
 }

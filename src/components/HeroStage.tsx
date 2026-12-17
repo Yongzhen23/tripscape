@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Compass, Film, Image as ImageIcon, Info, MapPin, Maximize2, Pause, Play, X } from 'lucide-react'
 import { HERO_SLIDES, type HeroSlide } from '../data/heroSlides'
-import { heroStageMemory, openFilm, uiStore } from '../lib/store'
+import { heroStageMemory, uiStore } from '../lib/store'
+import { scrollToInlineFilm } from '../lib/film'
 import { useFromState } from '../lib/nav'
 
 const DURATION_MS = 8500
@@ -148,7 +149,7 @@ export function HeroStage() {
   }, [mode])
 
   const scenes = mode === 'scenes'
-  const blocked = Boolean(ui.assistant || ui.feedback || ui.film || ui.manual || ui.auth || lightbox)
+  const blocked = Boolean(ui.assistant || ui.feedback || ui.filmPlaying || ui.manual || ui.auth || lightbox)
   const activePlaying = scenes && inView && !paused && !photoMode && !blocked && !hidden
   const slide = HERO_SLIDES[index]
 
@@ -175,11 +176,10 @@ export function HeroStage() {
     }
   }, [reducedMotion, setMode])
 
-  // 与 HTML 版一致：播放短片时，片尾（关闭短片）回到舞台即接上十处实拍风景
+  // 平滑下滑到首页内嵌短片区并开始播放（不再弹出模态框）
   const playFilm = useCallback(() => {
-    setMode('scenes')
-    openFilm()
-  }, [setMode])
+    scrollToInlineFilm(true)
+  }, [])
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -369,7 +369,7 @@ export function HeroStage() {
                       <span>{slide.action}</span>
                     </Link>
                   )}
-                  <button type="button" className="watch-film" onClick={openFilm}>
+                  <button type="button" className="watch-film" onClick={playFilm}>
                     <span>
                       <Play size={14} fill="currentColor" aria-hidden="true" />
                     </span>

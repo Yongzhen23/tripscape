@@ -1,10 +1,18 @@
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Logo } from './Logo'
-import { findStore, openAssistant, openFeedback, openFilm, openManual } from '../lib/store'
+import { FILM_SECTION_ID, scrollToInlineFilm } from '../lib/film'
+import { findStore, openAssistant, openFeedback, openManual } from '../lib/store'
 
 /** G6 全局页脚：融合画册版功能入口与主站中立声明、多媒体署名 */
 export function Footer() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  const goFilm = () => {
+    if (!scrollToInlineFilm(true)) {
+      navigate(`/#${FILM_SECTION_ID}`, { state: { autoplayFilm: true } })
+    }
+  }
 
   const askAssistant = () => {
     const [, type, slug] = pathname.split('/')
@@ -62,7 +70,7 @@ export function Footer() {
             <li>
               <button
                 type="button"
-                onClick={openFilm}
+                onClick={goFilm}
                 className="inline-flex min-h-10 items-center text-white/85 underline-offset-4 hover:text-white hover:underline md:min-h-9"
               >
                 观看此程短片

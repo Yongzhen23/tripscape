@@ -54,7 +54,7 @@ let snapshot: SoundSnapshot = {
 
 function isAudible() {
   if (typeof document === 'undefined') return false
-  return requested && enabled && !uiStore.get().film && !document.hidden
+  return requested && enabled && !uiStore.get().filmPlaying && !document.hidden
 }
 
 function isPlaying() {

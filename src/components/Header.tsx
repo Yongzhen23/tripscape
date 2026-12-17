@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Earth, Heart, LogOut, Menu, Play, Search, Sparkles, User, X } from 'lucide-react'
 import { Logo } from './Logo'
 import { Modal } from './Modal'
@@ -7,7 +7,8 @@ import { SearchBox } from './SearchBox'
 import { SoundPlayer } from './SoundPlayer'
 import { AccountMenu } from './AccountMenu'
 import { logoutAccount, useAuth } from '../lib/auth'
-import { findStore, openAssistant, openAuth, openFilm, openManual, useFavorites } from '../lib/store'
+import { FILM_SECTION_ID, scrollToInlineFilm } from '../lib/film'
+import { findStore, openAssistant, openAuth, openManual, useFavorites } from '../lib/store'
 
 const navItems = [
   { to: '/', label: '首页' },
@@ -22,6 +23,7 @@ const navItems = [
 /** G1 / G2：各页共用同一套导航；首页置顶时透明叠于视频舞台之上，向下滚动平滑转为纸白顶栏。 */
 export function Header() {
   const { pathname, search, key } = useLocation()
+  const navigate = useNavigate()
   const [panel, setPanel] = useState<'search' | 'menu' | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const favCount = useFavorites().length
@@ -218,7 +220,9 @@ export function Header() {
               className="btn btn-secondary btn-sm"
               onClick={() => {
                 close()
-                openFilm()
+                if (!scrollToInlineFilm(true)) {
+                  navigate(`/#${FILM_SECTION_ID}`, { state: { autoplayFilm: true } })
+                }
               }}
             >
               <Play size={14} fill="currentColor" aria-hidden="true" />

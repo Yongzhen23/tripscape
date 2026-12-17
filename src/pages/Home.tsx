@@ -1,16 +1,17 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, ChevronRight, Earth, Layers, Play, RefreshCw } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Earth, Layers, RefreshCw } from 'lucide-react'
 import home from '../data/generated/home.json'
 import { photos } from '../data/photos'
 import { FavoriteButton } from '../components/Actions'
 import { HeroStage } from '../components/HeroStage'
+import { FilmShowcase } from '../components/FilmShowcase'
 import { EDITORIAL_CREDITS, HERO_SLIDES } from '../data/heroSlides'
 import { Photo } from '../components/Photo'
 import { TravelEmblem, type EmblemKind } from '../components/TravelEmblem'
 import { Credit } from '../components/ui'
-import { addToCompare, COMPARE_MAX, openFilm, openManual, removeFromCompare, useCompare } from '../lib/store'
+import { addToCompare, COMPARE_MAX, openManual, removeFromCompare, useCompare } from '../lib/store'
 import { useDocumentTitle, useFromState } from '../lib/nav'
 import './Home.css'
 
@@ -321,6 +322,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 内嵌 36 秒品牌短片放映区 */}
+      <FilmShowcase variant="home" />
+
       {/* P0-B3 精选目的地 */}
       <FeaturedDestinations />
 
@@ -377,8 +381,8 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* P0-B5 3D 地球仪 & 品牌发布短片横幅 */}
-      <section data-block="P0-B5" aria-labelledby="home-globe" className="container-page home-collection space-y-6">
+      {/* P0-B5 3D 地球仪 */}
+      <section data-block="P0-B5" aria-labelledby="home-globe" className="container-page home-collection">
         <div className="globe-feature dark-section">
           <div>
             <p className="globe-eyebrow" lang="en">
@@ -397,16 +401,6 @@ export default function Home() {
             <img src="/maps/globe-poster.webp" alt="" className="zoom-img" loading="lazy" />
           </Link>
         </div>
-
-        <button type="button" className="film-banner dark-section" onClick={openFilm}>
-          <span>
-            <Play size={22} fill="currentColor" aria-hidden="true" />
-          </span>
-          <span>
-            从一句想去，到选好下一站
-            <small>观看此程发布短片 · 00:36</small>
-          </span>
-        </button>
       </section>
 
       {/* P0-B6 资料来源与署名 */}

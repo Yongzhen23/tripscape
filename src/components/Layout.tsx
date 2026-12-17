@@ -3,7 +3,6 @@ import { Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { Header } from './Header'
 import { Footer } from './Footer'
 import { FeedbackDialog } from './FeedbackDialog'
-import { FilmDialog } from './FilmDialog'
 import { ManualDialog } from './ManualDialog'
 import { AuthDialog } from './AuthDialog'
 import { LoadErrorState, PageErrorBoundary } from './LoadError'
@@ -71,7 +70,7 @@ export function Layout() {
     initAuth()
   }, [])
   const compare = useCompare()
-  const { assistant, film, manual, auth } = uiStore.use()
+  const { assistant, manual, auth } = uiStore.use()
   const isGuide = loc.pathname === '/guide'
   const bar = !isGuide && showsCompareBar(loc.pathname) && compare.length > 0
   // 演示：在任意页面地址后加 ?state=load-error 可查看“加载失败”页面状态
@@ -104,7 +103,6 @@ export function Layout() {
           <AssistantDrawer />
         </Suspense>
       )}
-      {film && <FilmDialog />}
       {manual && <ManualDialog />}
       {auth && <AuthDialog initialMode={auth} />}
       <FeedbackDialog />
