@@ -1,55 +1,70 @@
 此程 Tripscape　｜　下一程，去哪里？
-第五小组 · 信息架构设计与实践　｜　2026 年 12 月版
-36 秒　1920 × 1080　30 fps　H.264　AAC 双声道
+信息架构设计与实践 · 第五小组　｜　2026 年 12 月 · 功能演示版
+01:28　1920 × 1080　30 fps　H.264　AAC 双声道
 
-画面与章节
+影片章节
 
-00:00.0　片头　从近地视角拉远，看见地球。
-00:04.8　找灵感　以九月、四天和历史文化为例，选出三座候选城市。
-00:10.8　搜地点　输入 Eiffel，找到巴黎的埃菲尔铁塔。
-00:14.5　看景点　点开「巴黎的精选景点」，查看景点照片与名称。
-00:18.0　比花费　把人数从一人换成两人，并排查看三座城市四天的参考费用。
-00:24.0　看收藏　在威尼斯的夜色中，打开此程的手机收藏页。
-00:27.6　逛世界　掠过纽约、悉尼、东京、伦敦、黄山和大峡谷，回到此程。
+00:00　片头　镜头拉远，地球的轮廓渐渐显现。
+00:04　看风景　从圣托里尼的蓝白海岸进入首页，在伦敦、巴黎和威尼斯之间切换，放大静帧，关闭再开启随行音乐。
+00:14　转地球　转动地球仪，点选巴黎，打开城市卡片。
+00:22　找灵感　每人预算 4,000 元，9 月出发，旅行 4 天。选中「历史文化」，展开巴黎的推荐依据。
+00:31　搜地点　输入 Paris，从搜索结果进入巴黎。
+00:38　看景点　展开「美食与地方文化」，收起后点开「巴黎的精选景点」，查看埃菲尔铁塔的参观指南。
+00:48　看收藏　依次收藏伦敦、威尼斯、巴黎和埃菲尔铁塔，在「我的收藏」里筛选目的地。
+00:56　比花费　将巴黎、威尼斯和伦敦加入对比，把行程改为 4 天，比较 1 人和 2 人的参考费用。
+01:06　问助手　向巴黎页的 AI 旅行助手提问，点开回答中的卢浮宫博物馆引用。
+01:19　看世界　纽约、悉尼、东京、伦敦、黄山与大峡谷。
+01:25　片尾　此程 Tripscape
 
-品牌与数据
+制作与演示
 
-此程标志与网站界面来自课程第五小组。巴黎城市页与收藏页取自小组网站的浏览器画面，剪辑时加入指针和展开动效。收藏页使用示例收藏。其他功能画面按站内操作和数据重新设计为动画，场景顺序由短片编排，并非实时推荐排名。地球镜头为三维渲染，非实拍。
+第五小组设计了此程的品牌标志和网站。片中的网站操作都取自实际浏览器画面。后期加入指针与局部放大，把对比页的选项、城市和费用放在同一画面，便于查看。收藏内容为演示时所选，推荐结果与收录数量以拍摄时的网站为准。
 项目网站　https://tripscape.pages.dev/
-源代码　https://github.com/Yongzhen23/tripscape/tree/0b139f08765b07b302ff45858acdac04c5dbcb00
-收录数量和比较金额按制片时的网站数据展示。每人每天的估算区间乘以人数和天数，涵盖住宿、餐饮、市内交通、景点门票，未含往返大交通和购物。金额为创作时的规划示例，不代表实时报价。站内价格模型参考世界银行购买力平价和汇率数据，按小组设定基准估算。
-数据来源　World Bank Open Data　https://data.worldbank.org/indicator/PA.NUS.PPP
+界面与数据基础版本　https://github.com/Yongzhen23/tripscape/tree/35aa48781ed0d3fc5103741fa32671df02ee3a1e
+
+片中提问「在巴黎，想看艺术，推荐哪两处？」
+小组在本地运行前端，接入正式网站的公开助手服务，录下当次回答与引用跳转。剪辑缩短了等候时间。回答仅作功能演示，每次生成的内容可能不同。参观前请核对场馆公告。
+卢浮宫博物馆　https://www.louvre.fr/en/visit/hours-admission
+奥赛博物馆　https://www.musee-orsay.fr/fr/visite
+
+声音与字体
+
+第五小组为 88 秒版本重新编排了原创配乐《逐潮》（Tidal Atlas）。钢琴、木质拨弦、弓弦、泛音琴、低音、鼓组、轻触音和潮声均用本地程序合成，无外部歌曲、录音采样或人声。画面中的随行音乐开关控制网站的另一首原创作品《沿海慢行》。
+中文排版使用 Noto Serif SC、Noto Sans SC（Google / Adobe）。界面还使用 Ma Shan Zheng（Ma Shan Zheng Project Authors）、Cormorant Garamond（Catharsis Fonts）、Playfair Display（Claus Eggers Sørensen）和 Manrope（Mikhail Sharanda）。
+以上字体许可　SIL Open Font License 1.1　https://openfontlicense.org/
+界面字体　https://fontsource.org/
+英文标题、章节数字与片尾网址另用 Windows 系统字体 Georgia、Segoe UI，影片仅包含渲染后的文字。
+
+地球动画与站内地球仪
+
+片头为三维动画，地球仪段落录自网站的交互场景。小组将贴图缩放、转码，部分转为灰度图，再映射到球面和背景，并加入光照、地形起伏、云层运动、大气散射和镜头运动。
+Solar System Scope　https://www.solarsystemscope.com/textures/
 许可　CC BY 4.0　https://creativecommons.org/licenses/by/4.0/
-
-声音与排版
-
-短片配乐《逐潮》由本地程序为本片创作和合成，使用钢琴、拨弦和弦乐等合成音色，不含外部歌曲、录音采样或人声。网站浏览时的随行音乐为另一首作品《沿海慢行》。
-中文字体使用 Noto Serif SC、Noto Sans SC，Google / Adobe，SIL Open Font License 1.1。
-https://openfontlicense.org/
-
-此程 Tripscape · 地球开场动画
-
-地球日景、云层、夜景、海面反射与银河星空贴图来自 Solar System Scope
-https://www.solarsystemscope.com/textures/
-依据 Creative Commons Attribution 4.0 International 许可使用
-https://creativecommons.org/licenses/by/4.0/
-
-小组对原图做过缩放、转码及灰度化处理。短片将贴图映射到三维球体和背景，重新计算光照、海面反射、地形明暗及大气散射近似效果，并加入云层运动、镜头运动与调色。
-
-原图存档
+地表、云层、夜景、海面反射和银河星空贴图的存档
 https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg
 https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_clouds.jpg
 https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_earth_nightmap.jpg
 https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_earth_specular_map.tif
 https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_stars_milky_way.jpg
 
-地形起伏数据来自 NASA Visible Earth「Topography」，公有领域。
+全球地形　NASA Visible Earth · Topography，公有领域
 https://commons.wikimedia.org/wiki/File:Srtm_ramp2.world.21600x10800.jpg
-使用这些素材并不代表原作者或 NASA 对本片或网站的认可。
+国家轮廓　Natural Earth，公有领域　https://www.naturalearthdata.com/
+城市坐标　Wikidata 贡献者　https://www.wikidata.org/　CC0 1.0　https://creativecommons.org/publicdomain/zero/1.0/
+地球仪渲染　three.js、React Three Fiber 与 Drei　https://threejs.org/
 
-实拍镜头
+开场指南与首页双屏
 
-以下片段为网站十景素材的节选，按本片节奏重新剪接、裁切、调速或局部遮罩，并叠加动态排版。署名与许可按原片分别列出。
+指南页的蓝白海岸是第五小组用 AI 辅助创作的圣托里尼意象。首页双屏用本站截图制作，屏幕内容经裁切、缩放并叠加站内文字。大屏中的巴黎画面取自下列 Mixkit 埃菲尔铁塔实拍片段。手机中的伊亚小镇照片署名如下。
+
+伊亚小镇　｜　Oia sunset - panoramio (2).jpg
+署名　TomasEE / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Oia_sunset_-_panoramio_(2).jpg
+许可　CC BY 3.0　https://creativecommons.org/licenses/by/3.0/
+
+实拍镜头与静帧
+
+首页轮播、静帧和片尾风景节选自以下作品。原片经剪辑、裁切、调速、调色或抽帧，叠加网站界面与动态排版。静帧沿用相应作品的许可。
 
 威尼斯　｜　Venice central canal at night
 署名　Mixkit
@@ -91,14 +106,36 @@ https://commons.wikimedia.org/wiki/File:Srtm_ramp2.world.21600x10800.jpg
 作品页　https://www.nps.gov/media/video/view.htm?id=C2A43648-155D-451F-6722A3EAFE93E679
 许可　Public Domain　https://www.nps.gov/grca/learn/photosmultimedia/b-roll_hd_index.htm
 
-巴黎景点栏中的四张缩略图
+以下两处只出现在首页轮播的缩略图中。
 
-画面沿用站内裁切与缩放，作品各自保留原署名与许可。
+开普敦　｜　Cape Town under the clouds
+署名　Jan.niederhumer / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Cape_Town_under_the_clouds.webm
+许可　CC BY-SA 4.0　https://creativecommons.org/licenses/by-sa/4.0/
 
-凡尔赛宫　｜　Garden facade of the Palace of Versailles, April 2011.jpg
-署名　Cristian Bortes from Cluj-Napoca, Romania / Wikimedia Commons
-作品页　https://commons.wikimedia.org/wiki/File:Garden_facade_of_the_Palace_of_Versailles,_April_2011.jpg
-许可　CC BY 2.0　https://creativecommons.org/licenses/by/2.0
+巴厘岛　｜　Aerial views of Lovina Beach, Bali, Indonesia
+署名　GG DuaBelas / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Aerial_views_of_Lovina_Beach,_Bali,_Indonesia.webm
+许可　CC BY 3.0　https://creativecommons.org/licenses/by/3.0/
+
+城市封面、景点与搜索缩略图
+
+以下摄影作品经站内裁切、缩放和转码，随页面一同出镜。重复出现的图片合并列出。各照片及相应缩略图沿用各自许可。
+
+巴黎　｜　La Tour Eiffel vue de la Tour Saint-Jacques, Paris août 2014 (2).jpg
+署名　Yann Caradec from Paris, France / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg
+许可　CC BY-SA 2.0　https://creativecommons.org/licenses/by-sa/2.0
+
+威尼斯　｜　Doge's Palace (Venice) at night 2023-msu-2023-0I9A6405-.jpg
+署名　Matthias Süßen / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Doge%27s_Palace_(Venice)_at_night_2023-msu-2023-0I9A6405-.jpg
+许可　CC BY-SA 4.0　https://creativecommons.org/licenses/by-sa/4.0
+
+伦敦　｜　London Skyline (125508655).jpeg
+署名　Ilya Grigorik / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:London_Skyline_(125508655).jpeg
+许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0
 
 埃菲尔铁塔　｜　Tour Eiffel Wikimedia Commons.jpg
 署名　Benh LIEU SONG / Wikimedia Commons
@@ -110,23 +147,129 @@ https://commons.wikimedia.org/wiki/File:Srtm_ramp2.world.21600x10800.jpg
 作品页　https://commons.wikimedia.org/wiki/File:Cour_Napol%C3%A9on_at_night_-_Louvre.jpg
 许可　CC BY 2.5　https://creativecommons.org/licenses/by/2.5
 
+凡尔赛宫　｜　Garden facade of the Palace of Versailles, April 2011.jpg
+署名　Cristian Bortes from Cluj-Napoca, Romania / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Garden_facade_of_the_Palace_of_Versailles,_April_2011.jpg
+许可　CC BY 2.0　https://creativecommons.org/licenses/by/2.0
+
 巴黎圣母院　｜　Notre-Dame de Paris 2013-07-24.jpg
 署名　P e z i / Wikimedia Commons
 作品页　https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris_2013-07-24.jpg
 许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0
 
-手机收藏页中的两张缩略图
+北京 · 故宫　｜　Forbidden City Beijing China.jpg
+署名　Philip Nalangan / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Forbidden_City_Beijing_China.jpg
+许可　CC BY 4.0　https://creativecommons.org/licenses/by/4.0
 
-以下摄影作品以网站内的缩略图形式出现，随页面等比例缩放。各图片分别沿用其署名及许可。
+罗马 · 斗兽场　｜　Colosseum in Rome, Italy - April 2007.jpg
+署名　Diliff / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg
+许可　CC BY-SA 2.5　https://creativecommons.org/licenses/by-sa/2.5
 
-巴黎　｜　La Tour Eiffel vue de la Tour Saint-Jacques, Paris août 2014 (2).jpg
-署名　Yann Caradec from Paris, France / Wikimedia Commons
-作品页　https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg
-许可　CC BY-SA 2.0　https://creativecommons.org/licenses/by-sa/2.0/
+悉尼 · 悉尼歌剧院　｜　Sydney Opera House - Dec 2008.jpg
+署名　Diliff / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_-_Dec_2008.jpg
+许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0
 
-威尼斯　｜　Venizi - lanscape from San Giorgio Maggiore.jpg
-署名　Pierbou / Wikimedia Commons
-作品页　https://commons.wikimedia.org/wiki/File:Venizi_-_lanscape_from_San_Giorgio_Maggiore.jpg
-许可　CC BY 3.0　https://creativecommons.org/licenses/by/3.0/
+安曼　｜　Amman.jpg
+署名　David Bjorgen / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Amman.jpg
+许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0/
 
-素材许可分别适用于对应作品。使用上述镜头、图像与数据不代表创作者或相关机构为此程背书。
+成都市　｜　雪山下的成都市天际线 Chengdu skyline with snow capped mountains.jpg
+署名　FISU / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:%E9%9B%AA%E5%B1%B1%E4%B8%8B%E7%9A%84%E6%88%90%E9%83%BD%E5%B8%82%E5%A4%A9%E9%99%85%E7%BA%BF_Chengdu_skyline_with_snow_capped_mountains.jpg
+许可　CC BY 3.0　https://creativecommons.org/licenses/by/3.0
+
+东京都　｜　Skyscrapers of Shinjuku 2009 January (revised).jpg
+署名　Morio / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Skyscrapers_of_Shinjuku_2009_January_(revised).jpg
+许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0
+
+纽约　｜　NYC Downtown Manhattan Skyline seen from Paulus Hook 2019-12-20 IMG 7347 FRD (cropped).jpg
+署名　Fred Hsu on en.wikipedia / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:NYC_Downtown_Manhattan_Skyline_seen_from_Paulus_Hook_2019-12-20_IMG_7347_FRD_(cropped).jpg
+许可　CC BY-SA 4.0　https://creativecommons.org/licenses/by-sa/4.0
+
+吴哥窟　｜　Angkor Wat sunrise.jpg
+署名　mendhak / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Angkor_Wat_sunrise.jpg
+许可　CC BY-SA 2.0　https://creativecommons.org/licenses/by-sa/2.0
+
+布达纳特　｜　Bouddhanath, 2009.jpg
+署名　Etter Studio / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Bouddhanath,_2009.jpg
+许可　CC BY 2.0　https://creativecommons.org/licenses/by/2.0
+
+蓝潟湖　｜　Blue Lagoon 2012-08-23 (4).JPG
+署名　Bloody-libu / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Blue_Lagoon_2012-08-23_(4).JPG
+许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0
+
+伊瓜苏国家公园（阿根廷）　｜　Iguazu Falls in Argentina.jpg
+署名　Juan from Buenos Aires, Argentina / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Iguazu_Falls_in_Argentina.jpg
+许可　CC BY 2.0　https://creativecommons.org/licenses/by/2.0
+
+辛格韦德利　｜　Thingvellir.jpg
+署名　Andreas Tille / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Thingvellir.jpg
+许可　CC BY-SA 4.0　https://creativecommons.org/licenses/by-sa/4.0
+
+桌山国家公园　｜　P1000280 Table Mountain from slopes of Lion's Head.jpg
+署名　Hilton Teper / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:P1000280_Table_Mountain_from_slopes_of_Lion%27s_Head.jpg
+许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0
+
+奥赛博物馆　｜　Gare d'Orsay (49570190081).jpg
+署名　Cheng-en Cheng from Taichung City, Taiwan / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Gare_d%27Orsay_(49570190081).jpg
+许可　CC BY-SA 2.0　https://creativecommons.org/licenses/by-sa/2.0
+
+勃兰登堡门　｜　Brandenburger Tor morgens.jpg
+署名　Thomas Wolf , www.foto-tw.de / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_morgens.jpg
+许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0
+
+画面中的文字与数据
+
+巴黎「法棍与面包店文化」由小组根据联合国教科文组织非物质文化遗产委员会第 17.COM 7.B.8 号决定整理。
+https://ich.unesco.org/en/decisions/17.COM/7.B.8
+
+城市推荐卡与巴黎概况由小组结合以下资料编写。
+巴黎　巴黎旅游局 Paris je t’aime · Paris by district　https://parisjetaime.com/eng/paris-by-district-i153
+北京　联合国教科文组织世界遗产中心 · Beijing Central Axis　https://whc.unesco.org/en/list/1714/
+罗马　联合国教科文组织世界遗产中心 · Historic Centre of Rome　https://whc.unesco.org/en/list/91/
+悉尼　Destination NSW · Top Places to Visit in Sydney　https://www.sydney.com/destinations
+
+巴黎景点与参观信息
+埃菲尔铁塔　https://www.toureiffel.paris/en/rates-opening-times
+巴黎塞纳河畔　联合国教科文组织世界遗产中心　https://whc.unesco.org/en/list/600/
+
+部分城市和景点简介、旅行资料与助手所引条目取自维基百科和维基导游，站内对文字作了节选、翻译或整理。相关内容沿用 CC BY-SA 4.0。
+https://creativecommons.org/licenses/by-sa/4.0/
+中文维基百科贡献者《伦敦》　https://zh.wikipedia.org/wiki/%E4%BC%A6%E6%95%A6
+中文维基百科贡献者《威尼斯》　https://zh.wikipedia.org/wiki/%E5%A8%81%E5%B0%BC%E6%96%AF
+中文维基百科贡献者《安曼》　https://zh.wikipedia.org/wiki/%E5%AE%89%E6%9B%BC
+中文维基百科贡献者《成都市》　https://zh.wikipedia.org/wiki/%E6%88%90%E9%83%BD%E5%B8%82
+中文维基百科贡献者《艾菲爾鐵塔》　https://zh.wikipedia.org/w/index.php?oldid=95790004
+英文维基百科贡献者《Eiffel Tower》　https://en.wikipedia.org/w/index.php?oldid=1388342093
+中文维基百科贡献者 ·《卢浮宫博物馆》　https://zh.wikipedia.org/w/index.php?oldid=95719264
+英文维基百科贡献者《Louvre》　https://en.wikipedia.org/w/index.php?oldid=1390898800
+英文维基导游贡献者《Paris/1st arrondissement》　https://en.wikivoyage.org/w/index.php?oldid=5441753
+中文维基百科贡献者 ·《奥赛博物馆》　https://zh.wikipedia.org/w/index.php?oldid=95414253
+英文维基百科贡献者《Musée d'Orsay》　https://en.wikipedia.org/w/index.php?oldid=1387482633
+英文维基导游贡献者《Paris/7th arrondissement》　https://en.wikivoyage.org/w/index.php?oldid=5413935
+
+适宜月份由小组根据 2015—2024 年的气温和降水数据推算。
+Open-Meteo Historical Weather API · ERA5　https://open-meteo.com/en/docs/historical-weather-api
+许可　CC BY 4.0　https://creativecommons.org/licenses/by/4.0/
+
+参考费用按每人每天的估算区间乘以天数和人数。范围包括住宿、餐饮、市内交通和景点门票，不含往返大交通与购物。估算采用小组设定的基准及世界银行的购买力平价换算因子和汇率数据，仅供规划参考。
+World Bank Open Data
+https://data.worldbank.org/indicator/PA.NUS.PPP
+https://data.worldbank.org/indicator/PA.NUS.FCRF
+许可　CC BY 4.0　https://creativecommons.org/licenses/by/4.0/
+
+各项素材的署名及许可分别适用于对应作品。使用上述素材不表示原作者或机构为此程背书。

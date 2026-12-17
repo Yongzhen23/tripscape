@@ -322,7 +322,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 内嵌 36 秒品牌短片放映区 */}
+      {/* 内嵌 88 秒品牌短片放映区 */}
       <FilmShowcase variant="home" />
 
       {/* P0-B3 精选目的地 */}
