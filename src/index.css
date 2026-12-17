@@ -514,7 +514,7 @@
 }
 .dialog-top button:hover { background: rgb(130 152 137 / .18); }
 
-/* ---------- 页面内嵌 36 秒品牌短片放映区（/guide 与首页共用） ---------- */
+/* ---------- 页面内嵌 88 秒品牌短片放映区（/guide 与首页共用） ---------- */
 .guide-page { background: #fbfaf4; }
 .launch-scroll-hint {
   display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
@@ -700,7 +700,7 @@
 
 /* 轻盈纸感章节入口：无深色大黑块，与短片进度柔和联动 */
 .film-chapters {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 14px;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px;
 }
 .film-chapter-pill {
   display: flex; align-items: center; gap: 8px; height: 42px; padding-inline: 14px;
@@ -732,8 +732,8 @@
 .film-chapter-pill.is-active .film-chapter-time { color: var(--color-brand); opacity: 1; }
 .film-chapter-pill.is-active .film-chapter-arrow { color: var(--color-brand); opacity: .9; }
 
-@media (width < 76rem) {
-  .film-chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (width < 48rem) {
+  .film-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .manual-dialog { max-height: 90dvh; overflow-y: auto; }
@@ -791,7 +791,9 @@
   .film-dock-icon { width: 28px; height: 28px; }
   .film-chapters { gap: 8px; padding-bottom: 2px; }
   .film-chapter-pill { justify-content: center; gap: 6px; height: 44px; padding-inline: 4px; font-size: 13px; }
-  .film-chapter-time, .film-chapter-arrow { display: none; }
+  .film-chapter-arrow { display: none; }
+  .film-chapter-pill { padding-inline: 12px; }
+  .film-chapter-time { font-size: 11px; }
   .launch-scroll-hint { display: none; }
 }
 
