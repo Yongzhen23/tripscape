@@ -6,6 +6,7 @@ import {
   Compass,
   Heart,
   Layers,
+  ListPlus,
   MapPin,
   Maximize2,
   Minimize2,
@@ -22,11 +23,13 @@ import { setFilmPlaying } from '../lib/store'
 const STOPS = [
   { time: 4.8, label: '找灵感', to: '/find', Icon: Compass },
   { time: 10.8, label: '搜地点', to: '/search', Icon: Search },
-  { time: 15.6, label: '比花费', to: '/compare', Icon: Layers },
+  { time: 14.5, label: '看景点', to: '/destinations/paris#attractions', Icon: ListPlus },
+  { time: 18.0, label: '比花费', to: '/compare', Icon: Layers },
   { time: 24.0, label: '看收藏', to: '/favorites', Icon: Heart },
   { time: 27.6, label: '逛世界', to: '/destinations', Icon: MapPin },
 ] as const
 
+const FILM_SRC = '/media/film/launch.mp4?v=paris-1218'
 const FALLBACK_DURATION = 36
 
 let cachedFilmBlobUrl: Promise<string> | null = null
@@ -82,7 +85,6 @@ export function FilmShowcase({
   const [dragging, setDragging] = useState(false)
   const [hoverPos, setHoverPos] = useState<{ pct: number; time: number } | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const [videoSrc, setVideoSrc] = useState('/media/film/launch.mp4')
 
   const total = duration > 0 ? duration : FALLBACK_DURATION
   const progress = Math.min(1, Math.max(0, currentTime / total))
@@ -90,10 +92,10 @@ export function FilmShowcase({
 
   const ensureSource = async () => {
     if (!cachedFilmBlobUrl) {
-      cachedFilmBlobUrl = resolvePlayableFilm('/media/film/launch.mp4')
+      cachedFilmBlobUrl = resolvePlayableFilm(FILM_SRC)
     }
     const resolved = await cachedFilmBlobUrl
-    setVideoSrc(resolved)
+    // 整段响应会转成 blob，只在此处切换一次，避免重渲染时中断首次播放。
     const v = videoRef.current
     if (v && v.src !== resolved && resolved.startsWith('blob:')) {
       v.src = resolved
@@ -297,7 +299,7 @@ export function FilmShowcase({
             <h2 id="inline-film-title">从一句想去，到选好下一站</h2>
           </div>
           <p className="film-showcase-sub">
-            36 秒快速了解此程：按季节与预算找灵感、用别称直搜景点、双城比花费，把心动收入下一程。
+            用 36 秒，跟着一座铁塔走进巴黎。点开想看的景点，比一比三座城的旅费，再把心动的地方收藏起来。
           </p>
         </div>
 
@@ -305,10 +307,10 @@ export function FilmShowcase({
           <div className="film-screen">
             <video
               ref={videoRef}
-              src={videoSrc}
-              poster="/media/film/launch-poster.avif"
+              src={FILM_SRC}
+              poster="/media/film/launch-poster.avif?v=paris-1218"
               playsInline
-              preload="metadata"
+              preload="none"
               onClick={togglePlay}
               onLoadedMetadata={(e) => {
                 const d = e.currentTarget.duration

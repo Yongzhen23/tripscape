@@ -129,7 +129,7 @@ export function Footer() {
             景观照片来自 Wikimedia Commons（CC 许可）；地图底图 Natural Earth；文字摘要来自维基百科 / 维基导游（CC BY-SA 4.0）；住宿点 © OpenStreetMap contributors。
           </p>
           <p className="flex flex-wrap gap-x-3 gap-y-1">
-            <span>圣托里尼意象与短片内黄山意象由 AI 创作</span>
+            <span>圣托里尼意象由 AI 辅助创作</span>
             <span>·</span>
             <a href="/media/motion/sources.txt" target="_blank" rel="noreferrer" className="underline underline-offset-3 hover:text-white">
               轮播实拍来源
