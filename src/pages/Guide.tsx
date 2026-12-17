@@ -27,7 +27,7 @@ const CHOICES: readonly { title: string; hint: string; to: string; emblem: Emble
   },
 ]
 
-/** 开场双栏邀请与使用指南页（/guide）：左栏指南入口、两条去路与入站音乐开关，右栏圣托里尼画意与 36 秒发布短片 */
+/** 开场双栏邀请与使用指南页（/guide）：左栏指南入口、两条去路与入站音乐开关，右栏圣托里尼画意与 88 秒发布短片 */
 export default function Guide() {
   useDocumentTitle('使用指南')
   const navigate = useNavigate()
@@ -122,7 +122,7 @@ export default function Guide() {
           <span className="launch-caption">
             <strong>观看此程短片</strong>
             <small lang="en">
-              Tripscape Film <i aria-hidden="true" /> 00:36
+              Tripscape Film <i aria-hidden="true" /> 01:28
             </small>
             <span className="launch-scroll-hint">
               <span>下滑观看</span>
