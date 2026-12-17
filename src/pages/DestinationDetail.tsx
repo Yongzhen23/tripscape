@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, ChevronLeft, ChevronRight, Compass, ExternalLink, MapPin, Sparkles } from 'lucide-react'
 import { destinationBySlug } from '../data/destinations'
 import { attractionBySlug } from '../data/attractions'
@@ -19,27 +19,35 @@ import { useBack, useDocumentTitle, useFromState } from '../lib/nav'
 import { usePractical } from '../lib/practical'
 import { lodgingTiers } from '../lib/recommend'
 import NotFound from './NotFound'
+import './CitySections.css'
 
-function Module({ id, block, no, title, en, children, className = '' }: { id: string; block: string; no: string; title: string; en: string; children: React.ReactNode; className?: string }) {
+function Module({ id, block, no, title, en, children }: {
+  id: string
+  block: string
+  no: string
+  title: string
+  en: string
+  children: React.ReactNode
+}) {
   return (
-    <section id={id} data-block={block} aria-labelledby={`${id}-h`} tabIndex={-1} className={`scroll-mt-10 outline-none ${className}`}>
-      <div className="container-page py-10 md:py-14">
-        <div className="mb-7 flex items-baseline gap-4">
-          <p className="num text-sm text-brand">{no}</p>
-          <h2 id={`${id}-h`} className="t-h2">
-            {title}
-          </h2>
-          <p lang="en" className="album-en hidden text-xl md:block">{en}</p>
-        </div>
-        {children}
-      </div>
-    </section>
+    <details id={id} data-block={block} className="city-module">
+      <summary className="container-page">
+        <h2 id={`${id}-h`} className="t-h2 city-heading">
+          <span className="num city-number" aria-hidden="true">{no}</span>
+          <span>{title}</span>
+          <span className="album-en" lang="en" aria-hidden="true">{en}</span>
+          <span className="city-sign" aria-hidden="true" />
+        </h2>
+      </summary>
+      <div className="container-page city-module-body">{children}</div>
+    </details>
   )
 }
 
 /** P2.1 目的地详情（模板页，按数据自动生成实例；小组整理内容优先，爬取内容作为补充） */
 export default function DestinationDetail() {
   const { slug = '' } = useParams()
+  const { hash, key } = useLocation()
   const d = destinationBySlug[slug]
   const back = useBack({ path: '/destinations', label: '浏览目的地' })
   const from = useFromState()
@@ -65,13 +73,27 @@ export default function DestinationDetail() {
   }, [d, related.length, showPractical])
   const no = (id: string) => modules.find((m) => m.id === id)?.no ?? ''
 
+  // 分享链接、收藏的美食和助手引用均可指向模块内部，须在定位前展开。
+  useLayoutEffect(() => {
+    if (!hash) return
+    const target = document.getElementById(hash.slice(1))
+    const panel = target?.closest<HTMLDetailsElement>('details.city-module')
+    if (panel) panel.open = true
+  }, [slug, hash, key])
+
   useEffect(() => {
     const el = rail.current
     if (!el) return
     const on = () => setRailAt({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 })
     on()
     el.addEventListener('scroll', on, { passive: true })
-    return () => el.removeEventListener('scroll', on)
+    // 收起时横向列表宽度为零，展开或旋转屏幕后重新判断翻页按钮。
+    const resize = new ResizeObserver(on)
+    resize.observe(el)
+    return () => {
+      resize.disconnect()
+      el.removeEventListener('scroll', on)
+    }
   }, [slug])
 
   if (!d) return <NotFound what="目的地" />
@@ -83,7 +105,7 @@ export default function DestinationDetail() {
   const scrollRail = (dir: number) => rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 
   return (
-    <div>
+    <div key={d.slug}>
       {/* P2.1-B1 返回导航与目的地概览头区 */}
       <LiveMotionHero
         block="P2.1-B1"
@@ -222,11 +244,9 @@ export default function DestinationDetail() {
         )}
       </Module>
 
-      {/* P2.1-B4 目的地视觉素材模块：C008–C012 待采集，无素材时整块不渲染 */}
-
       {/* P2.1-B5 景点与游览体验模块：横向照片轮播 ⇄ P3.1 */}
       {related.length > 0 && (
-        <Module id="attractions" block="P2.1-B5" no={no('attractions')} title={`${d.name}的精选景点`} en="Selected sights" className="bg-surface">
+        <Module id="attractions" block="P2.1-B5" no={no('attractions')} title={`${d.name}的精选景点`} en="Selected sights">
           <div className="-mt-4 mb-8 flex items-end justify-between gap-6">
             <p className="max-w-[40em] text-[16px] text-ink-2">已收录 {related.length} 处。景点详情页另有参观要点、官方入口与来源。</p>
             <div className="hidden shrink-0 gap-2 md:flex">
@@ -310,7 +330,7 @@ export default function DestinationDetail() {
 
       {/* P2.1-B8 交通与住宿信息模块：小组素材（市内交通）优先，其后为 Wikivoyage / Wikidata / OSM 补充 */}
       {(d.transport || showPractical) && (
-        <Module id="transport" block="P2.1-B8" no={no('transport')} title="交通与住宿" en="Getting there & staying" className="bg-surface">
+        <Module id="transport" block="P2.1-B8" no={no('transport')} title="交通与住宿" en="Getting there & staying">
           <div className="space-y-10">
             {d.transport && (
               <article className="grid gap-8 md:grid-cols-12">
