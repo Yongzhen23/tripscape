@@ -1,81 +1,132 @@
-﻿便携分享版已将宣传片压缩至 720p、轮播压缩至 576p 或更高分辨率、随行音乐压缩为 112 kbps 立体声。下文保留原项目的技术参数与署名。
+此程 Tripscape　｜　下一程，去哪里？
+第五小组 · 信息架构设计与实践　｜　2026 年 12 月版
+36 秒　1920 × 1080　30 fps　H.264　AAC 双声道
 
-此程 Tripscape ｜ 下一程，去哪里？
-36 秒品牌与功能短片 · 1920 × 1080 · 24 fps · 立体声
+画面与章节
 
-画面导读
-00.00–04.80　下一程，去哪里？镜头掠过巴黎铁塔，品牌「此程 Tripscape」浮现。
-04.80–10.80　选择历史文化和美食，查看推荐结果。北京符合兴趣和十月出行的条件，建议游玩四天。
-10.80–15.60　只记得旧称？输入「紫禁城」，搜索结果显示故宫博物院。
-15.60–22.80　北京和罗马，同样玩四天，两个人要花多少？将人数改为两人，参考费用分别变为 4,480 元和 9,440 元。
-22.80–27.60　镜头转向悉尼港。点击北京城市卡片上的心形按钮，收藏北京。
-27.60–33.60　把心动，留给下一程。目的地明信片展开，接着出现黄山云海和大峡谷航拍。
-33.60–36.00　此程 Tripscape，选好下一站，就此启程。
+00:00.0　片头　从近地视角拉远，看见地球。
+00:04.8　找灵感　以九月、四天和历史文化为例，选出三座候选城市。
+00:10.8　搜地点　输入 Eiffel，找到巴黎的埃菲尔铁塔。
+00:14.5　看景点　点开「巴黎的精选景点」，查看景点照片与名称。
+00:18.0　比花费　把人数从一人换成两人，并排查看三座城市四天的参考费用。
+00:24.0　看收藏　在威尼斯的夜色中，打开此程的手机收藏页。
+00:27.6　逛世界　掠过纽约、悉尼、东京、伦敦、黄山和大峡谷，回到此程。
 
-制作说明
-动态排版、指针、图形及交互动效使用脚本制作。推荐设置、匹配理由和城市收藏卡截取自此程网页。搜索和对比画面为方便阅读，按网站功能重新绘制。片中使用网站收录的人民币参考费用，北京每天每人 560 元，罗马每天每人 1,180 元，含当地交通、住宿、餐饮与景点门票，往返大交通另计。片中金额仅用于演示，请以实际预订价格为准。
+品牌与数据
 
-原创配乐与声音设计
-为本片编写 100 BPM 合成器、键盘、低音和打击乐段，叠加自制点击音与转场音效。音轨未使用现成歌曲或外部录音。
+此程标志与网站界面来自课程第五小组。巴黎城市页与收藏页取自小组网站的浏览器画面，剪辑时加入指针和展开动效。收藏页使用示例收藏。其他功能画面按站内操作和数据重新设计为动画，场景顺序由短片编排，并非实时推荐排名。地球镜头为三维渲染，非实拍。
+项目网站　https://tripscape.pages.dev/
+源代码　https://github.com/Yongzhen23/tripscape/tree/0b139f08765b07b302ff45858acdac04c5dbcb00
+收录数量和比较金额按制片时的网站数据展示。每人每天的估算区间乘以人数和天数，涵盖住宿、餐饮、市内交通、景点门票，未含往返大交通和购物。金额为创作时的规划示例，不代表实时报价。站内价格模型参考世界银行购买力平价和汇率数据，按小组设定基准估算。
+数据来源　World Bank Open Data　https://data.worldbank.org/indicator/PA.NUS.PPP
+许可　CC BY 4.0　https://creativecommons.org/licenses/by/4.0/
 
-实拍画面
-01.20–03.60　法国巴黎
-Mixkit · The Eiffel Tower and the buildings near it · 4145
-Mixkit Stock Video Free License · 节选、变速、裁切及文字叠加
-https://mixkit.co/free-stock-video/the-eiffel-tower-and-the-buildings-near-it-4145/
-https://mixkit.co/license/modal/videoFree/
+声音与排版
 
-22.80–24.00　澳大利亚悉尼
-SandwichCafe · Sydney Opera House from Ferry video -1.webm
-CC BY 2.0 · 节选、裁切、调整速度及文字叠加
-https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_from_Ferry_video_-1.webm
-https://creativecommons.org/licenses/by/2.0/
+短片配乐《逐潮》由本地程序为本片创作和合成，使用钢琴、拨弦和弦乐等合成音色，不含外部歌曲、录音采样或人声。网站浏览时的随行音乐为另一首作品《沿海慢行》。
+中文字体使用 Noto Serif SC、Noto Sans SC，Google / Adobe，SIL Open Font License 1.1。
+https://openfontlicense.org/
 
-31.20–33.60　美国大峡谷
-NPS Video: Richard Burton · Grand Canyon National Park
-Public Domain · 节选、变速、调色及文字叠加。素材使用不代表美国国家公园管理局认可或推荐本产品。
-https://www.nps.gov/media/video/view.htm?id=C2A43648-155D-451F-6722A3EAFE93E679
-https://www.nps.gov/grca/learn/photosmultimedia/b-roll_hd_index.htm
+此程 Tripscape · 地球开场动画
 
-插画
-30.00–31.20 与影片封面的黄山意象取自本站 AI 生成的视觉素材 assets/editorial/huangshan.png，非实景记录。
+地球日景、云层、夜景、海面反射与银河星空贴图来自 Solar System Scope
+https://www.solarsystemscope.com/textures/
+依据 Creative Commons Attribution 4.0 International 许可使用
+https://creativecommons.org/licenses/by/4.0/
 
-摄影作品
-摄影素材来自本项目的 Wikimedia Commons 图库。各作品按构图需要局部裁切、调整尺寸、以动效呈现或叠加文字与图形。下列 CC BY-SA 摄影作品的改编部分以 CC BY-SA 4.0 方式共享。
-https://creativecommons.org/licenses/by-sa/4.0/
-其他独立作品的授权条件分项列示。引用或转载时请一并保留相应署名、来源、修改说明和许可链接。
+小组对原图做过缩放、转码及灰度化处理。短片将贴图映射到三维球体和背景，重新计算光照、海面反射、地形明暗及大气散射近似效果，并加入云层运动、镜头运动与调色。
 
-北京 · Forbidden City, as viewed from Jingshan.jpg
-Picrazy2 · CC BY-SA 4.0
-https://commons.wikimedia.org/wiki/File:Forbidden_City,_as_viewed_from_Jingshan.jpg
-https://creativecommons.org/licenses/by-sa/4.0/
+原图存档
+https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_daymap.jpg
+https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_earth_clouds.jpg
+https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_earth_nightmap.jpg
+https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_2k_earth_specular_map.tif
+https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_stars_milky_way.jpg
 
-罗马 · Domes over the rooftops of Rome at sunset.jpg
-Wilfredo Rodríguez (Wilfredor) · CC0 1.0
-https://commons.wikimedia.org/wiki/File:Domes_over_the_rooftops_of_Rome_at_sunset.jpg
-https://creativecommons.org/publicdomain/zero/1.0/
+地形起伏数据来自 NASA Visible Earth「Topography」，公有领域。
+https://commons.wikimedia.org/wiki/File:Srtm_ramp2.world.21600x10800.jpg
+使用这些素材并不代表原作者或 NASA 对本片或网站的认可。
 
-新加坡 · Singapore skyline at sunset viewed from Gardens by the Bay East - 20120426.jpg
-Chensiyuan · CC BY-SA 4.0
-https://commons.wikimedia.org/wiki/File:Singapore_skyline_at_sunset_viewed_from_Gardens_by_the_Bay_East_-_20120426.jpg
-https://creativecommons.org/licenses/by-sa/4.0/
+实拍镜头
 
-巴黎 · Eiffel Tower seen from Montparnasse Tower in the sunset, 8 July 2017.jpg
-Henrique Ferreira · CC BY 2.0
-https://commons.wikimedia.org/wiki/File:Eiffel_Tower_seen_from_Montparnasse_Tower_in_the_sunset,_8_July_2017.jpg
-https://creativecommons.org/licenses/by/2.0/
+以下片段为网站十景素材的节选，按本片节奏重新剪接、裁切、调速或局部遮罩，并叠加动态排版。署名与许可按原片分别列出。
 
-罗马斗兽场 · Colosseum in Rome, Italy - April 2007.jpg
-Diliff（Wikimedia Commons） · CC BY-SA 2.5
-https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg
-https://creativecommons.org/licenses/by-sa/2.5
+威尼斯　｜　Venice central canal at night
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/venice-central-canal-at-night-4646/
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
 
-九寨沟 · 九寨溝-五花海 Jiuzhaigou Five Flower Lake 1.jpg
-Culantor Lin（Wikimedia Commons） · CC BY-SA 2.0
-https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E5%AF%A8%E6%BA%9D-%E4%BA%94%E8%8A%B1%E6%B5%B7_Jiuzhaigou_Five_Flower_Lake_1.jpg
-https://creativecommons.org/licenses/by-sa/2.0
+巴黎　｜　The Eiffel Tower and the buildings near it
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/the-eiffel-tower-and-the-buildings-near-it-4145/
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
 
-马丘比丘 · Machu Picchu, Peru.jpg
-Pedro Szekely at https://www.flickr.com/photos/pedrosz/（Wikimedia Commons） · CC BY-SA 2.0
-https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru.jpg
-https://creativecommons.org/licenses/by-sa/2.0
+伦敦　｜　Tower Bridge in London during sunset
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/tower-bridge-in-london-during-sunset-4457/
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
+
+纽约　｜　Manhattan city, time-lapse
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/manhattan-city-time-lapse-4341/
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
+
+悉尼歌剧院　｜　Sydney Opera House from Ferry video #1
+署名　SandwichCafe
+作品页　https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_from_Ferry_video_-1.webm
+许可　CC BY 2.0　https://creativecommons.org/licenses/by/2.0/
+
+东京　｜　City of Tokyo at night
+署名　Mixkit
+作品页　https://mixkit.co/free-stock-video/city-of-tokyo-at-night-4383/
+许可　Mixkit Free　https://mixkit.co/license/modal/videoFree/
+
+黄山风景区　｜　Green mountain valley in Huangshan, China
+署名　HealingNatureRetreat / Pixabay
+作品页　https://pixabay.com/videos/mountain-cloud-forest-tree-foliage-236366/
+许可　Pixabay Content License　https://pixabay.com/service/license-summary/
+
+大峡谷国家公园　｜　Over the Rim, Into the Eastern End of Grand Canyon — B-roll Video
+署名　Richard Burton / NPS
+作品页　https://www.nps.gov/media/video/view.htm?id=C2A43648-155D-451F-6722A3EAFE93E679
+许可　Public Domain　https://www.nps.gov/grca/learn/photosmultimedia/b-roll_hd_index.htm
+
+巴黎景点栏中的四张缩略图
+
+画面沿用站内裁切与缩放，作品各自保留原署名与许可。
+
+凡尔赛宫　｜　Garden facade of the Palace of Versailles, April 2011.jpg
+署名　Cristian Bortes from Cluj-Napoca, Romania / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Garden_facade_of_the_Palace_of_Versailles,_April_2011.jpg
+许可　CC BY 2.0　https://creativecommons.org/licenses/by/2.0
+
+埃菲尔铁塔　｜　Tour Eiffel Wikimedia Commons.jpg
+署名　Benh LIEU SONG / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg
+许可　Public domain
+
+卢浮宫博物馆　｜　Cour Napoléon at night - Louvre.jpg
+署名　Benh LIEU SONG / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Cour_Napol%C3%A9on_at_night_-_Louvre.jpg
+许可　CC BY 2.5　https://creativecommons.org/licenses/by/2.5
+
+巴黎圣母院　｜　Notre-Dame de Paris 2013-07-24.jpg
+署名　P e z i / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris_2013-07-24.jpg
+许可　CC BY-SA 3.0　https://creativecommons.org/licenses/by-sa/3.0
+
+手机收藏页中的两张缩略图
+
+以下摄影作品以网站内的缩略图形式出现，随页面等比例缩放。各图片分别沿用其署名及许可。
+
+巴黎　｜　La Tour Eiffel vue de la Tour Saint-Jacques, Paris août 2014 (2).jpg
+署名　Yann Caradec from Paris, France / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg
+许可　CC BY-SA 2.0　https://creativecommons.org/licenses/by-sa/2.0/
+
+威尼斯　｜　Venizi - lanscape from San Giorgio Maggiore.jpg
+署名　Pierbou / Wikimedia Commons
+作品页　https://commons.wikimedia.org/wiki/File:Venizi_-_lanscape_from_San_Giorgio_Maggiore.jpg
+许可　CC BY 3.0　https://creativecommons.org/licenses/by/3.0/
+
+素材许可分别适用于对应作品。使用上述镜头、图像与数据不代表创作者或相关机构为此程背书。
