@@ -7,7 +7,9 @@ import {
   Heart,
   Layers,
   ListPlus,
-  MapPin,
+  Earth,
+  Images,
+  Sparkles,
   Maximize2,
   Minimize2,
   Pause,
@@ -18,19 +20,21 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { FILM_PLAY_EVENT, FILM_SECTION_ID } from '../lib/film'
-import { setFilmPlaying } from '../lib/store'
+import { openAssistant, setFilmPlaying } from '../lib/store'
 
 const STOPS = [
-  { time: 4.8, label: '找灵感', to: '/find', Icon: Compass },
-  { time: 10.8, label: '搜地点', to: '/search', Icon: Search },
-  { time: 14.5, label: '看景点', to: '/destinations/paris#attractions', Icon: ListPlus },
-  { time: 18.0, label: '比花费', to: '/compare', Icon: Layers },
-  { time: 24.0, label: '看收藏', to: '/favorites', Icon: Heart },
-  { time: 27.6, label: '逛世界', to: '/destinations', Icon: MapPin },
+  { time: 4, label: '看风景', to: '/?scenes=1', Icon: Images },
+  { time: 14, label: '转地球', to: '/globe', Icon: Earth },
+  { time: 22, label: '找灵感', to: '/find', Icon: Compass },
+  { time: 31, label: '搜地点', to: '/search', Icon: Search },
+  { time: 38, label: '看景点', to: '/destinations/paris#attractions', Icon: ListPlus },
+  { time: 48, label: '看收藏', to: '/favorites', Icon: Heart },
+  { time: 56, label: '比花费', to: '/compare', Icon: Layers },
+  { time: 66, label: '问助手', to: null, Icon: Sparkles },
 ] as const
 
-const FILM_SRC = '/media/film/launch.mp4?v=paris-1218'
-const FALLBACK_DURATION = 36
+const FILM_SRC = '/media/film/launch.mp4?v=tour-88'
+const FALLBACK_DURATION = 88
 
 let cachedFilmBlobUrl: Promise<string> | null = null
 
@@ -62,7 +66,7 @@ function findStopIndex(t: number): number {
   return -1
 }
 
-/** 内嵌式 36 秒品牌短片放映区：纯净无遮挡画幅 + 纸感极简进度控制栏 */
+/** 内嵌式 88 秒品牌短片放映区：纯净无遮挡画幅 + 纸感极简进度控制栏 */
 export function FilmShowcase({
   variant,
   onNavigate,
@@ -294,12 +298,12 @@ export function FilmShowcase({
             <p className="film-showcase-eyebrow">
               <span aria-hidden="true" />
               此程短片
-              <em lang="en">Tripscape Film · 00:36</em>
+              <em lang="en">Tripscape Film · 01:28</em>
             </p>
             <h2 id="inline-film-title">从一句想去，到选好下一站</h2>
           </div>
           <p className="film-showcase-sub">
-            用 36 秒，跟着一座铁塔走进巴黎。点开想看的景点，比一比三座城的旅费，再把心动的地方收藏起来。
+            转一转地球，去巴黎看看。收好喜欢的风景，算算两个人的旅费，再问问 AI 助手，想看艺术，哪两座博物馆值得去？
           </p>
         </div>
 
@@ -308,7 +312,7 @@ export function FilmShowcase({
             <video
               ref={videoRef}
               src={FILM_SRC}
-              poster="/media/film/launch-poster.avif?v=paris-1218"
+              poster="/media/film/launch-poster.avif?v=tour-88"
               playsInline
               preload="none"
               onClick={togglePlay}
@@ -342,14 +346,14 @@ export function FilmShowcase({
                 type="button"
                 className="film-poster-play"
                 onClick={() => void startPlayback(false)}
-                aria-label="播放此程发布短片，时长 36 秒"
+                aria-label="播放此程发布短片，时长 88 秒"
               >
                 <span className="film-poster-pill">
                   <span className="film-poster-dot" aria-hidden="true">
                     <Play size={15} fill="currentColor" />
                   </span>
                   <strong>播放此程短片</strong>
-                  <span className="film-poster-time">00:36</span>
+                  <span className="film-poster-time">01:28</span>
                 </span>
                 <span className="film-poster-note">点击画面即可播放 · 播放时自动暂停背景音乐</span>
               </button>
@@ -441,18 +445,41 @@ export function FilmShowcase({
         <nav className="film-chapters" aria-label="短片中的旅行功能">
           {STOPS.map(({ label, to, Icon, time }, i) => {
             const active = activeIdx === i
-            return (
-              <Link
-                key={to}
-                to={to}
-                aria-current={active ? 'true' : undefined}
-                className={`film-chapter-pill ${active ? 'is-active' : ''}`}
-                onClick={onNavigate}
-              >
+            const props = {
+              className: `film-chapter-pill ${active ? 'is-active' : ''}`,
+              'aria-current': active || undefined,
+            }
+            const contents = (
+              <>
                 <Icon size={15} aria-hidden="true" />
                 <span>{label}</span>
-                <small className="film-chapter-time">{formatTime(Math.round(time))}</small>
+                <small className="film-chapter-time">{formatTime(time)}</small>
                 <ArrowUpRight size={13} className="film-chapter-arrow" aria-hidden="true" />
+              </>
+            )
+            if (!to) {
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  {...props}
+                  aria-label="问助手，了解片中的巴黎"
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    videoRef.current?.pause()
+                    openAssistant({ kind: 'destination', slug: 'paris' })
+                  }}
+                >
+                  {contents}
+                </button>
+              )
+            }
+            return (
+              <Link key={to} to={to} {...props} onClick={() => {
+                videoRef.current?.pause()
+                onNavigate?.()
+              }}>
+                {contents}
               </Link>
             )
           })}
