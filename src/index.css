@@ -482,16 +482,19 @@
 [aria-pressed="true"] .sound-switch { background: var(--color-brand); }
 [aria-pressed="true"] .sound-switch::after { transform: translateX(16px); }
 
-/* ---------- 手绘水彩插画精灵（罗盘 / 地图 / 望远镜 / 明信片） ---------- */
-.desk-art {
-  display: block; width: clamp(70px, 6vw, 96px); flex: none; aspect-ratio: 1;
-  background: url('/media/editorial/desk-art.avif') 0 center / 409% auto no-repeat;
-  mix-blend-mode: multiply; transition: transform .42s var(--ease-out-soft);
+/* ---------- 极简双色编辑风矢量徽章（替代旧版复古水彩位图） ---------- */
+.travel-emblem {
+  display: grid; place-items: center; flex: none;
+  width: 56px; height: 56px; border-radius: 15px;
+  color: var(--color-brand);
+  background: rgb(230 245 238 / .72);
+  border: 1px solid rgb(15 106 82 / .14);
+  transition: transform .26s var(--ease-out-soft), background-color .22s, border-color .22s, box-shadow .22s;
 }
-.art-0 { background-position: 0% center; }
-.art-1 { background-position: 32% center; }
-.art-2 { background-position: 65.4% center; }
-.art-3 { background-position: 99% center; }
+.travel-emblem svg {
+  width: 34px; height: 34px;
+  transition: transform .28s var(--ease-out-soft);
+}
 
 /* ---------- 短片弹窗 / 使用指南弹窗 / 全屏灯箱 ---------- */
 .travel-dialog {
@@ -621,13 +624,18 @@
   border-top: 1px solid rgb(25 61 47 / .2); color: #163e33;
 }
 .entry-row:last-child { border-bottom: 1px solid rgb(25 61 47 / .2); }
-.entry-row .desk-art { width: clamp(54px, min(5vw, 8.2vh), 96px); }
+.entry-row .travel-emblem { width: clamp(50px, 4.2vw, 62px); height: clamp(50px, 4.2vw, 62px); border-radius: 16px; }
+.entry-row .travel-emblem svg { width: clamp(30px, 2.6vw, 37px); height: clamp(30px, 2.6vw, 37px); }
 .entry-row strong { display: block; font: 600 clamp(19px, 1.5vw, 28px)/1.4 var(--font-serif); transition: color .2s; }
 .entry-row small { display: block; font-size: clamp(13.5px, .98vw, 17px); color: #536960; line-height: 1.62; margin-top: 3px; }
 .entry-row > svg { margin-left: auto; flex: none; transition: transform .25s var(--ease-out-soft); }
 .entry-row:hover > svg { transform: translateX(5px); }
-.entry-row:hover .desk-art { transform: rotate(-5deg) scale(1.08); }
-.entry-row:hover strong { color: #9f4d28; }
+.entry-row:hover .travel-emblem {
+  background: #e1f3ea; border-color: rgb(15 106 82 / .36);
+  transform: translateY(-2px); box-shadow: 0 8px 20px -12px rgb(15 106 82 / .42);
+}
+.entry-row:hover .travel-emblem svg { transform: scale(1.06); }
+.entry-row:hover strong { color: var(--color-brand); }
 
 .letter-foot { justify-content: flex-end; gap: 12px; }
 .letter-foot button {
@@ -701,7 +709,8 @@
   .invitation > p { font-size: 14px; line-height: 1.8; }
   .entry-choices { margin-top: 18px; }
   .entry-row { padding: 14px 0; gap: 14px; }
-  .entry-row .desk-art { width: 52px; }
+  .entry-row .travel-emblem { width: 48px; height: 48px; border-radius: 13px; }
+  .entry-row .travel-emblem svg { width: 29px; height: 29px; }
   .entry-row strong { font-size: 18px; }
   .entry-row small { font-size: 13px; }
   .letter-foot { margin-top: auto; order: 3; padding: 8px 5.5vw max(20px, env(safe-area-inset-bottom)); }

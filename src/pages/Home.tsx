@@ -8,37 +8,38 @@ import { FavoriteButton } from '../components/Actions'
 import { HeroStage } from '../components/HeroStage'
 import { EDITORIAL_CREDITS, HERO_SLIDES } from '../data/heroSlides'
 import { Photo } from '../components/Photo'
+import { TravelEmblem, type EmblemKind } from '../components/TravelEmblem'
 import { Credit } from '../components/ui'
 import { addToCompare, COMPARE_MAX, openFilm, openManual, removeFromCompare, useCompare } from '../lib/store'
 import { useDocumentTitle, useFromState } from '../lib/nav'
 import './Home.css'
 
-const DOORS = [
+const DOORS: readonly { title: string; summary: string; to: string; emblem: EmblemKind }[] = [
   {
     title: '帮我找目的地',
     summary: '把假期和心愿告诉此程，看看哪里适合你。',
     to: '/find',
-    art: 'art-0',
+    emblem: 'compass',
   },
   {
     title: '浏览目的地',
     summary: '沿着一片海岸，或循着一种味道，挑一座城。',
     to: '/destinations',
-    art: 'art-1',
+    emblem: 'map',
   },
   {
     title: '浏览景点',
     summary: '从山野到街巷，找一处愿意为它停留的风景。',
     to: '/attractions',
-    art: 'art-2',
+    emblem: 'landmarks',
   },
   {
     title: '收藏与对比',
     summary: '收下心动的地点，比一比旅费和出行时节。',
     to: '/favorites',
-    art: 'art-3',
+    emblem: 'compare',
   },
-] as const
+]
 
 const EDITS: { title: string; slugs: string[] }[] = [
   { title: '有风吹过的城', slugs: ['paris', 'kyoto', 'cape-town'] },
@@ -287,7 +288,7 @@ export default function Home() {
     <>
       <HeroStage />
 
-      {/* 从心动到出发：手绘水彩四门入口 */}
+      {/* 从心动到出发：极简双色矢量四门入口 */}
       <section className="guide-section container-page" aria-labelledby="home-plan">
         <div className="chapter-head">
           <h2 id="home-plan">
@@ -305,9 +306,9 @@ export default function Home() {
           </div>
         </div>
         <div className="guide-doors">
-          {DOORS.map(({ title, summary, to, art }) => (
+          {DOORS.map(({ title, summary, to, emblem }) => (
             <Link key={to} to={to} className="door">
-              <span className={`desk-art ${art}`} aria-hidden="true" />
+              <TravelEmblem kind={emblem} />
               <span className="door-text">
                 <strong>
                   <span>{title}</span>
@@ -450,7 +451,7 @@ export default function Home() {
               <a href={EDITORIAL_CREDITS[2].licenseUrl} target="_blank" rel="noreferrer license" className="link">
                 {EDITORIAL_CREDITS[2].license}
               </a>
-              ）。四门手绘水彩插画由 AI 创作；短片底图取自吴哥寺日出（R0032）。完整来源见
+              ）。短片底图取自吴哥寺日出（R0032）。完整来源见
               <Link to="/about#media" className="link">
                 关于此程 · 多媒体署名
               </Link>

@@ -4,25 +4,26 @@ import { ArrowRight, BookOpen, ChevronRight, Play, X } from 'lucide-react'
 import home from '../data/generated/home.json'
 import { Logo } from '../components/Logo'
 import { SoundWave } from '../components/SoundPlayer'
+import { TravelEmblem, type EmblemKind } from '../components/TravelEmblem'
 import { enterSiteWithSound, toggleSound, useSound } from '../lib/sound'
 import { openFilm, openManual, resetHeroStage, uiStore } from '../lib/store'
 import { useDocumentTitle } from '../lib/nav'
 
 // 文案取自小组「十景高清预览」HTML 指南页；城市与地标数量按本站实际数据显示（原稿为该版本的 60 城 / 135 处）
-const CHOICES = [
+const CHOICES: readonly { title: string; hint: string; to: string; emblem: EmblemKind }[] = [
   {
     title: '还没定好去哪',
     hint: `先逛遍六大洲 ${home.counts.cities} 座城与 ${home.counts.attractions} 处地标，或按预算、天数和时节筛出候选地。`,
     to: '/',
-    art: 'art-0',
+    emblem: 'compass',
   },
   {
     title: '心里已有目标',
     hint: '直接搜一座城或一处景点，核实交通、花销与官方入口。',
     to: '/search',
-    art: 'art-2',
+    emblem: 'search',
   },
-] as const
+]
 
 /** 开场双栏邀请与使用指南页（/guide）：左栏指南入口、两条去路与入站音乐开关，右栏圣托里尼画意与 36 秒发布短片 */
 export default function Guide() {
@@ -71,9 +72,9 @@ export default function Guide() {
           <p>出发前最耗神的，往往不是买票，是在广告和零散攻略里挑出真正想去的地方。</p>
           <p className="welcome-promise">此程只做一件事：把一座城的时节、花销、交通和可靠出处理清楚，剩下的交给你决定。</p>
           <div className="entry-choices">
-            {CHOICES.map(({ title, hint, to, art }) => (
+            {CHOICES.map(({ title, hint, to, emblem }) => (
               <Link key={to} to={to} onClick={enterSiteWithSound} className="entry-row">
-                <span className={`desk-art ${art}`} aria-hidden="true" />
+                <TravelEmblem kind={emblem} />
                 <span>
                   <strong>{title}</strong>
                   <small>{hint}</small>
