@@ -1,12 +1,17 @@
 import type { Destination } from '../data/types'
+import { attractionBySlug } from '../data/attractions'
 import { photos } from '../data/photos'
 import { Photo } from './Photo'
 
 /**
- * 城市或关联景点照片（详情页标注作者与许可）；缺少照片时用城市名与国家排版。
+ * 城市或关联景点照片（详情页标注作者与许可）；若城市主图缺失则自动回退到同城代表景点照片。
  */
 export function DestinationCover({ d, className = '', sizes, eager }: { d: Destination; className?: string; sizes?: string; eager?: boolean }) {
-  const photo = d.coverPhotoId ? photos[d.coverPhotoId] : null
+  const direct = d.coverPhotoId ? photos[d.coverPhotoId] : null
+  const fallback = !direct
+    ? d.attractions.map((slug) => attractionBySlug[slug]?.photoId).map((id) => (id ? photos[id] : null)).find(Boolean) ?? null
+    : null
+  const photo = direct ?? fallback
   if (photo) return <Photo photo={{ ...photo, alt: `${d.name}：${photo.alt}` }} className={className} sizes={sizes} eager={eager} />
   return (
     <div className={`@container relative overflow-hidden bg-brand text-white ${className}`} role="img" aria-label={`${d.name}（${d.country}）排版封面，暂无城市图片素材`}>

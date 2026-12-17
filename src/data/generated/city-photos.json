@@ -1,0 +1,44 @@
+{
+  "Q1353": {
+    "src": "/images/cities/Q1353.webp",
+    "thumb": "/images/cities/Q1353-640.webp",
+    "width": 1120,
+    "height": 840,
+    "alt": "新德里总统府与莫卧儿花园水景",
+    "work": "Rashrapati Bhavan in September 2024.jpg",
+    "author": "Tamjeed Ahmed",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Rashrapati_Bhavan_in_September_2024.jpg",
+    "source": "Wikimedia Commons",
+    "retrievedAt": "2026-12-18"
+  },
+  "Q727": {
+    "src": "/images/cities/Q727.webp",
+    "thumb": "/images/cities/Q727-640.webp",
+    "width": 1120,
+    "height": 746,
+    "alt": "阿姆斯特丹运河、三孔砖桥与圣尼古拉教堂穹顶",
+    "work": "Amsterdam Canal Tour.jpg",
+    "author": "Peter K Burian",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Amsterdam_Canal_Tour.jpg",
+    "source": "Wikimedia Commons",
+    "retrievedAt": "2026-12-18"
+  },
+  "Q641": {
+    "src": "/images/cities/Q641.webp",
+    "thumb": "/images/cities/Q641-640.webp",
+    "width": 1120,
+    "height": 746,
+    "alt": "威尼斯总督宫与圣马可广场蓝调夜景",
+    "work": "Doge's Palace (Venice) at night 2023-msu-2023-0I9A6405-.jpg",
+    "author": "Matthias Süßen",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Doge%27s_Palace_(Venice)_at_night_2023-msu-2023-0I9A6405-.jpg",
+    "source": "Wikimedia Commons",
+    "retrievedAt": "2026-12-18"
+  }
+}

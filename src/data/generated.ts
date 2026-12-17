@@ -4,6 +4,7 @@
 import citiesJson from './generated/cities.core.json'
 import attractionsJson from './generated/attractions.core.json'
 import extraPhotos from './generated/attraction-photos.json'
+import extraCityPhotos from './generated/city-photos.json'
 import metaJson from './generated/meta.json'
 import type { ClimateData, Coord, CostEstimate, DataSourceRef, ExternalSummary, Practical, TravelTheme } from './types'
 
@@ -93,7 +94,10 @@ export interface GenMeta {
   missing: string[]
 }
 
-export const genCities = citiesJson as unknown as GenCity[]
+const cityPhotoByQid: Record<string, GenImage> = extraCityPhotos
+export const genCities = (citiesJson as unknown as GenCity[]).map((c) =>
+  cityPhotoByQid[c.qid] ? { ...c, image: cityPhotoByQid[c.qid] } : c,
+)
 const photoByQid: Record<string, GenImage> = extraPhotos
 export const genAttractions = (attractionsJson as unknown as GenAttraction[]).map((a) =>
   a.image || !photoByQid[a.qid] ? a : { ...a, image: photoByQid[a.qid] },

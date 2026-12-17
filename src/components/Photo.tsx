@@ -30,8 +30,13 @@ export function Photo({
   imgClassName?: string
   eager?: boolean
 }) {
+  const [fallbackSrc, setFallbackSrc] = useState(false)
   const [failed, setFailed] = useState(false)
   const ref = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    setFallbackSrc(false)
+    setFailed(false)
+  }, [photo.src, photo.thumb])
   useEffect(() => {
     if (eager) return
     let alive = true
@@ -55,14 +60,17 @@ export function Photo({
       <img
         ref={ref}
         src={photo.src}
-        srcSet={`${photo.thumb} ${photo.thumbWidth ?? 800}w, ${photo.src} ${photo.srcWidth ?? 1600}w`}
-        sizes={sizes}
+        srcSet={fallbackSrc ? undefined : `${photo.thumb} ${photo.thumbWidth ?? 800}w, ${photo.src} ${photo.srcWidth ?? 1600}w`}
+        sizes={fallbackSrc ? undefined : sizes}
         alt={photo.alt}
         width={photo.width}
         height={photo.height}
         loading={eager ? 'eager' : 'lazy'}
         decoding={eager ? 'sync' : 'auto'}
-        onError={() => setFailed(true)}
+        onError={() => {
+          if (!fallbackSrc) setFallbackSrc(true)
+          else setFailed(true)
+        }}
         className={`zoom-img block h-full w-full object-cover ${imgClassName}`}
       />
     </div>
