@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ChevronRight, Earth, Heart, Menu, Play, Search, Sparkles, X } from 'lucide-react'
+import { ChevronRight, Earth, Heart, LogOut, Menu, Play, Search, Sparkles, User, X } from 'lucide-react'
 import { Logo } from './Logo'
 import { Modal } from './Modal'
 import { SearchBox } from './SearchBox'
 import { SoundPlayer } from './SoundPlayer'
-import { findStore, openAssistant, openFilm, openManual, useFavorites } from '../lib/store'
+import { AccountMenu } from './AccountMenu'
+import { logoutAccount, useAuth } from '../lib/auth'
+import { findStore, openAssistant, openAuth, openFilm, openManual, useFavorites } from '../lib/store'
 
 const navItems = [
   { to: '/', label: '首页' },
@@ -23,6 +25,7 @@ export function Header() {
   const [panel, setPanel] = useState<'search' | 'menu' | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const favCount = useFavorites().length
+  const auth = useAuth()
   const close = () => setPanel(null)
 
   const demoError = new URLSearchParams(search).get('state') === 'load-error'
@@ -116,6 +119,7 @@ export function Header() {
             {favCount > 0 && <span className="fav-count">{favCount}</span>}
           </NavLink>
           <SoundPlayer />
+          <AccountMenu />
           <button
             type="button"
             onClick={ask}
@@ -164,6 +168,51 @@ export function Header() {
             ))}
           </nav>
           <div className="mt-5 flex flex-wrap gap-2.5">
+            {auth.available &&
+              (auth.user ? (
+                <div className="flex w-full items-center justify-between rounded-md border border-line bg-surface px-3.5 py-2.5 text-sm">
+                  <span className="flex min-w-0 items-center gap-2 font-medium text-ink">
+                    <User size={16} className="shrink-0 text-brand" aria-hidden="true" />
+                    <span className="truncate">{auth.user.username}</span>
+                    <span className="text-xs font-normal text-ink-3">已云端同步</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#9f3b1e]"
+                    onClick={() => {
+                      close()
+                      void logoutAccount()
+                    }}
+                  >
+                    <LogOut size={14} aria-hidden="true" />
+                    退出
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      close()
+                      openAuth('login')
+                    }}
+                  >
+                    <User size={14} aria-hidden="true" />
+                    登录账号
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => {
+                      close()
+                      openAuth('register')
+                    }}
+                  >
+                    注册账号
+                  </button>
+                </>
+              ))}
             <button
               type="button"
               className="btn btn-secondary btn-sm"

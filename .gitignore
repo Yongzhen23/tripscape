@@ -169,3 +169,4 @@ docs/materials/
 .dev.vars
 scripts/data/.cache/
 docs/dev-notes/ref/
+.data/

@@ -5,7 +5,9 @@ import { Footer } from './Footer'
 import { FeedbackDialog } from './FeedbackDialog'
 import { FilmDialog } from './FilmDialog'
 import { ManualDialog } from './ManualDialog'
+import { AuthDialog } from './AuthDialog'
 import { LoadErrorState, PageErrorBoundary } from './LoadError'
+import { initAuth } from '../lib/auth'
 import { uiStore, useCompare } from '../lib/store'
 
 // 对比栏与 AI 助手依赖城市/景点数据，只在需要时加载（不拖慢首页等页面的首屏）
@@ -65,8 +67,11 @@ function useScrollManagement() {
 export function Layout() {
   const loc = useLocation()
   useScrollManagement()
+  useEffect(() => {
+    initAuth()
+  }, [])
   const compare = useCompare()
-  const { assistant, film, manual } = uiStore.use()
+  const { assistant, film, manual, auth } = uiStore.use()
   const isGuide = loc.pathname === '/guide'
   const bar = !isGuide && showsCompareBar(loc.pathname) && compare.length > 0
   // 演示：在任意页面地址后加 ?state=load-error 可查看“加载失败”页面状态
@@ -101,6 +106,7 @@ export function Layout() {
       )}
       {film && <FilmDialog />}
       {manual && <ManualDialog />}
+      {auth && <AuthDialog initialMode={auth} />}
       <FeedbackDialog />
     </div>
   )

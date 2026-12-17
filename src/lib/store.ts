@@ -113,16 +113,18 @@ export function addFeedback(rec: FeedbackRecord) {
   feedbackStore.set((l) => [...l, rec])
 }
 
-// ---------- 界面状态（不持久化）：G4 AI 助手抽屉、G5 反馈弹窗、品牌短片与使用指南弹窗 ----------
+// ---------- 界面状态（不持久化）：G4 AI 助手抽屉、G5 反馈弹窗、品牌短片、使用指南与账户弹窗 ----------
+export type AuthDialogMode = 'login' | 'register'
 export interface UiState {
   assistant: AssistantContext | null
   feedback: { page: string } | null
   film: boolean
   manual: boolean
+  auth: AuthDialogMode | null
 }
 export const uiStore = createStore<UiState>(
   'tripscape:ui',
-  { assistant: null, feedback: null, film: false, manual: false },
+  { assistant: null, feedback: null, film: false, manual: false, auth: null },
   () => undefined,
 )
 export const openAssistant = (ctx: AssistantContext) => uiStore.set((s) => ({ ...s, assistant: ctx }))
@@ -133,6 +135,8 @@ export const openFilm = () => uiStore.set((s) => ({ ...s, film: true }))
 export const closeFilm = () => uiStore.set((s) => ({ ...s, film: false }))
 export const openManual = () => uiStore.set((s) => ({ ...s, manual: true }))
 export const closeManual = () => uiStore.set((s) => ({ ...s, manual: false }))
+export const openAuth = (mode: AuthDialogMode = 'login') => uiStore.set((s) => ({ ...s, auth: mode }))
+export const closeAuth = () => uiStore.set((s) => ({ ...s, auth: null }))
 
 // ---------- 首页舞台记忆（不持久化）：离开首页再回来沿用封面/轮播状态与场景；进入使用指南时重置为封面 ----------
 export const heroStageMemory: { mode: 'cover' | 'scenes'; index: number } = { mode: 'cover', index: 0 }

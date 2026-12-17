@@ -148,7 +148,7 @@ export function HeroStage() {
   }, [mode])
 
   const scenes = mode === 'scenes'
-  const blocked = Boolean(ui.assistant || ui.feedback || ui.film || ui.manual || lightbox)
+  const blocked = Boolean(ui.assistant || ui.feedback || ui.film || ui.manual || ui.auth || lightbox)
   const activePlaying = scenes && inView && !paused && !photoMode && !blocked && !hidden
   const slide = HERO_SLIDES[index]
 

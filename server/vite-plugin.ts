@@ -1,11 +1,13 @@
-// 本地开发 / 预览用的 Vite 中间件：把 /api/assistant 转给与 Cloudflare Pages Functions 相同的核心逻辑。
-// 配置读取顺序：进程环境变量 → .env / .env.local（Vite loadEnv）→ .dev.vars（Wrangler 约定）。均已在 .gitignore 中。
+// 本地开发 / 预览用的 Vite 中间件：
+// 1) /api/assistant 转给与 Cloudflare Pages Functions 相同的核心逻辑；
+// 2) /api/auth/* 与 /api/user/data 转给与生产服务相同的账户与云端同步核心（SQLite）。
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { loadEnv, runnerImport, type Plugin } from 'vite'
 import type { AssistantEnv } from '../src/server/assistant-core'
 import { restWorkersAI } from '../src/server/providers'
+import { createAccountHandler, type AccountHandler } from './account-core.mjs'
 
 type AssistantModule = typeof import('../src/server/assistant-core')
 
@@ -22,7 +24,27 @@ function readDevVars(root: string): Record<string, string> {
 
 export function assistantApi(): Plugin {
   let env: AssistantEnv = {}
-  const middleware = (load: () => Promise<AssistantModule>) => async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+  let rootDir = process.cwd()
+  let account: AccountHandler | null = null
+
+  const getAccount = () => {
+    if (!account) {
+      const dbPath = process.env.TRIPSCAPE_DB_PATH || path.join(rootDir, '.data', 'tripscape.db')
+      account = createAccountHandler({ dbPath })
+    }
+    return account
+  }
+
+  const accountMiddleware = async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
+    const url = req.url || ''
+    if (!url.startsWith('/api/auth/') && !url.startsWith('/api/user/') && url !== '/api/health') {
+      return next()
+    }
+    const handled = await getAccount().handle(req, res)
+    if (!handled) next()
+  }
+
+  const assistantMiddleware = (load: () => Promise<AssistantModule>) => async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     if (!req.url || !req.url.startsWith('/api/assistant')) return next()
     const { handleAssistant } = await load()
     const chunks: Buffer[] = []
@@ -39,9 +61,11 @@ export function assistantApi(): Plugin {
     response.headers.forEach((v, k) => res.setHeader(k, v))
     res.end(Buffer.from(await response.arrayBuffer()))
   }
+
   return {
     name: 'tripscape-assistant-api',
     configResolved(config) {
+      rootDir = config.root
       const fileEnv = { ...readDevVars(config.root), ...loadEnv(config.mode, config.root, ['AI_', 'DEEPSEEK_', 'WORKERS_AI_', 'GEMINI_', 'ANTHROPIC_']) }
       const get = (k: string) => process.env[k] || fileEnv[k] || undefined
       const accountId = get('WORKERS_AI_ACCOUNT_ID')
@@ -61,13 +85,13 @@ export function assistantApi(): Plugin {
       }
     },
     configureServer(server) {
-      // 避免把整套景点和城市数据打进配置文件。数据变更只刷新相关模块，不反复重启 Vite。
-      server.middlewares.use(middleware(() => server.ssrLoadModule('/src/server/assistant-core.ts') as Promise<AssistantModule>))
+      server.middlewares.use(accountMiddleware)
+      server.middlewares.use(assistantMiddleware(() => server.ssrLoadModule('/src/server/assistant-core.ts') as Promise<AssistantModule>))
     },
     configurePreviewServer(server) {
-      // 预览没有开发服务器的模块图，每个进程加载一次，复用检索索引和限流状态。
+      server.middlewares.use(accountMiddleware)
       let core: Promise<AssistantModule> | undefined
-      server.middlewares.use(middleware(() => core ??= runnerImport<AssistantModule>('./src/server/assistant-core.ts', { configFile: false }).then((r) => r.module)))
+      server.middlewares.use(assistantMiddleware(() => core ??= runnerImport<AssistantModule>('./src/server/assistant-core.ts', { configFile: false }).then((r) => r.module)))
     },
   }
 }

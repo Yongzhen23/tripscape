@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
-import { Heart, Landmark, MapPin, Utensils, X } from 'lucide-react'
+import { CloudCheck, Heart, Landmark, LogOut, MapPin, User, Utensils, X } from 'lucide-react'
 import { destinationBySlug, destinations, foodById } from '../data/destinations'
 import { attractionBySlug } from '../data/attractions'
 import { photos } from '../data/photos'
-import { removeFavorite, useFavorites, type Favorite } from '../lib/store'
+import { logoutAccount, useAuth } from '../lib/auth'
+import { openAuth, removeFavorite, useFavorites, type Favorite } from '../lib/store'
 import { CompareButton } from '../components/Actions'
 import { DestinationCover } from '../components/DestinationCover'
 import { Photo } from '../components/Photo'
@@ -101,6 +102,7 @@ function groupOf(f: Favorite): string {
 export default function Favorites() {
   useDocumentTitle('我的收藏')
   const favs = useFavorites()
+  const auth = useAuth()
   const { params, update: set } = usePageQuery()
   const view = params.get('view') === 'destination' ? 'destination' : 'type'
   const tab = (params.get('type') ?? 'all') as (typeof typeTabs)[number]['key']
@@ -112,9 +114,44 @@ export default function Favorites() {
 
   return (
     <div className="container-page">
-      {/* P6-B1 收藏视图切换与本机存储说明栏 */}
+      {/* P6-B1 收藏视图切换与本机/云端同步说明栏 */}
       <section data-block="P6-B1">
-        <PageHeader title="我的收藏" lead="收藏保存在当前浏览器中。清除浏览器数据后，收藏也会被移除。" />
+        <PageHeader
+          title="我的收藏"
+          lead={
+            auth.user
+              ? `已登录为「${auth.user.username}」，收藏、对比与反馈已自动云端同步，更换设备登录即可恢复。`
+              : '未登录时收藏保存在当前浏览器中；登录或注册账号即可跨设备云端保存。'
+          }
+        >
+          {auth.available &&
+            (auth.user ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3.5 py-2 text-[13.5px] font-medium text-brand-900">
+                  <CloudCheck size={16} aria-hidden="true" className="text-brand" />
+                  {auth.syncStatus === 'saving' ? '正在同步…' : '云端已同步'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void logoutAccount()}
+                  className="btn btn-secondary btn-sm"
+                >
+                  <LogOut size={15} aria-hidden="true" />
+                  退出登录
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" onClick={() => openAuth('login')} className="btn btn-primary btn-sm">
+                  <User size={15} aria-hidden="true" />
+                  登录同步
+                </button>
+                <button type="button" onClick={() => openAuth('register')} className="btn btn-secondary btn-sm">
+                  注册账号
+                </button>
+              </div>
+            ))}
+        </PageHeader>
         {favs.length > 0 && (
           <div className="card flex flex-col gap-3 p-3 md:flex-row md:items-center md:justify-between md:p-4">
             <div role="group" aria-label="查看方式" className="inline-flex rounded-md bg-page p-1 max-md:[&_button]:flex-1">

@@ -82,12 +82,48 @@ function emit() {
   listeners.forEach((fn) => fn())
 }
 
+const prefListeners = new Set<() => void>()
+
 function persist() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({ enabled, volume }))
   } catch {
     /* ignore storage quota / privacy mode */
   }
+  prefListeners.forEach((fn) => fn())
+}
+
+export function getSoundPref(): { enabled: boolean; volume: number } {
+  return { enabled, volume }
+}
+
+export function applySoundPref(pref?: { enabled?: boolean; volume?: number } | null) {
+  if (!pref || typeof pref !== 'object') return
+  let changed = false
+  if (typeof pref.enabled === 'boolean' && pref.enabled !== enabled) {
+    enabled = pref.enabled
+    changed = true
+  }
+  if (typeof pref.volume === 'number' && Number.isFinite(pref.volume)) {
+    const v = Math.max(1, Math.min(100, Math.round(pref.volume)))
+    if (v !== volume) {
+      volume = v
+      changed = true
+    }
+  }
+  if (!changed) return
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ enabled, volume }))
+  } catch {
+    /* ignore */
+  }
+  syncSound()
+  emit()
+}
+
+export function subscribeSoundPref(fn: () => void): () => void {
+  prefListeners.add(fn)
+  return () => prefListeners.delete(fn)
 }
 
 function ensureAudio(): HTMLAudioElement | null {

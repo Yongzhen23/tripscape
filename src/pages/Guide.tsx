@@ -30,7 +30,7 @@ export default function Guide() {
   const navigate = useNavigate()
   const { enabled, requested, playing, failed } = useSound()
   const ui = uiStore.use()
-  const blocked = Boolean(ui.film || ui.manual || ui.assistant || ui.feedback)
+  const blocked = Boolean(ui.film || ui.manual || ui.assistant || ui.feedback || ui.auth)
   const armed = enabled && !failed
 
   // 与 HTML 版一致：经过指南页后，首页重新从短片封面开始
