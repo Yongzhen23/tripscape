@@ -312,7 +312,7 @@ export function FilmShowcase({
             <video
               ref={videoRef}
               src={FILM_SRC}
-              poster="/media/film/launch-poster.avif?v=tour-88"
+              poster="/media/film/launch-poster.jpg?v=tour-88"
               playsInline
               preload="none"
               onClick={togglePlay}

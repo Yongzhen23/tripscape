@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, ChevronRight, Earth, Layers, RefreshCw } from 'lucide-react'
+import { ArrowRight, Check, ChevronRight, Download, Earth, Layers, RefreshCw } from 'lucide-react'
 import home from '../data/generated/home.json'
 import { photos } from '../data/photos'
 import { FavoriteButton } from '../components/Actions'
@@ -291,12 +291,16 @@ export default function Home() {
 
       {/* 从心动到出发：极简双色矢量四门入口 */}
       <section className="guide-section container-page" aria-labelledby="home-plan">
-        <div className="chapter-head">
+        <div className="chapter-head flex-wrap">
           <h2 id="home-plan">
             <span>从心动到出发</span>
             <em lang="en">Plan your trip</em>
           </h2>
           <div className="flex items-center gap-4">
+            <Link to="/install" className="text-action">
+              <Download size={16} aria-hidden="true" />
+              <span>安装此程</span>
+            </Link>
             <button type="button" onClick={openManual} className="text-action hidden sm:inline-flex">
               <span>快速说明</span>
             </button>

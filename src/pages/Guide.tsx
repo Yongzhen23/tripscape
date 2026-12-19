@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowDown, ArrowRight, BookOpen, ChevronRight, Play, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, BookOpen, ChevronRight, Download, Play, X } from 'lucide-react'
 import home from '../data/generated/home.json'
 import { Logo } from '../components/Logo'
+import { CoverImage } from '../components/CoverImage'
 import { SoundWave } from '../components/SoundPlayer'
 import { TravelEmblem, type EmblemKind } from '../components/TravelEmblem'
 import { FilmShowcase } from '../components/FilmShowcase'
@@ -72,8 +73,8 @@ export default function Guide() {
           <h1 id="arrival-title">
             旅行者，<span>你好。</span>
           </h1>
-          <p>出发前最耗神的，往往不是买票，是在广告和零散攻略里挑出真正想去的地方。</p>
-          <p className="welcome-promise">此程只做一件事：把一座城的时节、花销、交通和可靠出处理清楚，剩下的交给你决定。</p>
+          <p>攒了满满一页想去的地方，真有几天假，去哪座城合适？</p>
+          <p className="welcome-promise">此程把适合出发的月份、当地花费和景点资料放在一起，方便你慢慢挑。这里没有广告，不接商业推广，也不卖票。</p>
           <div className="entry-choices">
             {CHOICES.map(({ title, hint, to, emblem }) => (
               <Link key={to} to={to} onClick={enterSiteWithSound} className="entry-row">
@@ -89,6 +90,9 @@ export default function Guide() {
         </div>
 
         <div className="letter-foot">
+          <Link to="/install" className="mr-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+            <Download size={17} aria-hidden="true" /> 安装此程
+          </Link>
           <button
             type="button"
             className={`music-choice ${playing ? 'sounding' : ''}`}
@@ -104,11 +108,13 @@ export default function Guide() {
       </div>
 
       <div className="arrival-visual dark-section">
-        <img
+        <CoverImage
           className="coast"
           src="/media/editorial/santorini.avif"
-          alt="希腊圣托里尼的蓝顶白屋、海湾与帆船，AI 创作"
+          width={1122}
+          height={1402}
           fetchPriority="high"
+          alt="希腊圣托里尼的蓝顶白屋、海湾与帆船，AI 创作"
         />
         <button
           type="button"
