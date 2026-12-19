@@ -156,7 +156,7 @@ export function Header() {
             </button>
           </div>
           <nav aria-label="主导航">
-            {[...navItems, { to: '/favorites', label: '我的收藏' }, { to: '/compare', label: '目的地对比' }].map(({ to, label }) => (
+            {[{ to: '/install', label: '下载与安装此程' }, ...navItems, { to: '/favorites', label: '我的收藏' }, { to: '/compare', label: '目的地对比' }].map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}

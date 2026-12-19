@@ -5,6 +5,7 @@ import { HERO_SLIDES, type HeroSlide } from '../data/heroSlides'
 import { heroStageMemory, uiStore } from '../lib/store'
 import { scrollToInlineFilm } from '../lib/film'
 import { useFromState } from '../lib/nav'
+import { CoverImage } from './CoverImage'
 
 const DURATION_MS = 8500
 const COUNT = HERO_SLIDES.length
@@ -55,7 +56,7 @@ function LightboxDialog({ slide, onClose }: { slide: HeroSlide; onClose: () => v
       }}
     >
       <div className="lightbox-frame">
-        <img src={slide.image} alt={`${slide.title} · ${slide.place}`} />
+        <CoverImage src={slide.image} alt={`${slide.title} · ${slide.place}`} />
         <div className="lightbox-bar">
           <div>
             <strong>
@@ -104,10 +105,10 @@ function FilmCover({ onPlay, onScenes }: { onPlay: () => void; onScenes: () => v
         <div className="product-preview" aria-hidden="true">
           <div className="devices">
             <div className="device tablet">
-              <img src="/media/editorial/tablet.avif" alt="" fetchPriority="high" />
+              <CoverImage src="/media/editorial/tablet.avif" alt="" width={1380} height={930} fetchPriority="high" />
             </div>
             <div className="device phone">
-              <img src="/media/editorial/phone.avif" alt="" />
+              <CoverImage src="/media/editorial/phone.avif" alt="" width={585} height={1223} />
             </div>
           </div>
         </div>
@@ -331,7 +332,7 @@ export function HeroStage() {
                   >
                     <div className="landscape-motion">
                       {mounted && (
-                        <img className="vista" src={s.image} alt="" fetchPriority={i === index ? 'high' : 'low'} />
+                        <CoverImage className="vista" src={s.image} alt="" fetchPriority={i === index ? 'high' : 'low'} />
                       )}
                       <video
                         ref={(el) => {
@@ -427,7 +428,7 @@ export function HeroStage() {
                       title={s.title}
                       onClick={() => goTo(i)}
                     >
-                      <img src={s.image} style={{ objectPosition: s.focus }} alt="" loading="lazy" decoding="async" />
+                      <CoverImage src={s.image} style={{ objectPosition: s.focus }} alt="" loading="lazy" decoding="async" />
                       <span>{s.title}</span>
                     </button>
                   ))}

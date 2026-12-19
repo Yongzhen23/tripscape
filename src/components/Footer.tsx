@@ -30,7 +30,7 @@ export function Footer() {
         <div className="col-span-2 md:col-span-5">
           <Logo on="dark" height={23} />
           <p className="mt-4 max-w-[30em] text-[14.5px] leading-relaxed text-white/80">
-            从一次心动，到选好下一站。此程提供独立、中立的旅行资料，不做商业推广，不提供预订交易；参观与预约请以官方页面为准。
+            从一次心动，到选好下一站。此程提供独立、中立的旅行资料，不做商业推广，不提供预订交易。参观与预约请以官方页面为准。
           </p>
           <p className="mt-4 text-[13px] text-white/60">北京大学信息管理系《信息架构设计与实践》第五小组 · 课程作业</p>
         </div>
@@ -60,6 +60,7 @@ export function Footer() {
               { to: '/compare', label: '目的地对比' },
               { to: '/favorites', label: '我的收藏' },
               { to: '/search', label: '直接搜索' },
+              { to: '/install', label: '下载与安装此程' },
             ].map((l) => (
               <li key={l.to}>
                 <Link to={l.to} className="inline-flex min-h-10 items-center text-white/85 underline-offset-4 hover:text-white hover:underline md:min-h-9">
