@@ -160,6 +160,14 @@ DeepSeek 仍可作为可选提供商：设置 `AI_PROVIDER=deepseek` 并提供 `
 3. **`GEMINI_API_KEY` 作为 Secret**：控制台 Settings → Variables and Secrets 添加加密变量，或 `wrangler pages secret put GEMINI_API_KEY`。不要写进 `wrangler.toml` 或提交到仓库。
 4. 可选：改用 DeepSeek 时设 `AI_PROVIDER=deepseek`，并把 `DEEPSEEK_API_KEY` 同样作为 Secret 添加（可选 `DEEPSEEK_MODEL`）；改用 Workers AI 时保留 `[ai]` 绑定并设 `AI_PROVIDER=workers-ai`；绑定 KV 命名空间 `RATE_LIMIT` 做跨实例限流。
 
+## 安装此程
+
+[在线访问](https://tripscape.pages.dev/) · [安装与扫码](https://tripscape.pages.dev/install) · [Windows 64 位版](public/downloads/Tripscape-Windows-x64.zip) · [桌面端源码与构建说明](desktop/windows/README.md)
+
+- 手机可以直接浏览，也可以通过浏览器安装到主屏幕。微信内如需安装，请转到系统浏览器。
+- 网页应用与 Windows 桌面端都使用线上内容，需要联网。Windows 版采用 WebView2，未签名，解压后打开 Tripscape.exe。不同浏览器和应用的本地收藏各自保存。
+- 发布时保留 public/ 下的清单、图标、二维码、下载包与 sw.js。服务工作线程只在页面请求断网时提供重试，不缓存账号、助手对话或旅行数据。更换域名时需同步更新二维码、安装页分享链接和桌面端地址。
+
 ## 安装与运行
 
 需要 Node.js 20+，端口固定 **3500**。
