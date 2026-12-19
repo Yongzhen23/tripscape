@@ -19,6 +19,7 @@ export function labelForPath(pathname: string): string {
   if (pathname === '/search') return '搜索结果'
   if (pathname === '/compare') return '目的地对比'
   if (pathname === '/favorites') return '我的收藏'
+  if (pathname === '/install') return '安装此程'
   if (pathname === '/about') return '关于此程'
   if (pathname === '/globe') return '地球仪'
   const known = titles.get(pathname)
