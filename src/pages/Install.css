@@ -1,0 +1,72 @@
+.get-app { padding-block: clamp(24px, 5vw, 78px); }
+.get-panel {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  max-width: 1120px;
+  margin: auto;
+  background: #fffef9;
+  border-radius: 26px;
+  box-shadow: 0 16px 50px #193e3512;
+  border: 1px solid var(--color-line);
+  overflow: hidden;
+}
+.get-content { padding: clamp(30px, 4.1vw, 62px); min-width: 0; }
+.get-identity, .get-actions, .get-button, .get-windows a, .get-ticket h2, .get-ticket button {
+  display: flex; align-items: center; gap: 9px;
+}
+.get-identity { font: 700 22px/1.3 var(--font-serif); gap: 14px; }
+.get-identity img { border-radius: 24%; }
+.get-identity em { font: italic 500 24px/1 var(--font-script); }
+.get-panel h1 { margin: 25px 0 12px; font: 700 clamp(28px, 3.1vw, 44px)/1.3 var(--font-serif); }
+.get-panel h2 { margin: 0; font: 700 20px/1.45 var(--font-serif); }
+.get-panel p { font-size: 15px; color: var(--color-ink-2); line-height: 1.8; }
+.get-actions { gap: 20px; margin: 22px 0 10px; flex-wrap: wrap; }
+.get-button { color: #fff; background: var(--color-brand); border-radius: 40px; padding: 12px 22px; min-height: 48px; font-weight: 600; }
+.get-button:hover { background: var(--color-brand-700); }
+.get-note { color: var(--color-brand); font-size: 14px; }
+.get-content h2 { border-top: 1px solid var(--color-line); padding-top: 23px; margin-top: 26px; }
+.get-content .get-wechat { margin-top: 14px; background: #fff1df; color: #894416; border-radius: 10px; padding: 12px; font-size: 14px; }
+.get-select { margin: 16px 0 12px; display: flex; flex-wrap: wrap; gap: 7px; }
+.get-select button { font-size: 14px; min-height: 42px; padding: 8px 15px; color: var(--color-ink-2); border: 1px solid var(--color-line); border-radius: 24px; }
+.get-select button[aria-pressed=true] { color: var(--color-brand-700); border-color: #90c6b6; background: var(--color-mint); font-weight: 600; }
+.get-select button:hover { border-color: var(--color-brand); }
+.get-windows { margin-top: 16px; }
+.get-windows a, .get-ticket button { color: var(--color-brand); font-size: 15px; font-weight: 600; min-height: 42px; width: fit-content; }
+.get-windows a:hover, .get-ticket button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.get-windows p { font-size: 13px; color: var(--color-ink-3); overflow-wrap: anywhere; }
+.get-share {
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  min-width: 0; padding: 30px clamp(18px, 2vw, 32px) 14px;
+  background: linear-gradient(180deg, transparent 40%, #092c3b77 100%), #134f60 url('/media/editorial/santorini.jpg') 54% 44%/cover;
+}
+.get-ticket {
+  display: grid; grid-template-columns: minmax(130px, .92fr) 1fr; align-items: center; gap: 10px 14px;
+  border-radius: 19px; padding: 16px; max-width: 414px; color: var(--color-ink); background: white;
+  box-shadow: 0 8px 28px #03262b28; width: 100%;
+}
+.get-ticket img { width: 100%; height: auto; }
+.get-ticket h2 { font-size: 18px; gap: 5px; }
+.get-ticket p { margin: 6px 0 2px; font-size: 14px; }
+.get-ticket > a { grid-column: 1 / -1; text-align: center; border-top: 1px dashed #b6cfc4; padding-top: 11px; color: #41675b; font-size: 14px; overflow-wrap: anywhere; user-select: all; }
+.get-share small { align-self: flex-end; color: white; font-size: 12px; text-shadow: 0 1px 4px #15392d; margin-top: 10px; }
+@media (max-width: 880px) {
+  .get-panel { grid-template-columns: minmax(0,1fr); max-width: 600px; }
+  .get-content { padding: clamp(18px,5.5vw,34px); }
+  .get-identity img { width: 46px; }
+  .get-panel h1 { margin-top: 17px; }
+  .get-select { gap: 5px; }
+  .get-select button { font-size: 13px; padding: 6px 11px; }
+  .get-share { padding: 90px 14px 10px; background-position: 50% 35%; }
+  .get-ticket { padding: 12px; gap: 10px; grid-template-columns: 43% 1fr; }
+  .get-ticket h2 { font-size: 16px; }
+  .get-ticket p { font-size: 13px; }
+  .get-ticket h2 svg { display: none; }
+  .get-content h2 { margin-top: 20px; padding-top: 15px; }
+}
+@media (max-width: 390px) {
+  .get-select button { padding-inline: 8px; }
+  .get-actions { gap: 10px; }
+  .get-button { padding: 10px 15px; font-size: 14px; }
+  .get-ticket > a { font-size: 12px; }
+  .get-ticket img { width: 112px; max-width: 100%; }
+}
