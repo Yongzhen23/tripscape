@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowDown, ArrowRight, BookOpen, ChevronRight, Download, Play, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, BookOpen, ChevronRight, Download, Play } from 'lucide-react'
 import home from '../data/generated/home.json'
 import { Logo } from '../components/Logo'
 import { CoverImage } from '../components/CoverImage'
@@ -138,16 +138,6 @@ export default function Guide() {
         </button>
         <small className="cover-note">圣托里尼 · AI 创作</small>
       </div>
-
-      <Link
-        to="/"
-        onClick={enterSiteWithSound}
-        className="skip-guide"
-        aria-label="关闭使用指南，进入首页"
-        title="关闭指南，进入首页"
-      >
-        <X size={20} />
-      </Link>
     </section>
 
     <FilmShowcase variant="guide" onNavigate={enterSiteWithSound} />

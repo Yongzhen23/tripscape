@@ -864,7 +864,7 @@
 }
 .arrival-visual .coast { object-position: 54% 44%; }
 .arrival-visual .play-launch { text-shadow: 0 1px 12px rgb(0 31 61 / .44); }
-.arrival-visual .seal-play, .arrival .skip-guide { background: rgb(7 52 75 / .3); }
+.arrival-visual .seal-play { background: rgb(7 52 75 / .3); }
 .arrival-visual .cover-note { color: rgb(255 255 255 / .86); text-shadow: 0 1px 5px #041724; }
 .arrival-visual::after {
   content: ''; z-index: -1;
@@ -873,13 +873,13 @@
 .play-launch {
   position: absolute; inset: auto auto 9% 9%; color: inherit; gap: 20px; text-align: left;
 }
-.seal-play, .skip-guide {
+.seal-play {
   display: grid; place-items: center; border-radius: 50%; color: white;
   border: 1px solid rgb(255 255 255 / .62); background: rgb(10 45 40 / .26);
   backdrop-filter: blur(12px); transition: background-color .3s, color .3s, transform .3s;
+  width: clamp(60px, 4.9vw, 96px); aspect-ratio: 1;
 }
-.seal-play { width: clamp(60px, 4.9vw, 96px); aspect-ratio: 1; }
-.play-launch:hover .seal-play, .skip-guide:hover {
+.play-launch:hover .seal-play {
   background: #fffdf2; color: #194f3f; transform: scale(1.06);
 }
 .launch-caption strong {
@@ -890,10 +890,6 @@
 }
 .launch-caption small i { width: 32px; height: 1px; background: rgb(255 255 255 / .6); }
 .cover-note { position: absolute; right: 22px; bottom: 15px; font-size: 12px; color: rgb(255 255 255 / .8); }
-.skip-guide {
-  z-index: 3; position: absolute; top: clamp(24px, 3.6vw, 46px); right: clamp(24px, 3.8vw, 54px);
-  width: 44px; height: 44px;
-}
 
 @media (max-width: 1160px) {
   .letter { padding-inline: 4.2vw; }
@@ -913,7 +909,6 @@
   .arrival-visual::after { background: linear-gradient(rgb(9 33 53 / .64), transparent 33%, transparent 51%, rgb(5 33 43 / .79)); }
   .welcome-brand { position: absolute; top: max(18px, env(safe-area-inset-top)); left: 5.5vw; z-index: 2; }
   .welcome-brand .brand-mark { color: white; }
-  .skip-guide { width: 44px; height: 44px; top: max(13px, env(safe-area-inset-top)); right: 5.5vw; }
   .play-launch { left: 5.5vw; bottom: 11%; gap: 12px; }
   .seal-play { width: 46px; }
   .launch-caption strong { font-size: 19px; }
