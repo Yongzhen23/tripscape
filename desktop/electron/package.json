@@ -1,0 +1,83 @@
+{
+  "name": "tripscape-desktop",
+  "productName": "Tripscape",
+  "desktopName": "tripscape.desktop",
+  "version": "1.0.0",
+  "description": "此程 Tripscape 桌面客户端（跨平台 Electron 版）",
+  "main": "main.cjs",
+  "author": {
+    "name": "Tripscape Team",
+    "email": "noreply@tripscape.site"
+  },
+  "homepage": "https://www.tripscape.site/",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:linux": "electron-builder --linux deb --x64",
+    "build:win": "electron-builder --win zip --x64",
+    "build:all": "electron-builder --linux deb --win zip --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "site.tripscape.desktop",
+    "productName": "Tripscape",
+    "asar": true,
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "toolbar.html",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Tripscape-Windows-x64.${ext}"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icons",
+      "category": "Network;Education;",
+      "executableName": "tripscape",
+      "syncDesktopName": true,
+      "artifactName": "Tripscape-Linux-amd64.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "Tripscape",
+          "Name[zh_CN]": "此程 Tripscape",
+          "GenericName": "Travel Destination Guide",
+          "GenericName[zh_CN]": "旅行目的地指南",
+          "Comment": "探索全球 59 座城市与 302 处景点",
+          "Keywords": "travel;trip;map;globe;guide;此程;旅行;",
+          "StartupWMClass": "Tripscape"
+        }
+      }
+    },
+    "deb": {
+      "packageName": "tripscape",
+      "synopsis": "此程 Tripscape 桌面客户端（Electron）",
+      "description": "中立、无广告的旅行目的地指南桌面应用，直接加载 https://www.tripscape.site/，支持账号登录与云端收藏同步。"
+    }
+  }
+}

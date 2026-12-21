@@ -128,7 +128,7 @@ export default function Guide() {
           <span className="launch-caption">
             <strong>观看此程短片</strong>
             <small lang="en">
-              Tripscape Film <i aria-hidden="true" /> 01:28
+              Tripscape Film <i aria-hidden="true" /> 01:31
             </small>
             <span className="launch-scroll-hint">
               <span>下滑观看</span>

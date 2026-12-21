@@ -92,9 +92,9 @@ function FilmCover({ onPlay, onScenes }: { onPlay: () => void; onScenes: () => v
             <span className="promise-first">不卖票、无推广，</span>用可核实的资料帮你看清下一座城。
           </p>
           <div className="film-actions">
-            <button type="button" className="start-film" onClick={onPlay} aria-label="播放此程短片，88 秒">
+            <button type="button" className="start-film" onClick={onPlay} aria-label="播放此程短片，91 秒">
               <Play size={18} fill="currentColor" aria-hidden="true" />
-              播放短片 <span aria-hidden="true">01:28</span>
+              播放短片 <span aria-hidden="true">01:31</span>
             </button>
             <button type="button" className="pass-film" onClick={onScenes}>
               直接看风景

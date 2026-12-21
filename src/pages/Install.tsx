@@ -91,11 +91,20 @@ export default function Install() {
           <p aria-live="polite" className="get-steps">{devices[device].instructions}</p>
           {device === 'desktop' && (
             <div className="get-windows">
-              <a href="/downloads/Tripscape-Windows-x64.zip" download>
-                <Monitor size={18} aria-hidden="true" />下载 Windows 64 位版
-                <Download size={17} aria-hidden="true" />
-              </a>
-              <p>适用于 Windows 10 / 11 x64。完整解压后打开 Tripscape.exe，需 .NET Framework 4.8 和 WebView2。程序未签名，如受系统限制，可直接浏览网页版。</p>
+              <div className="get-desktop-links">
+                <a href="/downloads/Tripscape-Windows-x64.zip" download>
+                  <Monitor size={18} aria-hidden="true" />下载 Windows 64 位版 (.zip)
+                  <Download size={17} aria-hidden="true" />
+                </a>
+                <a href="/downloads/Tripscape-Linux-amd64.deb" download>
+                  <Monitor size={18} aria-hidden="true" />下载 Linux 安装包 (.deb)
+                  <Download size={17} aria-hidden="true" />
+                </a>
+              </div>
+              <p>
+                双端统一基于 Electron 打包，内置运行环境，无需额外安装 WebView2 或 .NET。Windows 解压后运行
+                Tripscape.exe；Ubuntu / Debian 可执行 sudo apt install ./Tripscape-Linux-amd64.deb 安装。程序未签名，如受系统限制，可直接浏览网页版。
+              </p>
             </div>
           )}
         </div>

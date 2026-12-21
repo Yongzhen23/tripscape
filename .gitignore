@@ -170,3 +170,4 @@ docs/materials/
 scripts/data/.cache/
 docs/dev-notes/ref/
 .data/
+dist-server/

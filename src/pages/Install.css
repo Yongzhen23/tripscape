@@ -31,6 +31,7 @@
 .get-select button[aria-pressed=true] { color: var(--color-brand-700); border-color: #90c6b6; background: var(--color-mint); font-weight: 600; }
 .get-select button:hover { border-color: var(--color-brand); }
 .get-windows { margin-top: 16px; }
+.get-desktop-links { display: flex; flex-wrap: wrap; gap: 6px 24px; }
 .get-windows a, .get-ticket button { color: var(--color-brand); font-size: 15px; font-weight: 600; min-height: 42px; width: fit-content; }
 .get-windows a:hover, .get-ticket button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .get-windows p { font-size: 13px; color: var(--color-ink-3); overflow-wrap: anywhere; }

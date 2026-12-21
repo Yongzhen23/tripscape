@@ -23,18 +23,18 @@ import { FILM_PLAY_EVENT, FILM_SECTION_ID } from '../lib/film'
 import { openAssistant, setFilmPlaying } from '../lib/store'
 
 const STOPS = [
-  { time: 4, label: '看风景', to: '/?scenes=1', Icon: Images },
-  { time: 14, label: '转地球', to: '/globe', Icon: Earth },
-  { time: 22, label: '找灵感', to: '/find', Icon: Compass },
-  { time: 31, label: '搜地点', to: '/search', Icon: Search },
-  { time: 38, label: '看景点', to: '/destinations/paris#attractions', Icon: ListPlus },
-  { time: 48, label: '看收藏', to: '/favorites', Icon: Heart },
-  { time: 56, label: '比花费', to: '/compare', Icon: Layers },
-  { time: 66, label: '问助手', to: null, Icon: Sparkles },
+  { time: 7, label: '看风景', to: '/?scenes=1', Icon: Images },
+  { time: 17, label: '转地球', to: '/globe', Icon: Earth },
+  { time: 25, label: '找灵感', to: '/find', Icon: Compass },
+  { time: 34, label: '搜地点', to: '/search', Icon: Search },
+  { time: 41, label: '看景点', to: '/destinations/paris#attractions', Icon: ListPlus },
+  { time: 51, label: '看收藏', to: '/favorites', Icon: Heart },
+  { time: 59, label: '比花费', to: '/compare', Icon: Layers },
+  { time: 69, label: '问助手', to: null, Icon: Sparkles },
 ] as const
 
-const FILM_SRC = '/media/film/launch.mp4?v=tour-88'
-const FALLBACK_DURATION = 88
+const FILM_SRC = '/media/film/launch.mp4?v=tour-91'
+const FALLBACK_DURATION = 91
 
 let cachedFilmBlobUrl: Promise<string> | null = null
 
@@ -66,7 +66,7 @@ function findStopIndex(t: number): number {
   return -1
 }
 
-/** 内嵌式 88 秒品牌短片放映区：纯净无遮挡画幅 + 纸感极简进度控制栏 */
+/** 内嵌式 91 秒品牌短片放映区：纯净无遮挡画幅 + 纸感极简进度控制栏 */
 export function FilmShowcase({
   variant,
   onNavigate,
@@ -298,7 +298,7 @@ export function FilmShowcase({
             <p className="film-showcase-eyebrow">
               <span aria-hidden="true" />
               此程短片
-              <em lang="en">Tripscape Film · 01:28</em>
+              <em lang="en">Tripscape Film · 01:31</em>
             </p>
             <h2 id="inline-film-title">从一句想去，到选好下一站</h2>
           </div>
@@ -312,7 +312,7 @@ export function FilmShowcase({
             <video
               ref={videoRef}
               src={FILM_SRC}
-              poster="/media/film/launch-poster.jpg?v=tour-88"
+              poster="/media/film/launch-poster.jpg?v=tour-91"
               playsInline
               preload="none"
               onClick={togglePlay}
@@ -346,14 +346,14 @@ export function FilmShowcase({
                 type="button"
                 className="film-poster-play"
                 onClick={() => void startPlayback(false)}
-                aria-label="播放此程发布短片，时长 88 秒"
+                aria-label="播放此程发布短片，时长 91 秒"
               >
                 <span className="film-poster-pill">
                   <span className="film-poster-dot" aria-hidden="true">
                     <Play size={15} fill="currentColor" />
                   </span>
                   <strong>播放此程短片</strong>
-                  <span className="film-poster-time">01:28</span>
+                  <span className="film-poster-time">01:31</span>
                 </span>
                 <span className="film-poster-note">点击画面即可播放 · 播放时自动暂停背景音乐</span>
               </button>
