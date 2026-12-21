@@ -101,10 +101,7 @@ export default function Install() {
                   <Download size={17} aria-hidden="true" />
                 </a>
               </div>
-              <p>
-                双端统一基于 Electron 打包，内置运行环境，无需额外安装 WebView2 或 .NET。Windows 解压后运行
-                Tripscape.exe；Ubuntu / Debian 可执行 sudo apt install ./Tripscape-Linux-amd64.deb 安装。程序未签名，如受系统限制，可直接浏览网页版。
-              </p>
+              <p>使用electron打包</p>
             </div>
           )}
         </div>
